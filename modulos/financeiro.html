@@ -1370,7 +1370,7 @@ async function kSend(tid,id,r){
   if(!window.CS){toast("A Operação não está disponível nesta visualização.");return}
   const ctx=ctxFor();if(kTask(tid,r,ctx))return;
   const tab=tabOfTable(tid),tb=tbById(tid);
-  const FCAT={cronograma:"c-fin-cron",solicitacoes:"c-fin-cron",assinaturas:"c-fin-ctrl",pontos:"c-fin-ctrl","reemb-corp":"c-fin-reemb","reemb-contratos":"c-fin-reemb","emp-contratos":"c-fin-cred","reemb-med":"c-fin-reemb","reemb-pagar":"c-fin-reemb",emprestimos:"c-fin-cred",parcelas:"c-fin-ctrl","rep-contas":"c-fin-cred","rep-dev":"c-fin-cred","rep-fech":"c-fin-cred","rep-transf":"c-fin-cred"};
+  const FCAT={cronograma:"c-fin-contas",solicitacoes:"c-fin-sol",assinaturas:"c-fin-ass",pontos:"c-fin-ctrl",parcelas:"c-fin-cart","reemb-corp":"c-fin-rcorp","reemb-contratos":"c-fin-rcorp","reemb-med":"c-fin-rmed","reemb-pagar":"c-fin-reemb",emprestimos:"c-fin-emp","emp-contratos":"c-fin-emp",repasses:"c-fin-rep","rep-contas":"c-fin-rep","rep-dev":"c-fin-rep","rep-fech":"c-fin-rep","rep-transf":"c-fin-rep","fdc-leticia":"c-fin-fx-let","fdc-camburi":"c-fin-fx-cam","fdc-fernando":"c-fin-pc-fer","fdc-luciano":"c-fin-pc-luc","fdc-criancas":"c-fin-pc-cri"};
   const t=window.CS.newTask(kTitle(tid,r,ctx),{sphere:"pessoal",categoryId:FCAT[tid]||"c-fin-fdc",executive:execOf(r),due:kDue(tid,r,ctx),
     notes:"Lançamento do financeiro: "+tab.l+(tab.tables.length>1?" · "+tb.title:""),fin:{tid,id,tab:tab.id,label:tab.l,m:tid==="cronograma"?ctx.month:null}});
   if(t)await updRow(tid,id,kPatch(tid,ctx,t.id));
@@ -1906,7 +1906,7 @@ function fluxSaldo(id,y){const f=FLUXOS[id];const rows=(data[id]||[]).filter(r=>
 
 let finDemAll=false;
 const FEX={fernando:"Fernando",leticia:"Leticia",ambos:"Fernando e Leticia"};
-const FCATN={"p-fin":"Financeiro","c-fin-cron":"Pagamentos","c-fin-ctrl":"Cartões e assinaturas","c-fin-reemb":"Reembolsos","c-fin-fdc":"Fluxos de caixa e prestação de contas","c-fin-cred":"Sócios"};
+const FCATN={"p-fin":"Financeiro","c-fin-cron":"Pagamentos","c-fin-ctrl":"Cartões e assinaturas","c-fin-reemb":"Reembolsos","c-fin-fdc":"Fluxos de caixa e prestação de contas","c-fin-cred":"Sócios","c-fin-contas":"Contas a pagar","c-fin-sol":"Solicitações de pagamento","c-fin-cart":"Cartões de crédito","c-fin-ass":"Assinaturas","c-fin-rcorp":"Reembolsos corporativos","c-fin-rmed":"Reembolsos médicos","c-fin-fx":"Fluxos de caixa","c-fin-pc":"Prestação de contas","c-fin-fx-let":"Leticia","c-fin-fx-cam":"Camburi","c-fin-pc-fer":"Fernando","c-fin-pc-luc":"Luciano","c-fin-pc-cri":"Crianças","c-fin-emp":"Empréstimos","c-fin-rep":"Repasses entre sócios"};
 let finDemSub="";let finDemMode="abertas";let finDemMon={};
 window.__openRec=(t,id)=>{try{const tb=tabOfTable(t);go(t==="cronograma"?"contas":(tb&&tb.id)||"visao")}catch(e){}openFicha(t,id)};
 window.__home=()=>{state.subs={};state.encV={};state.empV={};state.encSel=null;state.encDevOpen={};state.encDevEdit=null;state.fxOpen={};finDemSub="";finDemMode="abertas";finDemMon={};finDemAll=false;try{go("visao")}catch(e){}try{document.querySelectorAll("*").forEach(x=>{if(x.scrollTop)x.scrollTop=0})}catch(e){}};
