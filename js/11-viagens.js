@@ -629,6 +629,7 @@ function openNewTask(preCat,o){o=o||{};
     kindNewFields()+
     (S.dfields||[]).map(fd=>'<label for="nt-df-'+esc(fd.id)+'">'+esc(fd.name)+'</label><input id="nt-df-'+esc(fd.id)+'" data-nt-df="'+esc(fd.id)+'" type="'+(fd.type==='number'?'number':fd.type==='date'?'date':'text')+'">').join('')+
     '<label for="nt-notes" class="full">Observações</label><textarea id="nt-notes" class="full" placeholder="Contexto, contatos, números de pedido…"></textarea>'+
+    '<span class="lbl-like full">Checklists</span><div class="full"><div id="nt-cks">'+ntCkBlock()+'</div><button type="button" class="btn sm" id="nt-ck-add">+ Outra checklist</button></div>'+
     '<div class="full rep-flags"><span class="rf-h">No report do executivo</span><label class="rf"><input type="checkbox" id="nt-rel"><span><b>Relevante para o executivo</b></span></label><label class="rf"><input type="checkbox" id="nt-needs"><span><b>Precisa do executivo</b></span></label></div>'+
     '<label for="nt-anexos" class="full">Anexos</label><div class="full"><div id="nt-files" class="files"></div><input type="file" id="nt-anexos" multiple class="file-in"><span class="hint">Qualquer formato, até 16 MB. Os arquivos vão para a pasta certa no Google Drive.</span></div>'+
     '</div>'+
@@ -645,6 +646,20 @@ document.addEventListener('change',e=>{
     else if(!t.value&&sub&&/^c-brd-/.test(sub.value)&&boardById(sub.value.slice(2)))sub.value='';}
   else if(t.id==='nt-sub'){const bd=$('#nt-board');if(bd&&t.value&&t.value.indexOf('c-')===0&&boardById(t.value.slice(2)))bd.value=t.value.slice(2);}
 });
+/* checklists já na abertura da demanda: cada bloco vira uma checklist com nome, um item por linha */
+function ntCkBlock(){return '<div class="nt-ck" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px"><input class="nt-ck-name" maxlength="60" placeholder="Nome da checklist (ex.: Documentos)" autocomplete="off" aria-label="Nome da checklist"><textarea class="nt-ck-items" rows="3" placeholder="Itens, um por linha" aria-label="Itens da checklist"></textarea></div>';}
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#nt-ck-add'))return;e.preventDefault();const w=$('#nt-cks');if(!w)return;w.insertAdjacentHTML('beforeend',ntCkBlock());const n=w.querySelectorAll('.nt-ck-name');n[n.length-1].focus();});
+function ntChecklists(){
+  const out={checklist:[],cklists:[],ckTitle:''};let first=true;
+  const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  document.querySelectorAll('#nt-cks .nt-ck').forEach(b=>{
+    const nm=b.querySelector('.nt-ck-name').value.trim();
+    const its=b.querySelector('.nt-ck-items').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    if(!nm&&!its.length)return;
+    let lid='';if(first){out.ckTitle=nm;first=false;}else{lid=uid('l');out.cklists.push({id:lid,title:nm||'Checklist'});}
+    its.forEach(x=>{const it={id:uid('k'),text:x.slice(0,200),done:false,doneAt:null};if(lid)it.list=lid;out.checklist.push(it);});
+  });
+  return out;}
 /* anexos da nova demanda: ficam na fila e sobem para o Drive logo depois de registrar (a pasta depende da categoria) */
 function ntFilesHtml(){return ((dr&&dr.ntFiles)||[]).map((f,i)=>'<span class="file">'+esc(f.name)+'<button class="x" type="button" data-nt-unfile="'+i+'" aria-label="Remover '+esc(f.name)+'">×</button></span>').join('');}
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='nt-anexos'||!dr||dr.type!=='task')return;
@@ -685,6 +700,7 @@ async function saveNewTask(){
   const t={id,num,title,status:st0,sphere:sph,categoryId:cat,executive:exec,priority:$('#nt-pri').value||null,due:$('#nt-due').value||null,
     assignees:asg,delegatedAt:asg.length?now:null,attachments:[],checklist:[],fields:Object.assign({},sf,dfx,$('#nt-canal')?{canal:$('#nt-canal').value||'',tema:$('#nt-tema').value.trim(),participantes:$('#nt-part').value.trim()}:{},(bsel||boardFromCat)?{board:bsel||boardFromCat}:{},($('#nt-pessoa')&&$('#nt-pessoa').value)?{pessoa:$('#nt-pessoa').value}:{}),notes:$('#nt-notes').value.trim(),reportRel:!!($('#nt-rel')&&$('#nt-rel').checked),needsExec:!!($('#nt-needs')&&$('#nt-needs').checked),sessions:[],timerStart:null,waitingFor:($('#nt-wait').value||'').trim(),waitingSince:st0==='aguardando'?now:null,
     history:hist,statusLog:[{s:st0,at:now}],createdAt:now,updatedAt:now,completedAt:st0==='concluido'?now:null};
+  {const ck=ntChecklists();t.checklist=ck.checklist;if(ck.cklists.length)t.cklists=ck.cklists;if(ck.ckTitle)t.ckTitle=ck.ckTitle;}
   const kind=($('#nt-kind')&&$('#nt-kind').value)||'';
   if(kind){const kf={};document.querySelectorAll('[data-nk]').forEach(i=>{if((' '+i.dataset.k+' ').includes(' '+kind+' ')&&i.value.trim())kf[i.dataset.nk]=i.value.trim();});
     if(kind==='certificado'&&!t.due){toast('Informe o vencimento do certificado em Prazo.');$('#nt-due').focus();return;}
