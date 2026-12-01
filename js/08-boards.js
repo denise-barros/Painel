@@ -118,13 +118,3 @@ function phase4Capa(attention,upcoming,t0,horizon){
   recs('brd').forEach(b=>{if(b.situacao==='Encerrado'||!b.fim||!ownerOk(b.executivo))return;
     if(b.fim>=t0&&b.fim<=horizon)upcoming.push({date:b.fim,kind:'Conselho/Programa',title:'Fim do mandato · '+b.nome,meta:[b.executivo?['',EXEC[b.executivo]]:null],right:'',go:'brd',sev:'warn'});});
 }
-function phase4Pulse(){
-  const t0=todayISO();
-  const reun=recs('brd-reun').filter(r=>brdOwnerOk(r.board));const upAll=reun.filter(reunUp).sort((a,b)=>(a.data+(a.hora||'')).localeCompare(b.data+(b.hora||'')));
-  const r7=upAll.filter(r=>r.data<=addDays(t0,7)).length;
-  const ev=brdEvs().filter(e=>evUpTo(e,addDays(t0,30)));
-  const nx=upAll.filter(r=>r.data<=addDays(t0,7)).map(r=>({d:r.data,t:((boardById(r.board)||{}).nome||'')})).concat(ev.map(e=>({d:e.data<t0?t0:e.data,t:(e.titulo||'Evento')+' (evento)'}))).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,2);
-  return '<button class="card" data-go="brd"><div class="card-h"><span class="chip">'+IC.brd+'</span><h4>Conselhos e Programas</h4></div>'+
-    '<div class="kv"><div><span>Reuniões em 7 dias</span><b>'+r7+'</b></div><div><span>Eventos em 30 dias</span><b>'+ev.length+'</b></div></div>'+
-    '<div class="foot">'+(nx.length?nx.map(x=>'<span class="tag">'+esc(fmtDate(x.d)+' · '+x.t)+'</span>').join(''):'<span>Nada agendado no período</span>')+'</div></button>';
-}

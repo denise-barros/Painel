@@ -62,16 +62,6 @@ IC.age='<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"
 /* atendimentos a famílias (Negócios › Camino School) que pediram agendamento aparecem também aqui, sem duplicar a demanda */
 const famAg=t=>t.kind==='familia'&&!!(t.fields&&(t.fields.pedeAg==='sim'||t.fields.dataAg));
 function ageSol(){const base=modTasks('p-age');const ids=new Set(base.map(t=>t.id));return base.concat([...S.tasks.values()].filter(t=>famAg(t)&&!ids.has(t.id)&&taskExec(t)));}
-function agePulse(){
-  const t0=todayISO();const wk=mondayOf(t0);
-  const rots=recs('age-rot').filter(r=>ownerOk(r.executivo)&&rotAtiva(r));
-  const semana=rots.filter(r=>r.frequencia!=='Sob demanda'&&rotCai(r,wk));const feitas=semana.filter(r=>(r.semanas||{})[wk]==='ok').length;
-  const ev30=recs('age-ev').filter(e=>ownerOk(e.executivo)&&!evOff(e)&&evEnd(e)>=t0&&(e.data||'')<=addDays(t0,30)).sort((a,b)=>((a.data||'')+(a.hora||'')).localeCompare((b.data||'')+(b.hora||'')));
-  const sol=ageSol().filter(isOpen);const semData=sol.filter(t=>!(t.fields&&t.fields.dataAg)).length;
-  return '<button class="card" data-go="age"><div class="card-h"><span class="chip">'+IC.age+'</span><h4>Agenda</h4></div>'+
-    '<div class="kv"><div><span>Solicitações abertas</span><b>'+sol.length+'</b></div><div><span>Sem data definida</span><b class="'+(semData?'warn':'')+'">'+semData+'</b></div><div><span>Rotina da semana</span><b>'+(semana.length?feitas+'/'+semana.length:'—')+'</b></div><div><span>Eventos em 30 dias</span><b>'+ev30.length+'</b></div></div>'+
-    '<div class="foot">'+(ev30.length?ev30.slice(0,2).map(e=>'<span class="tag">'+esc(fmtDate(e.data<t0?t0:e.data)+' · '+(e.titulo||'Evento'))+'</span>').join(''):'<span>Nenhum evento nos próximos 30 dias</span>')+'</div></button>';
-}
 function renderAge(){
   const el=$('#v-age');const t0=todayISO();const wk=mondayOf(t0);
   const rots=recs('age-rot').filter(r=>ownerOk(r.executivo));const ativas=rots.filter(rotAtiva);
@@ -85,7 +75,7 @@ function renderAge(){
   let h='<div class="plan-hero"><div><h2>'+TL[S.ageTab]+'</h2></div>'+
     '<div class="acts"><button class="btn'+(S.ageTab==='rot'?' primary':'')+'" data-new-rec="age-rot">Reunião de rotina</button><button class="btn'+(S.ageTab==='rot'?'':' primary')+'" data-new-rec="age-ev">Evento</button></div></div>';
   if(S.ageTab==='geral'){
-    h+='<div class="kpis">'+kpi('Solicitações abertas',String(sol.length),'',semData?semData+' ainda sem data':'')+kpi('Solicitações agendadas',String(sol.length-semData),'','com data definida')+
+    h+='<div class="kpis hz">'+kpi('Solicitações abertas',String(sol.length),'',semData?semData+' ainda sem data':'')+kpi('Solicitações agendadas',String(sol.length-semData),'','com data definida')+
       kpi('Rotina de gestão desta semana',feitas+' de '+semana.length,'','reuniões realizadas')+kpi('Eventos em 30 dias',String(ev30.length),'',pal?pal+' como palestrante':'')+'</div>';
     h+=demBlock('p-age',ageSol(),{title:'Solicitações de agendamento',newLbl:'+ Nova solicitação',none:'Nenhuma solicitação',defSub:'c-age-sol',virt:t=>famAg(t)?'c-age-sol-fam':undefined,hook:t=>famAg(t)?'p-age':undefined,area:t=>famAg(t)?'Famílias':undefined});
   }else h+=S.ageTab==='ev'?ageEv(evs):ageRot(rots);

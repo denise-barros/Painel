@@ -16,7 +16,7 @@ function renderDP(){
   const wrapDp=b=>'<div class="wrap"><div class="side-layout">'+dpMenu()+'<div class="side-main">'+b+'</div></div></div>';
   let h='<div class="plan-hero"><div><h2>'+HERO[TAB][0]+'</h2></div>'+
     '<div class="acts">'+({pag:'<button class="btn primary" data-new-rec="dp-pag">Lançar pagamento</button>',mov:'<button class="btn primary" data-new-rec="dp-mov">Nova movimentação</button>',oc:'<button class="btn primary" data-new-rec="dp-oc">Nova ocorrência</button>',emp:'<button class="btn primary" data-new-rec="dp-emp">Novo empréstimo</button>',esc:'',fer:'<button class="btn primary" data-new-rec="dp-mov">Nova movimentação</button>'}[TAB]!==undefined?{pag:'<button class="btn primary" data-new-rec="dp-pag">Lançar pagamento</button>',mov:'<button class="btn primary" data-new-rec="dp-mov">Nova movimentação</button>',oc:'<button class="btn primary" data-new-rec="dp-oc">Nova ocorrência</button>',emp:'<button class="btn primary" data-new-rec="dp-emp">Novo empréstimo</button>',esc:'',fer:'<button class="btn primary" data-new-rec="dp-mov">Nova movimentação</button>'}[TAB]:'<details class="newmenu"><summary class="btn primary">+ Novo</summary><div class="nm-pop"><button class="btn" data-new-rec="dp-pag">Pagamento</button><button class="btn" data-new-rec="dp-mov">Movimentação</button><button class="btn" data-new-rec="dp-oc">Ocorrência</button><button class="btn" data-new-rec="dp-emp">Empréstimo</button></div></details>')+'</div></div>';
-  if(TAB==='ind'){h+=dpIndKpis(active,foraL)+dpAvisosHtml()+demBlock('p-dp')+(equipe().length?dpInd():'');setView(el,wrapDp(h));return;}
+  if(TAB==='ind'){h+=dpIndKpis(active,foraL)+demBlock('p-dp')+(equipe().length?dpInd():'');setView(el,wrapDp(h));return;}
   if(TAB==='fer'){h+=equipe().length?dpFer():'';setView(el,wrapDp(h));return;}
   const SLIM=TAB==='mov'||TAB==='oc'||TAB==='emp';
   const SEARCH='<input class="sel qsearch" id="dpf-q" type="search" placeholder="Buscar pessoa" value="'+esc(S.dpF.q||'')+'" aria-label="Buscar pessoa">';
@@ -321,15 +321,15 @@ function pacoteOf(p){const pac=+p.pacoteDiarias;if(!pac)return null;const t0=tod
 const pacSaldoTxt=s=>s>0?s+' diária(s) a usar':s<0?(-s)+' folga(s) para ela':'zerado';
 function pacoteHtml(p,compact){const k=pacoteOf(p);if(!k)return '';
   const sl=pacSaldoTxt(k.saldo);
-  return '<div class="panel"><div class="sec-h"><h3>Pacote de diárias'+(compact?' · '+esc(String(p.nome).split(' ')[0]):'')+'</h3><span class="act"><span class="tag '+(k.saldo>0?'info':k.saldo<0?'ok':'')+'">Saldo: '+esc(sl)+'</span></span></div>'+
-    '<p class="hint" style="margin:0 0 10px">Pacote mensal de '+k.pac+' diárias. O que ela não cumpre no mês fica de saldo para usar depois na cobertura de férias, faltas e folgas. O que ela faz a mais vira folga para ela. Lance as diárias feitas conforme a escala em PDF que ela devolve; o mês atual só entra no saldo quando fechar.</p>'+
+  return '<div class="panel"><div class="sec-h"><h3>Pacote de diárias'+(compact?' · '+esc(String(p.nome).split(' ')[0]):'')+'</h3>'+qhelp('Pacote mensal de '+k.pac+' diárias. O que ela não cumpre no mês fica de saldo para usar depois na cobertura de férias, faltas e folgas. O que ela faz a mais vira folga para ela. Lance as diárias feitas conforme a escala em PDF que ela devolve; o mês atual só entra no saldo quando fechar.')+'<span class="act"><span class="tag '+(k.saldo>0?'info':k.saldo<0?'ok':'')+'">Saldo: '+esc(sl)+'</span></span></div>'+
+    
     '<table class="pac"><thead><tr><th>Mês</th><th class="c">Feitas</th><th class="c">Saldo do mês</th></tr></thead><tbody>'+
     k.rows.slice().reverse().map(r=>{const isCur=k.cur&&r.ym===k.cur.ym;const dif=r.v==null?null:k.pac-r.v;
       return '<tr><td>'+esc(fmtYm(r.ym))+'</td><td class="c"><input class="pac-in" type="number" min="0" max="31" inputmode="numeric" data-pac-p="'+esc(p.id)+'" data-pac-ym="'+r.ym+'" value="'+(r.v!=null?r.v:'')+'" placeholder="—" aria-label="Diárias feitas em '+esc(fmtYm(r.ym))+'"> <small class="sub">de '+k.pac+'</small></td><td class="c">'+
       (isCur?'<small class="sub">'+(dif==null?'mês em andamento':dif>0?'faltam '+dif+' (em andamento)':dif<0?(-dif)+' a mais (em andamento)':'pacote cumprido')+'</small>':dif==null?'<span class="sub">—</span>':dif>0?'<b class="warn">'+dif+'</b> <small class="sub">a usar</small>':dif<0?'<b class="pos">'+(-dif)+'</b> <small class="sub">de folga</small>':'0')+'</td></tr>';}).join('')+
     '</tbody></table>'+(k.pend?'<p class="hint" style="margin:8px 0 0">'+k.pend+' mês(es) já fechado(s) sem lançamento.</p>':'')+
-    '<div class="pac-uso"><div class="sec-h" style="margin-top:14px"><h3>Diárias usadas do saldo</h3><span class="cnt">'+k.usadas+'</span></div>'+
-    '<p class="hint" style="margin:0 0 8px">Quando ela cobrir uma diária com o saldo (cobertura de férias, faltas e folgas), debite aqui com a data. Saldo acumulado nos meses fechados: <b>'+k.gerado+'</b> · usadas: <b>'+k.usadas+'</b> · disponível: <span class="tag '+(k.saldo>0?'info':k.saldo<0?'ok':'')+'">'+esc(pacSaldoTxt(k.saldo))+'</span></p>'+
+    '<div class="pac-uso"><div class="sec-h" style="margin-top:14px"><h3>Diárias usadas do saldo</h3><span class="cnt">'+k.usadas+'</span>'+qhelp('Quando ela cobrir uma diária com o saldo (cobertura de férias, faltas e folgas), debite aqui com a data.')+'</div>'+
+    '<p class="hint" style="margin:0 0 8px">Saldo acumulado nos meses fechados: <b>'+k.gerado+'</b> · usadas: <b>'+k.usadas+'</b> · disponível: <span class="tag '+(k.saldo>0?'info':k.saldo<0?'ok':'')+'">'+esc(pacSaldoTxt(k.saldo))+'</span></p>'+
     '<div class="pac-uso-f"><input type="date" class="pac-in pac-d" data-pacu-d="'+esc(p.id)+'" value="'+todayISO()+'" aria-label="Data em que usou"><input type="number" class="pac-in" min="1" max="31" inputmode="numeric" data-pacu-q="'+esc(p.id)+'" value="1" aria-label="Quantas diárias"><input type="text" class="pac-in pac-o" data-pacu-o="'+esc(p.id)+'" placeholder="Motivo (opcional)" aria-label="Motivo"><button class="btn sm" data-pacu-add="'+esc(p.id)+'">Debitar</button></div>'+
     (k.usos.length?'<table class="pac" style="margin-top:8px"><thead><tr><th>Data</th><th class="c">Diárias</th><th>Motivo</th><th></th></tr></thead><tbody>'+k.usos.map(u=>'<tr><td>'+esc(fmtDateFull(u.data))+'</td><td class="c"><b class="warn">−'+esc(String(+u.qtd))+'</b></td><td>'+esc(u.obs||'')+'</td><td class="c"><button class="btn sm ghost" data-pacu-del="'+esc(p.id)+'" data-pacu-id="'+esc(u.id)+'" title="Remover este débito" aria-label="Remover este débito">×</button></td></tr>').join('')+'</tbody></table>':'<p class="hint" style="margin:8px 0 0">Nenhuma diária debitada ainda.</p>')+
     '</div></div>';}
@@ -350,7 +350,7 @@ function dpEventos(){const t0=todayISO();const y=+t0.slice(0,4);
     if(t0<=y+'-11-30')ev.push({pay:1,d:y+'-11-30',t:'13º salário · 1ª parcela',v:dc.reduce((a,r)=>a+r.p1,0),s:dc.map(r=>String(r.p.nome).split(' ')[0]+(r.av<12?' ('+r.av+'/12)':'')).join(', ')+'.'});
     ev.push({pay:1,d:y+'-12-20',t:'13º salário · 2ª parcela',v:dc.reduce((a,r)=>a+r.p2,0),s:'INSS e IR são descontados nesta parcela.'});}
   equipe().forEach(p=>{const f=feriasInfo(p);if(!f)return;const nm=String(p.nome).split(' ')[0];
-    f.prox.forEach(m=>{const dias=ferDias(m);ev.push({p,pay:1,d:m.data,t:'Férias '+nm+' · '+fmtDateFull(m.data)+(m.dataFim?' a '+fmtDateFull(m.dataFim):''),v:f.sal?Math.round(f.sal*dias/30*4/3*100)/100:null,s:dias+' dias. Pagar até '+fmtDateFull(addDays(m.data,-2))+'.'});});
+    f.prox.forEach(m=>{const dias=ferDias(m);ev.push({p,m,fer:1,pay:1,d:m.data,t:'Férias '+nm+' · '+fmtDateFull(m.data)+(m.dataFim?' a '+fmtDateFull(m.dataFim):''),v:f.sal?Math.round(f.sal*dias/30*4/3*100)/100:null,s:dias+' dias. Pagar até '+fmtDateFull(addDays(m.data,-2))+'.'});});
     if(f.venc&&f.venc.falta>0)ev.push({p,d:f.venc.lim,t:'Limite das férias de '+nm+' ('+f.venc.per+')',v:null,s:f.venc.falta+' dia(s) ainda sem data. Depois desse dia, as férias são pagas em dobro.',bad:dDiff(t0,f.venc.lim)<=90});
   });
   const MV={'Reajuste salarial':'Reajuste','Dissídio':'Dissídio','Alteração contratual':'Alteração contratual','Mudança de função':'Mudança de função','Afastamento':'Afastamento','Desligamento':'Desligamento','Admissão':'Admissão','Outro':'Movimentação'};
@@ -359,6 +359,17 @@ function dpEventos(){const t0=todayISO();const y=+t0.slice(0,4);
     ev.push({p,d:m.data,mov:m.id,t:(MV[m.tipo]||m.tipo)+' · '+nm,v:sal?+m.valor:null,s:sal?'Novo valor a partir de '+fmtDateFull(m.data)+'.':String(m.descricao||m.obs||'').split('\n')[0].slice(0,140)});});
   return ev.sort((a,b)=>a.d.localeCompare(b.d));
 }
+/* Visão geral do DP: um bloco só com o que vem pela frente (antes eram faixa de avisos + Pela frente + Férias: lembretes, repetindo os mesmos itens). */
+function dpFrente(){const t0=todayISO();const y=+t0.slice(0,4);
+  const it=dpPagPend().map(g=>({d:g.d,bad:g.bad,t:g.st==='late'?'Pagamento vencido':g.st==='soon'?'Pagamento a vencer':'Pagamento sem data',s:g.t,ym:g.ym}));
+  dpEventos().forEach(e=>{const em=dDiff(t0,e.d);const x=Object.assign({},e);
+    if(e.fer){const sc=!(Array.isArray(e.m.cobertura)&&e.m.cobertura.length);if(sc)x.s+=' Sem cobertura combinada.';x.bad=em<=15&&sc;}
+    else if(e.pay&&!e.p)x.bad=em>=0&&em<=7;
+    it.push(x);});
+  ferRows().forEach(({p,f,v})=>{const nm=String(p.nome).split(' ')[0];
+    if(v)v.semFim.forEach(d=>it.push({d,t:'Férias de '+nm+' sem data de volta',s:'Contando 30 dias. Se foram 15, preencha o "Até" na movimentação para o saldo ficar certo.'}));
+    if(f.proxDireito>=t0&&dDiff(t0,f.proxDireito)<=60)it.push({d:f.proxDireito,t:nm+(v?' ganha mais 30 dias de férias':' ganha as primeiras férias'),s:'Novo período aquisitivo.'});});
+  return it.sort((a,b)=>String(a.d).localeCompare(String(b.d)));}
 function feriasVencer(n){const t0=todayISO();return equipe().map(p=>({p,f:feriasInfo(p)})).filter(x=>x.f&&x.f.venc&&x.f.venc.falta>0&&x.f.venc.lim>=t0&&dDiff(t0,x.f.venc.lim)<=n).map(x=>({p:x.p,lim:x.f.venc.lim,falta:x.f.venc.falta}));}
 function dpObrig(n){const t0=todayISO();return dpEventos().filter(e=>(/^13º/.test(e.t)||e.mov)&&e.d>=t0&&dDiff(t0,e.d)<=n);}
 function dpAvisos(){const t0=todayISO();const y=+t0.slice(0,4);const av=[];const nm=p=>String(p.nome).split(' ')[0];
@@ -387,15 +398,15 @@ function dpIndKpis(active,foraL){const t0=todayISO();const y=t0.slice(0,4);
   const fp=feriasProx();const f60=fp.filter(x=>x.em<=60);const fn=fp[0];
   const pacP=equipe().find(p=>+p.pacoteDiarias&&isActive(p.id));const pk=pacP&&pacoteOf(pacP);
   const nm=p=>String(p.nome).split(' ')[0];
-  return '<div class="kpis">'+kpi('Ausentes hoje',String(foraL.length),foraL.length?'warn':'',foraL.length?foraL.map(x=>esc(nm(x.p))+' ('+esc(x.s.l.toLowerCase())+')').join(', '):'ninguém de férias, afastado ou de atestado')+
+  return '<div class="kpis hz">'+kpi('Ausentes hoje',String(foraL.length),foraL.length?'warn':'',foraL.length?foraL.map(x=>esc(nm(x.p))+' ('+esc(x.s.l.toLowerCase())+')').join(', '):'ninguém de férias, afastado ou de atestado')+
     (()=>{const o=dpObrig(30);return kpi('Obrigações em 30 dias',String(o.length),o.length?'warn':'',o.length?o.map(e=>esc(e.t.replace(' · ',' ')+' em '+fmtDateFull(e.d))).join(', '):'13º, dissídio e movimentações');})()+
     (()=>{const fv=feriasVencer(60);const n=f60.length+fv.length;const parts=f60.map(x=>esc(nm(x.p))+' sai em '+esc(fmtDateFull(x.m.data))).concat(fv.map(x=>esc(nm(x.p))+' vence em '+esc(fmtDateFull(x.lim))));
       return kpi('Férias em 60 dias',String(n),fv.length?'neg':n?'warn':'',n?(f60.length+' programada(s) · '+fv.length+' a vencer<br>'+parts.join(', ')):(fn?'próximas: '+esc(nm(fn.p))+' em '+esc(fmtDateFull(fn.m.data)):'nada programado nem a vencer'));})()+
     kpi('Faltas e atestados em '+y,String(fd+ad)+' dia(s)',fd+ad?'warn':'',fd+' de falta · '+ad+' de atestado').replace('<div class="kpi">','<div class="kpi click" role="button" tabindex="0" data-dp-tab="ind" data-dp-go="fa" title="Ver quem e quando">').replace('</small></div>','</small><small class="lnk-h">ver quais ›</small></div>')+
     (pk?kpi(nm(pacP)+' em '+fmtYm(pk.cur?pk.cur.ym:ymOf(t0)),(pk.cur&&pk.cur.v!=null?pk.cur.v:'—')+' de '+pk.pac,'','saldo: '+pacSaldoTxt(pk.saldo)+(pk.pend?' · '+pk.pend+' mês(es) sem lançamento':'')):kpi('Equipe ativa',String(active.length)))+'</div>';}
 function dpInd(){const t0=todayISO();const ym=ymOf(t0);const y=+t0.slice(0,4);let h='';
-  const ev=dpEventos();
-  h+='<div class="dp-ind"><div class="panel"><div class="sec-h"><h3>Pela frente</h3><span class="cnt">'+ev.length+'</span></div>'+(ev.length?'<div class="dp-sc"><ul class="list">'+ev.map(e=>'<li>'+(e.mov?'<button class="item" data-rec="dp-mov:'+esc(e.mov)+'">':'<div class="item" style="cursor:default">')+'<span class="sev"></span><span style="min-width:0"><span class="tt">'+esc(e.t)+'</span><span class="mm"><span class="tag '+(e.bad?'bad':'')+'">'+esc(fmtDateFull(e.d))+'</span><span class="desc-line">'+esc(e.s)+'</span></span></span><span class="rr"></span>'+(e.mov?'</button>':'</div>')+'</li>').join('')+'</ul></div>':'<ul class="list"><li><div class="empty">Nada previsto.</div></li></ul>')+'</div>';
+  const ev=dpFrente();const temPac=equipe().some(p=>+p.pacoteDiarias&&isActive(p.id));
+  h+='<div class="dp-ind"><div class="panel'+(temPac?'':' wide')+'"><div class="sec-h"><h3>Pela frente</h3><span class="cnt">'+ev.length+'</span><span class="act"><button class="btn sm ghost" data-dp-tab="fer">Ver férias ›</button></span></div>'+(ev.length?'<div class="dp-sc"><ul class="list">'+ev.map(e=>'<li>'+(e.mov?'<button class="item" data-rec="dp-mov:'+esc(e.mov)+'">':'<div class="item" style="cursor:default">')+'<span class="sev"></span><span style="min-width:0"><span class="tt">'+esc(e.t)+'</span><span class="mm"><span class="tag '+(e.bad?'bad':'')+'">'+esc(fmtDateFull(e.d))+'</span><span class="desc-line">'+esc(e.s)+(e.ym?' <button class="lnk" data-dp-month="'+esc(e.ym)+'">Ver pagamentos de '+esc(fmtYm(e.ym))+' ›</button>':'')+'</span></span></span><span class="rr"></span>'+(e.mov?'</button>':'</div>')+'</li>').join('')+'</ul></div>':'<ul class="list"><li><div class="empty">Nada previsto.</div></li></ul>')+'</div>';
   // faltas e atestados
   const a=y+'-01-01';const oc=ocResumo(a,t0);const oc12=ocResumo(addDays(t0,-365),t0);const m12={};oc12.forEach(r=>m12[r.pid]=r);
   const lista=recs('dp-oc').filter(o=>(o.tipo==='Falta'||o.tipo==='Atestado')&&String(o.data||'').startsWith(String(y))).sort((x,z)=>String(z.data).localeCompare(String(x.data)));
@@ -406,8 +417,7 @@ function dpInd(){const t0=todayISO();const ym=ymOf(t0);const y=+t0.slice(0,4);le
       '<ul class="list">'+lista.slice(0,3).map(o=>rowBtn('dp-oc',o,'<span style="min-width:0"><span class="tt">'+esc(refName('equipe',o.pessoa))+' · '+esc(o.tipo)+'</span><span class="mm"><span class="tag">'+esc(fmtDateFull(o.data))+'</span>'+(+o.dias?'<span class="tag warn">'+esc(o.dias)+' dia'+(+o.dias>1?'s':'')+'</span>':'')+filesHtml(o.anexos)+'</span>'+(o.descricao?'<span class="desc-line">'+esc(String(o.descricao).split('\n')[0])+'</span>':'')+'</span><span class="rr"></span>',o.tipo==='Falta'?'bad':'warn')).join('')+'</ul></div>':'<p class="hint">Nenhuma falta ou atestado registrado em '+y+'.</p>')+'</div>';
   // pacotes
   let hpc='';equipe().filter(p=>+p.pacoteDiarias&&isActive(p.id)).forEach(p=>{hpc+=pacoteHtml(p,true);});
-  const hfv=ferResumoHtml();
-  h+='<div class="dp-col">'+hfv+hpc+'</div>'+hfa+'</div>';return h;}
+  h+=(hpc?'<div class="dp-col">'+hpc+'</div>':'')+hfa+'</div>';return h;}
 document.addEventListener('change',async e=>{const el=e.target.closest&&e.target.closest('[data-pac-ym]');if(!el||!S.db)return;
   const p=personById(el.dataset.pacP);if(!p)return;const ym=el.dataset.pacYm;const raw=el.value.trim();const v=raw===''?null:Math.max(0,Math.round(+raw));
   if(raw!==''&&isNaN(+raw)){toast('Número inválido.');return;}

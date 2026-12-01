@@ -213,7 +213,7 @@ function renderVia(){
     const pp=recs('via-pts').filter(ptsExecOk);
     const pVen=pp.filter(r=>r.venc&&r.venc>=t0&&r.venc<=lim30).length,pVenc=pp.filter(r=>r.venc&&r.venc<t0&&!ptsCiente(r)).length;
     const cOk=creds.filter(c=>!credEst(c)&&!CRED_FECH.includes(c.situacao)),cEs=creds.filter(c=>credEst(c)&&!CRED_FECH.includes(c.situacao));
-    h+='<div class="kpis" style="grid-template-columns:repeat(5,minmax(0,1fr))">'+kpi('Viagens em 30 dias',String(prox),prox?'warn':'','executivos e família')+kpi('Visitantes em 30 dias',String(vProx),vProx?'warn':'')+
+    h+='<div class="kpis hz" style="grid-template-columns:repeat(5,minmax(0,1fr))">'+kpi('Viagens em 30 dias',String(prox),prox?'warn':'','executivos e família')+kpi('Visitantes em 30 dias',String(vProx),vProx?'warn':'')+
       kpi('Pontos vencendo',String(pVen+pVenc),pVenc?'neg':pVen?'warn':'',pVenc?pVenc+' já vencido'+(pVenc>1?'s':''):'em 30 dias')+kpi('Créditos disponíveis',String(cOk.length))+kpi('Estornos em andamento',String(cEs.length),cEs.length?'warn':'')+'</div>';
     h+=demBlock('k-via');
   }
@@ -396,21 +396,6 @@ function viaCapa(attention,upcoming,t0,horizon){
     if(r.venc<t0||r.venc<=addDays(t0,30))attention.push({sev:r.venc<t0?'bad':'warn',kind:'Pontos',title:r.prog+' · pontos',meta:[[r.venc<t0?'bad':'warn',(r.venc<t0?'Venceu em ':'Vence ')+fmtDateFull(r.venc)]],right:'',go:'via',sort:r.venc});});
   recs('via-cred').forEach(c=>{if(CRED_FECH.includes(c.situacao)||!c.validade||credEst(c)||!credExecOk(c))return;
     if(c.validade>=t0&&c.validade<=addDays(t0,30))attention.push({sev:'warn',kind:'Crédito',title:c.emissor+' · crédito de viagem',meta:[['warn','Vence '+fmtDateFull(c.validade)]],right:+c.valor?fmtMoney(c.valor):'',go:'via',sort:c.validade});});
-}
-function viaPulse(){
-  const t0=todayISO();const lim=addDays(t0,30);const vs=recs('via').filter(v=>ownerOk(v.executivo)&&v.status!=='Cancelada');
-  const now=vs.filter(v=>v.inicio&&v.inicio<=t0&&(v.fim||v.inicio)>=t0);
-  const v30=vs.filter(v=>viaOpen(v)&&v.inicio&&v.inicio>=t0&&v.inicio<=lim);
-  const prox=vs.filter(v=>viaOpen(v)&&v.inicio&&v.inicio>t0).sort((a,b)=>a.inicio.localeCompare(b.inicio));
-  const vis=recs('via-vis').filter(visExecOk).filter(x=>!['Concluída','Cancelada'].includes(x.status)&&x.chegada&&x.chegada>=t0&&x.chegada<=lim).length;
-  const pp=recs('via-pts').filter(ptsExecOk);const pVen=pp.filter(r=>r.venc&&r.venc>=t0&&r.venc<=lim).length,pLate=pp.filter(r=>r.venc&&r.venc<t0&&!ptsCiente(r)).length;
-  const cr=recs('via-cred').filter(credExecOk);const cSoon=cr.filter(c=>credSoon(c)&&c.validade<=lim).length,cLate=cr.filter(credLate).length;
-  const venc=pVen+pLate+cSoon+cLate,vencLate=pLate+cLate;
-  const reemb=recs('via-gasto').filter(g=>{const v=viaById(g.viagem);return g.reembolsavel==='Sim'&&!g.reembLancado&&(!v||ownerOk(v.executivo));}).length;
-  return '<button class="card" data-go="via"><div class="card-h"><span class="chip">'+IC.via+'</span><h4>Viagens</h4></div>'+
-    '<div class="kv"><div><span>Viagens em 30 dias</span><b class="'+(now.length?'warn':'')+'">'+(v30.length+now.filter(v=>!v30.includes(v)).length)+'</b>'+(now.length?'<small>'+now.length+' em andamento</small>':'')+'</div><div><span>Visitantes em 30 dias</span><b>'+vis+'</b></div>'+
-    '<div><span>Pontos e créditos vencendo</span><b class="'+(vencLate?'neg':venc?'warn':'')+'">'+venc+'</b></div><div><span>Reembolsos a lançar</span><b class="'+(reemb?'warn':'')+'">'+reemb+'</b></div></div>'+
-    '<div class="foot">'+(prox.length?prox.slice(0,2).map(v=>'<span class="tag">'+esc(fmtDate(v.inicio)+' · '+v.titulo)+'</span>').join(''):'<span>Nenhuma viagem marcada</span>')+'</div></button>';
 }
 
 /* ---------- módulos embutidos ---------- */

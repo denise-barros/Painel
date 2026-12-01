@@ -252,6 +252,11 @@ button{cursor:pointer}
 .hbar .fill{display:block;height:100%;background:var(--accent);border-radius:var(--pill)}
 .hbar .fill.ok{background:var(--pos)}.hbar .fill.warn{background:var(--warn)}.hbar .fill.bad{background:var(--neg)}
 .hbar .v{text-align:right;color:var(--muted);font-weight:600}
+.hbar.nb{grid-template-columns:minmax(0,1fr) 92px}
+.hc .top-c>div{display:flex;align-items:center;flex-wrap:wrap}
+.qh{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 9.5px/1 inherit;cursor:help;margin-left:6px;vertical-align:middle;flex:none;user-select:none}
+.qh:hover,.qh:focus{color:var(--ink);border-color:var(--muted);outline:none}
+.qh-tip{position:fixed;z-index:9999;max-width:300px;padding:9px 12px;border-radius:10px;background:var(--ink);color:var(--surface);font-size:12px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.18);pointer-events:none;white-space:normal;text-align:left}
 .months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:150px;padding-top:16px;border-bottom:1px solid var(--line-strong)}
 .mo{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%}
 .mo i{display:block;width:42%;max-width:12px;border-radius:4px 4px 0 0;min-height:2px}
@@ -528,6 +533,15 @@ window.CS={
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* ícone (?) com a explicação (mesmo padrão do Painel: js/00-nucleo.js) */
+const qhelp=t=>t?`<span class="qh" tabindex="0" role="note" aria-label="${esc(t)}" data-tip="${esc(t)}">?</span>`:"";
+(function(){let tip=null;const hide=()=>{if(tip){tip.remove();tip=null}};
+  const show=el=>{hide();tip=document.createElement("div");tip.className="qh-tip";tip.textContent=el.dataset.tip;document.body.appendChild(tip);const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8)+"px";let y=r.bottom+8;if(y+h>innerHeight-8)y=r.top-h-8;tip.style.top=y+"px"};
+  document.addEventListener("mouseover",e=>{const q=e.target.closest&&e.target.closest(".qh");if(q)show(q);else if(!(document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("qh")))hide()});
+  document.addEventListener("focusin",e=>{if(e.target.classList&&e.target.classList.contains("qh"))show(e.target)});
+  document.addEventListener("focusout",e=>{if(e.target.classList&&e.target.classList.contains("qh"))hide()});
+  document.addEventListener("click",e=>{const q=e.target.closest&&e.target.closest(".qh");if(q){e.preventDefault();e.stopPropagation();show(q)}},true);
+  document.addEventListener("scroll",hide,true)})();
 const MES=["jan.","fev.","mar.","abr.","mai.","jun.","jul.","ago.","set.","out.","nov.","dez."];
 const MESL=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const nf=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1954,11 +1968,12 @@ function finHomeHTML(F){
   const sv=n=>n?` <small class="sv">+ ${n} sem valor</small>`:"";
   const nv=(n,v,s)=>n?`${n} · ${fmtMoney(v)}${sv(s)}`:"0";
   const p7=F.prox7.reduce((a,i)=>a+(i.v||0),0);
-  let h=`<div class="tiles">
-    <div class="tile"><b class="${D.total==null?"na":""}" title="${D.total==null?"Sem lançamentos de "+mon+" na prestação de contas":""}">${mv(D.total)}</b><span>Total gasto em ${mon}</span></div>
-    <div class="tile"><b class="${R.aReceber==null?"na":""}">${mv(R.aReceber)}</b><span>Reembolsos a receber</span></div>
-    <div class="tile"><b class="${E.has?"":"na"}" title="${E.has?"":"Nenhum empréstimo registrado"}">${E.has?mv(E.receber.v)+'<small class="tl2"> / '+mv(E.pagar.v)+'</small>':"—"}</b><span>Empréstimos a receber / a pagar</span></div>
-    <div class="tile"><b class="${C.previsto==null?"na":""}">${mv(C.previsto)}</b><span>Recorrentes de ${mon}${C.prevSemValor?" · "+C.prevSemValor+" sem valor":""}</span></div></div>`;
+  /* faixa de cima: só os números que existem (sem "—") */
+  const tl=[D.total!=null?`<div class="tile"><b>${mv(D.total)}</b><span>Total gasto em ${mon}</span></div>`:"",
+    R.aReceber?`<div class="tile"><b>${mv(R.aReceber)}</b><span>Reembolsos a receber</span></div>`:"",
+    E.has&&(E.receber.v||E.pagar.v)?`<div class="tile"><b>${mv(E.receber.v)}<small class="tl2"> / ${mv(E.pagar.v)}</small></b><span>Empréstimos a receber / a pagar</span></div>`:"",
+    C.previsto?`<div class="tile"><b>${mv(C.previsto)}</b><span>Recorrentes de ${mon}${C.prevSemValor?" · "+C.prevSemValor+" sem valor":""}</span></div>`:""].join("");
+  let h=tl?`<div class="tiles">${tl}</div>`:"";
   h+=finDemBlock();
   const P=[
    {k:"cal",tab:"contas",l:"Contas a pagar",d:"Só os pagamentos recorrentes cadastrados. Não é o total de despesas nem de pagamentos do mês.",t:"t-green",rows:[
@@ -2023,11 +2038,14 @@ function finHomeHTML(F){
     ["Em aberto",F.sol.n?F.sol.n+" · "+fmtMoney(F.sol.v):"Nenhuma",F.sol.n?"neg":""],
     ["Vencidas",String(F.sol.vencidas.length),F.sol.vencidas.length?"neg":""]]}];
   h+=`<div class="panels">`;
-  P.forEach(g=>{h+=`<article class="panel hc ${g.t}"><div class="top-c"><span class="chip">${IC[g.k]}</span><div><button data-tab="${g.tab}"><h3>${esc(g.l)}</h3></button><p>${esc(g.d)}</p></div></div>
-    <dl>${g.rows.filter(Boolean).map(([l,v,c])=>`<dt>${esc(l)}</dt><dd class="${c||""}">${v}</dd>`).join("")}</dl></article>`});
+  /* linhas sem conteúdo (0, —, "Nenhum", "Sem registros", "0,00 · 0,00"…) somem; painel sem nenhuma linha some */
+  const zr=v=>{const t=String(v==null?"":v).replace(/<[^>]*>/g,"").replace(/R\$|\u00a0/g," ").trim();return /^(—|0|Nenhum|Nenhuma|Sem .*)$/.test(t)||(/\d/.test(t)&&!/[1-9]/.test(t)&&!/[a-zA-Zà-ú]/.test(t));};
+  P.forEach(g=>{const rows=g.rows.filter(r=>r&&!zr(r[1]));if(!rows.length)return;
+    h+=`<article class="panel hc ${g.t}"><div class="top-c"><span class="chip">${IC[g.k]}</span><div><button data-tab="${g.tab}"><h3>${esc(g.l)}</h3></button>${qhelp(g.d)}</div></div>
+    <dl>${rows.map(([l,v,c])=>`<dt>${esc(l)}</dt><dd class="${c||""}">${v}</dd>`).join("")}</dl></article>`});
   h+=`</div><div class="panels">`;
-  h+=`<article class="panel"><h3>Próximos vencimentos · 7 dias</h3>${F.prox7.length?F.prox7.map(i=>`<div class="hbar"><span class="l" title="${esc(i.t)}">${esc(fmtDate(i.d).slice(0,5))} · ${esc(i.t)}${i.quem?" · "+esc(i.quem):""}</span><span class="track"></span><span class="v">${i.v==null?"sem valor":fmtMoney(i.v)}</span></div>`).join(""):`<p class="none">Nenhum recorrente a vencer nos próximos 7 dias.</p>`}</article>`;
-  h+=`<article class="panel"><h3>Despesas de ${mon} por categoria</h3>${D.total==null?`<p class="none">Sem lançamentos de ${mon} na prestação de contas.</p>`:hbars(Object.entries(D.porCat).map(([l,v])=>({l,v})))}</article>`;
+  const P7=10;if(F.prox7.length)h+=`<article class="panel"><h3>Próximos vencimentos · 7 dias</h3>${F.prox7.slice(0,P7).map(i=>`<div class="hbar nb"><span class="l" title="${esc(i.t)}">${esc(fmtDate(i.d).slice(0,5))} · ${esc(i.t)}${i.quem?" · "+esc(i.quem):""}</span><span class="v">${i.v==null?"sem valor":fmtMoney(i.v)}</span></div>`).join("")}${F.prox7.length>P7?`<button class="btn sm ghost" data-tab="contas" style="margin-top:4px">Ver todos (${F.prox7.length}) ›</button>`:""}</article>`;
+  if(D.total!=null)h+=`<article class="panel"><h3>Despesas de ${mon} por categoria</h3>${hbars(Object.entries(D.porCat).map(([l,v])=>({l,v})))}</article>`;
   if(A.anuais.length)h+=`<article class="panel"><h3>Assinaturas anuais ativas</h3>${A.anuais.map(x=>`<div class="hbar"><span class="l" title="${esc(x.descr)}">${esc(x.descr)}${x.renova?" · renova "+esc(fmtDate(x.renova)):""}</span><span class="track"></span><span class="v">${x.v==null?"sem valor":fmtMoney(x.v)}</span></div>`).join("")}</article>`;
   if(K.cards.length)h+=`<article class="panel"><h3>Faturas de ${mon} por cartão</h3>${K.cards.map(c=>`<div class="hbar"><span class="l" title="${esc(c.cartao)}">${esc(c.cartao)} · ${esc(c.status)}${c.venc?" · "+esc(fmtDate(c.venc).slice(0,5)):""}</span><span class="track"><span class="fill ${c.status==="Paga"?"ok":c.status==="Vencida"?"bad":"warn"}" style="width:${K.total?Math.max(2,Math.round((c.total||0)/Math.max(...K.cards.map(x=>x.total||0))*100)):0}%"></span></span><span class="v">${mv(c.total)}${c.varPct!=null?" ("+pct(c.varPct)+")":""}</span></div>`).join("")}</article>`;
   if(E.items.length)h+=`<article class="panel"><h3>Empréstimos por contraparte</h3>${hbars(Object.entries(Object.assign({},...Object.entries(E.receber.porContra).map(([k,v])=>({["A receber · "+k]:v})),...Object.entries(E.pagar.porContra).map(([k,v])=>({["A pagar · "+k]:v})))).map(([l,v])=>({l,v})))}</article>`;

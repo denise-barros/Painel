@@ -93,7 +93,7 @@ function renderSau(){
   let h='<div class="plan-hero"><div><h2>'+(P?esc(P.nome):S.sauTab==='agenda'?'Saúde':esc(TL[S.sauTab]||'Saúde'))+'</h2></div>'+
     '<div class="acts">'+(P?subDrive(P,'sau','Pasta de '+P.nome.split(' ')[0]+' no Drive')+(familia().some(x=>x.id===P.id)?'<button class="btn" data-pes-go="fam|'+esc(P.id)+'">Rotina e Família de '+esc(P.nome.split(' ')[0])+'</button>':''):'')+'<button class="btn" data-new-rec="sau-med"'+(P?' data-pre-pessoa="'+esc(P.id)+'"':'')+'>Medicamento</button><button class="btn primary" data-new-rec="sau-ev"'+(P?' data-pre-pessoa="'+esc(P.id)+'"':'')+'>Novo registro</button></div></div>';
   if(S.sauTab==='agenda'){
-    h+='<div class="kpis">'+kpi('Próximos 30 dias',String(prox),'','consultas e exames agendados')+kpi('Para agendar',String(agendar),agendar?'warn':'','inclui retornos')+kpi('Remédios para repor',String(repor),repor?'warn':'','nos próximos 5 dias')+kpi('Em uso contínuo',String(meds.filter(medActive).length))+kpi('Reembolsos em aberto',fmtMoney(reemb.reduce((a,r)=>a+(+r.valor||0),0)),'',reemb.length+' no Financeiro')+'</div>';
+    h+='<div class="kpis hz">'+kpi('Próximos 30 dias',String(prox),'','consultas e exames agendados')+kpi('Para agendar',String(agendar),agendar?'warn':'','inclui retornos')+kpi('Remédios para repor',String(repor),repor?'warn':'','nos próximos 5 dias')+kpi('Em uso contínuo',String(meds.filter(medActive).length))+kpi('Reembolsos em aberto',fmtMoney(reemb.reduce((a,r)=>a+(+r.valor||0),0)),'',reemb.length+' no Financeiro')+'</div>';
     h+=demBlock('p-sau');
   }
   if(!fam.length)h+='<ul class="list"><li><div class="empty"><b>Ninguém da família cadastrado</b>Cadastre pessoas com o grupo Executivo ou Família.</div></li></ul>';
@@ -120,12 +120,15 @@ function sauAgenda(ev){
   const pend=ev.filter(evPastPending);
   const toSch=ev.filter(e=>e.status==='A agendar');
   const ret=ev.filter(retornoDue).sort((a,b)=>a.retornoEm.localeCompare(b.retornoEm));
-  let h='<div class="grid2"><div style="display:flex;flex-direction:column;gap:22px">';
-  if(pend.length)h+='<div><div class="sec-h"><h3>Confirmar se aconteceu</h3><span class="cnt">'+pend.length+'</span></div><ul class="list">'+pend.map(e=>evLine(e)).join('')+'</ul></div>';
-  h+='<div><div class="sec-h"><h3>Agendados</h3><span class="cnt">'+up.length+'</span></div>'+(up.length?'<ul class="list">'+up.map(e=>evLine(e)).join('')+'</ul>':'<ul class="list"><li><div class="empty"><b>Nada agendado</b>Registre consultas, exames e vacinas com data para vê-los aqui.</div></li></ul>')+'</div>';
-  h+='</div><div style="display:flex;flex-direction:column;gap:22px">';
-  h+='<div><div class="sec-h"><h3>Para agendar</h3><span class="cnt">'+toSch.length+'</span></div>'+(toSch.length?'<ul class="list">'+toSch.map(e=>evLine(e)).join('')+'</ul>':'<ul class="list"><li><div class="empty">Nada pendente de agendamento.</div></li></ul>')+'</div>';
-  h+='<div><div class="sec-h"><h3>Retornos e próximas doses</h3><span class="cnt">'+ret.length+'</span></div>'+(ret.length?'<ul class="list">'+ret.map(e=>{const p=personById(e.pessoa);const late=e.retornoEm<t0;return '<li><div class="item '+(late?'bad':e.retornoEm<=addDays(t0,30)?'warn':'info')+'"><span class="sev"></span><button class="item-main" data-rec="sau-ev:'+esc(e.id)+'"><span class="tt">'+esc(e.titulo)+(S.sauP?'':' · '+esc(p?p.nome.split(' ')[0]:'—'))+'</span><span class="mm"><span class="tag '+(late?'bad':'')+'">'+(late?'Era para ':'Previsto para ')+esc(fmtDate(e.retornoEm))+'</span>'+(profOf(e)?'<span class="tag">'+esc(profOf(e))+'</span>':'')+'</span></button><span class="rr"><button class="btn sm" data-retorno="'+esc(e.id)+'">Agendar</button></span></div></li>';}).join('')+'</ul>':'<ul class="list"><li><div class="empty">Quando um registro tiver data de retorno, ele aparece aqui.</div></li></ul>')+'</div>';
+  /* só as seções com conteúdo; o botão "Novo registro" no topo cria o primeiro */
+  const B=[];
+  if(pend.length)B.push('<div><div class="sec-h"><h3>Confirmar se aconteceu</h3><span class="cnt">'+pend.length+'</span></div><ul class="list">'+pend.map(e=>evLine(e)).join('')+'</ul></div>');
+  if(up.length)B.push('<div><div class="sec-h"><h3>Agendados</h3><span class="cnt">'+up.length+'</span></div><ul class="list">'+up.map(e=>evLine(e)).join('')+'</ul></div>');
+  if(toSch.length)B.push('<div><div class="sec-h"><h3>Para agendar</h3><span class="cnt">'+toSch.length+'</span></div><ul class="list">'+toSch.map(e=>evLine(e)).join('')+'</ul></div>');
+  if(ret.length)B.push('<div><div class="sec-h"><h3>Retornos e próximas doses</h3><span class="cnt">'+ret.length+'</span></div><ul class="list">'+ret.map(e=>{const p=personById(e.pessoa);const late=e.retornoEm<t0;return '<li><div class="item '+(late?'bad':e.retornoEm<=addDays(t0,30)?'warn':'info')+'"><span class="sev"></span><button class="item-main" data-rec="sau-ev:'+esc(e.id)+'"><span class="tt">'+esc(e.titulo)+(S.sauP?'':' · '+esc(p?p.nome.split(' ')[0]:'—'))+'</span><span class="mm"><span class="tag '+(late?'bad':'')+'">'+(late?'Era para ':'Previsto para ')+esc(fmtDate(e.retornoEm))+'</span>'+(profOf(e)?'<span class="tag">'+esc(profOf(e))+'</span>':'')+'</span></button><span class="rr"><button class="btn sm" data-retorno="'+esc(e.id)+'">Agendar</button></span></div></li>';}).join('')+'</ul></div>');
+  if(!B.length)return '';
+  const col=a=>'<div style="display:flex;flex-direction:column;gap:22px">'+a.join('')+'</div>';
+  let h='<div class="grid2">'+col(B.filter((_,n)=>n%2===0))+col(B.filter((_,n)=>n%2===1));
   h+='</div></div>';return h;
 }
 function sauHist(ev){
@@ -281,8 +284,10 @@ function negHome(empsIn){
     ['em','Follow-ups',em.length,'','de e-mail',()=>ul(em,emR,'Nenhum follow-up pendente.')],
     ['imp','Impressões',im.length?imDone+'/'+im.length:'0','','do dia',()=>ul(im,imR,'Nenhuma impressão para hoje.')],
     ['obr','Obrigações',obr.length,obr.some(obrLate)?'neg':obr.length?'warn':'','em 30 dias',()=>obr.length?negObr(obr):none('Nenhuma obrigação nos próximos 30 dias.')]];
-  const cur=TABS.find(x=>x[0]===S.negOv)||TABS[0];
-  return '<div class="neg-tabs" role="tablist" aria-label="O que ver">'+TABS.map(([k,l,n,c,sub])=>'<button class="kpi neg-tab'+(k===cur[0]?' on':'')+'" role="tab" aria-selected="'+(k===cur[0])+'" data-neg-ov="'+k+'"><span>'+esc(l)+'</span><b class="'+c+'">'+n+'</b><small>'+esc(sub)+'</small></button>').join('')+'</div>'
+  /* só as abas com conteúdo; tudo zerado = a faixa some */
+  const VIS=TABS.filter(x=>x[2]&&x[2]!=='0');if(!VIS.length)return '';
+  const cur=VIS.find(x=>x[0]===S.negOv)||VIS[0];
+  return '<div class="neg-tabs" role="tablist" aria-label="O que ver">'+VIS.map(([k,l,n,c,sub])=>'<button class="kpi neg-tab'+(k===cur[0]?' on':'')+'" role="tab" aria-selected="'+(k===cur[0])+'" data-neg-ov="'+k+'"><span>'+esc(l)+'</span><b class="'+c+'">'+n+'</b><small>'+esc(sub)+'</small></button>').join('')+'</div>'
     +'<section class="neg-tab-body">'+cur[5]()+'</section>';
 }
 /* abas da visão geral de Negócios */
@@ -364,27 +369,6 @@ function phase3Capa(attention,upcoming,t0,horizon){
   recs('neg-doc').forEach(d=>{if(d.status==='Encerrado'||!d.vencimento||!empOk(d.empresa))return;const e=empById(d.empresa);const nm=d.titulo+(e?' · '+e.nome:'');
     if(d.vencimento<t0)attention.push({sev:'warn',kind:'Contrato',title:nm,meta:[['warn','Vencido desde '+fmtDate(d.vencimento)]],right:'',go:'neg',sort:d.vencimento});
     else if(d.vencimento<=horizon)upcoming.push({date:d.vencimento,kind:'Contrato',title:'Vence · '+nm,meta:[],right:'',go:'neg',sev:'warn'});});
-}
-function phase3Pulse(){
-  const t0=todayISO();const famOk=pid=>{const p=personById(pid);return !p||ownerOk(p.executivo);};
-  const ev=recs('sau-ev').filter(e=>famOk(e.pessoa));const meds=recs('sau-med').filter(m=>famOk(m.pessoa));
-  const up=ev.filter(e=>evUpcoming(e)&&e.data<=addDays(t0,30)).sort((a,b)=>a.data.localeCompare(b.data));
-  const agendar=ev.filter(e=>e.status==='A agendar').length+ev.filter(e=>retornoDue(e)&&e.retornoEm<=addDays(t0,30)).length;
-  let h='<button class="card" data-go="sau"><div class="card-h"><span class="chip">'+IC.sau+'</span><h4>Saúde da família</h4></div>'+
-    '<div class="kv"><div><span>Próximos 30 dias</span><b>'+up.length+'</b></div><div><span>Para agendar</span><b class="'+(agendar?'warn':'')+'">'+agendar+'</b></div><div><span>Remédios para repor</span><b class="'+(meds.filter(medRepor).length?'warn':'')+'">'+meds.filter(medRepor).length+'</b></div><div><span>Reembolsos em aberto</span><b>'+S.fin['reemb-med'].filter(r=>r.status==='Pendente'||r.status==='Em análise').length+'</b></div></div>'+
-    '<div class="foot">'+(up.length?up.slice(0,2).map(e=>{const p=personById(e.pessoa);return '<span class="tag">'+esc(fmtDate(e.data)+' · '+e.titulo+(p?' · '+p.nome.split(' ')[0]:''))+'</span>';}).join(''):'<span>Nenhuma consulta ou exame agendado</span>')+'</div></button>';
-  const hSau=h;h='';
-  const empOk=id=>{const e=empById(id);return !e||ownerOk(e.executivo);};
-  const obr=obrList().filter(o=>empOk(o.empresa));const docs=recs('neg-doc').filter(d=>empOk(d.empresa));
-  const dem=negTasks().filter(t=>isOpen(t)&&taskExec(t)).length;const late=obr.filter(obrLate).length;
-  const K=k=>[...S.tasks.values()].filter(t=>t.kind===k&&isOpen(t)&&taskExec(t));
-  const ass=K('assinatura');
-  const fbase=t=>(t.fields||{}).contatoEm||localDayOf(t.createdAt)||t0;
-  const fam=K('familia');const famLate=fam.filter(t=>dayBetween(fbase(t),t0)>=3).length;
-  const lim=addDays(t0,30);const ce=empresasPessoais().filter(e=>ownerOk(e.executivo)&&e.certVenc&&e.certVenc<=lim);const ceLate=ce.filter(e=>e.certVenc<t0).length;
-  h+='<button class="card" data-go="neg"><div class="card-h"><span class="chip">'+IC.neg+'</span><h4>Negócios</h4></div>'+
-    '<div class="kv" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span>Assinaturas pendentes</span><b class="'+(ass.length?'warn':'')+'">'+ass.length+'</b></div><div><span>Famílias aguardando</span><b class="'+(famLate?'neg':fam.length?'warn':'')+'">'+fam.length+'</b></div><div><span>Certificados em 30 dias</span><b class="'+(ceLate?'neg':ce.length?'warn':'')+'">'+ce.length+'</b></div></div></button>';
-  return {sau:hSau,neg:h};
 }
 
 
