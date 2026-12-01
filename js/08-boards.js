@@ -63,7 +63,7 @@ function renderBrd(){
     h+=brdHist(reun);
   }else{
     const reun=recs('brd-reun').filter(r=>brdOwnerOk(r.board));
-    h+='<div class="plan-hero"><div><h2>Conselhos e Programas</h2><p>Conselhos, comitês, programas e comunidades de que os executivos participam: demandas, mandatos e reuniões.</p></div><div class="acts"><button class="btn" data-new-rec="brd">Conselho ou programa</button><button class="btn" data-new-rec="age-ev">Evento</button><button class="btn primary" data-new-rec="brd-reun">Reunião</button></div></div>';
+    h+='<div class="plan-hero"><div><h2>Conselhos e Programas</h2></div><div class="acts"><button class="btn" data-new-rec="brd">Conselho ou programa</button><button class="btn" data-new-rec="age-ev">Evento</button><button class="btn primary" data-new-rec="brd-reun">Reunião</button></div></div>';
     h+='<div class="brd-top">'+demBlock('p-brd',null,{title:'Demandas'})+brdProx(reun,brdEvs())+'</div>';
     if(!all.length)h+='<ul class="list"><li><div class="empty">'+(S.brdExec&&recs('brd').length?'<b>Nada cadastrado para '+esc(EXEC[S.brdExec].split(' ')[0])+'</b>':'<b>Nada cadastrado ainda</b>')+'Cadastre cada conselho ou programa, com quem participa, o papel e o mandato.<br><button class="btn sm" data-new-rec="brd" style="margin-top:8px">Cadastrar agora</button></div></li></ul>';
     if(all.length)h+='<div><div class="sec-h"><h3>Conselhos e Programas</h3><span class="cnt">'+all.length+'</span></div>'+brdCards(all.slice().sort((x,y)=>String(x.nome).localeCompare(String(y.nome),'pt')))+'</div>';

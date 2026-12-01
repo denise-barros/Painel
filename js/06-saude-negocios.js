@@ -90,7 +90,7 @@ function renderSau(){
   const P=S.sauP&&personById(S.sauP);
   if(S.sauTab==='medicos')S.sauTab='med';
   const TL={agenda:'Visão geral',hist:'Histórico',med:'Profissionais de Saúde',reemb:'Reembolsos'};
-  let h='<div class="plan-hero"><div><h2>'+(P?esc(P.nome):S.sauTab==='agenda'?'Saúde':esc(TL[S.sauTab]||'Saúde'))+'</h2><p>'+(P?'Saúde de '+esc(P.nome.split(' ')[0])+': medicamentos, próximos compromissos, histórico e profissionais.':({agenda:'Consultas, exames, retornos, vacinas e medicamentos de toda a família.',hist:'Consultas e exames já realizados, com os resultados anexados.',med:'Médicos, terapeutas e laboratórios de preferência da família, com contato e convênio.',reemb:'Reembolsos do plano de saúde: o que falta lançar e o que está no Financeiro.'}[S.sauTab]||''))+'</p></div>'+
+  let h='<div class="plan-hero"><div><h2>'+(P?esc(P.nome):S.sauTab==='agenda'?'Saúde':esc(TL[S.sauTab]||'Saúde'))+'</h2></div>'+
     '<div class="acts">'+(P?subDrive(P,'sau','Pasta de '+P.nome.split(' ')[0]+' no Drive'):'')+'<button class="btn" data-new-rec="sau-med"'+(P?' data-pre-pessoa="'+esc(P.id)+'"':'')+'>Medicamento</button><button class="btn primary" data-new-rec="sau-ev"'+(P?' data-pre-pessoa="'+esc(P.id)+'"':'')+'>Novo registro</button></div></div>';
   if(S.sauTab==='agenda'){
     h+='<div class="kpis">'+kpi('Próximos 30 dias',String(prox),'','consultas e exames agendados')+kpi('Para agendar',String(agendar),agendar?'warn':'','inclui retornos')+kpi('Remédios para repor',String(repor),repor?'warn':'','nos próximos 5 dias')+kpi('Em uso contínuo',String(meds.filter(medActive).length))+kpi('Reembolsos em aberto',fmtMoney(reemb.reduce((a,r)=>a+(+r.valor||0),0)),'',reemb.length+' no Financeiro')+'</div>';
@@ -221,13 +221,13 @@ function renderNeg(){
   const tasksAll=negTasks().filter(t=>(ns?ns.has(taskEmp(t)):(!S.exec||taskExec(t))));const tasks=tasksAll.filter(isOpen);
   const obr=obrList().filter(o=>negScope(o.empresa));const docs=recs('neg-doc').filter(d=>negScope(d.empresa));
   let h='<div class="wrap"><div class="side-layout">'+negMenu(emps)+'<div class="side-main">'+(sel?'<div class="back-row"><button class="back-home" data-neg-e="">‹ Voltar para todas as empresas</button></div>':'');
-  h+='<div class="plan-hero"><div><h2>'+esc(sel?sel.nome:'Negócios')+'</h2><p>'+(sel?esc([sel.pai?'Unidade de negócio da '+((empById(sel.pai)||{}).nome||''):'',empChildren(sel.id).length?'Unidades: '+empChildren(sel.id).sort(empOrd).map(e=>e.nome).join(', '):'',sel.situacao,sel.executivo?EXEC[sel.executivo]:''].filter(Boolean).join(' · ')):'O que precisa de atenção hoje e as demandas de todas as empresas.')+'</p></div>'+
+  h+='<div class="plan-hero"><div><h2>'+esc(sel?sel.nome:'Negócios')+'</h2><p>'+(sel?esc([sel.pai?'Unidade de negócio da '+((empById(sel.pai)||{}).nome||''):'',empChildren(sel.id).length?'Unidades: '+empChildren(sel.id).sort(empOrd).map(e=>e.nome).join(', '):'',sel.situacao,sel.executivo?EXEC[sel.executivo]:''].filter(Boolean).join(' · ')):'')+'</p></div>'+
     '<div class="acts">'+(sel?subDrive(sel,'neg'):'')+'</div></div>';
   const late=obr.filter(obrLate).length,soon=obr.filter(o=>!o.encerrada&&o.proxima&&o.proxima>=todayISO()&&o.proxima<=addDays(todayISO(),30)).length;
   const asPend=negKind('assinatura').filter(isOpen).length,faPend=negKind('familia').filter(isOpen).length;
   const ceSoon=certEmps().filter(e=>e.certVenc&&e.certVenc<=addDays(todayISO(),30)),ceLate=ceSoon.filter(e=>e.certVenc<todayISO()).length;
   if(!sel&&S.negPg==='cert'){h=h.replace(/<div class="plan-hero">[\s\S]*$/,'');
-    h+='<div class="plan-hero"><div><h2>Certificados digitais</h2><p>Vencimento e representante legal do certificado de cada empresa. A renovação vira demanda 30 dias antes.</p></div></div><div class="ov-box neg-cert">'+negCertTable()+'</div></div></div></div>';setView(el,h);return;}
+    h+='<div class="plan-hero"><div><h2>Certificados digitais</h2></div></div><div class="ov-box neg-cert">'+negCertTable()+'</div></div></div></div>';setView(el,h);return;}
   if(!sel)h+=negHome(emps);
   h+=demBlock('p-neg',tasksAll,{hook:t=>famAg(t)?'p-age':undefined,area:t=>{if(sel)return '';const v=taskEmp(t);return v==='todas'?'Todas as empresas':((empById(v)||{}).nome||'');}});
   if(!sel){if(!emps.length)h+='<ul class="list"><li><div class="empty"><b>Nenhuma empresa cadastrada</b>Cadastre em Cadastros › Empresas.<br><button class="btn sm" data-add="empresas" style="margin-top:8px">Adicionar empresa</button></div></li></ul>';}
