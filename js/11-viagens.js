@@ -867,3 +867,20 @@ function ntKindVis(){const k=$('#nt-kind'),l=$('#nt-kind-l'),c=$('#nt-cat');if(!
   if(!on&&k.value){k.value='';k.dispatchEvent(new Event('change',{bubbles:true}));}}
 document.addEventListener('change',e=>{if(!e.target||e.target.id!=='nt-kind')return;const k=e.target.value;
   document.querySelectorAll('.nt-k').forEach(el=>{el.hidden=!(k&&(' '+el.dataset.k+' ').includes(' '+k+' '));});});
+
+/* indicadores do módulo (aba Indicadores dos Relatórios) */
+function viaPulse(){
+  const t0=todayISO();const lim=addDays(t0,30);const vs=recs('via').filter(v=>ownerOk(v.executivo)&&v.status!=='Cancelada');
+  const now=vs.filter(v=>v.inicio&&v.inicio<=t0&&(v.fim||v.inicio)>=t0);
+  const v30=vs.filter(v=>viaOpen(v)&&v.inicio&&v.inicio>=t0&&v.inicio<=lim);
+  const prox=vs.filter(v=>viaOpen(v)&&v.inicio&&v.inicio>t0).sort((a,b)=>a.inicio.localeCompare(b.inicio));
+  const vis=recs('via-vis').filter(visExecOk).filter(x=>!['Concluída','Cancelada'].includes(x.status)&&x.chegada&&x.chegada>=t0&&x.chegada<=lim).length;
+  const pp=recs('via-pts').filter(ptsExecOk);const pVen=pp.filter(r=>r.venc&&r.venc>=t0&&r.venc<=lim).length,pLate=pp.filter(r=>r.venc&&r.venc<t0&&!ptsCiente(r)).length;
+  const cr=recs('via-cred').filter(credExecOk);const cSoon=cr.filter(c=>credSoon(c)&&c.validade<=lim).length,cLate=cr.filter(credLate).length;
+  const venc=pVen+pLate+cSoon+cLate,vencLate=pLate+cLate;
+  const reemb=recs('via-gasto').filter(g=>{const v=viaById(g.viagem);return g.reembolsavel==='Sim'&&!g.reembLancado&&(!v||ownerOk(v.executivo));}).length;
+  return '<button class="card" data-go="via"><div class="card-h"><span class="chip">'+IC.via+'</span><h4>Viagens</h4></div>'+
+    '<div class="kv"><div><span>Viagens em 30 dias</span><b class="'+(now.length?'warn':'')+'">'+(v30.length+now.filter(v=>!v30.includes(v)).length)+'</b>'+(now.length?'<small>'+now.length+' em andamento</small>':'')+'</div><div><span>Visitantes em 30 dias</span><b>'+vis+'</b></div>'+
+    '<div><span>Pontos e créditos vencendo</span><b class="'+(vencLate?'neg':venc?'warn':'')+'">'+venc+'</b></div><div><span>Reembolsos a lançar</span><b class="'+(reemb?'warn':'')+'">'+reemb+'</b></div></div>'+
+    '<div class="foot">'+(prox.length?prox.slice(0,2).map(v=>'<span class="tag">'+esc(fmtDate(v.inicio)+' · '+v.titulo)+'</span>').join(''):'<span>Nenhuma viagem marcada</span>')+'</div></button>';
+}
