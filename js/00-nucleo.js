@@ -330,18 +330,6 @@ function renderCapa(){
   if(S.dbState==='off')h+='<div class="banner">Os dados não estão disponíveis nesta visualização. Abra o Painel pelo seu acesso ao Claude para ver e salvar as informações.</div>';
   h+='<div class="hello"><div><h2>'+esc(DIASL[d.getDay()].replace(/^./,m=>m.toUpperCase())+', '+d.getDate()+' de '+MESL[d.getMonth()])+(execName?' · visão de '+esc(execName):'')+'</h2>'+(summary?'<p>'+esc(summary)+'</p>':'')+'</div></div>';
 
-  // Pulso da Operação: faixa no topo, logo abaixo da data
-  h+='<div><div class="sec-h"><h3>Pulso da Operação</h3></div>';
-  {const OPC={nova:'#7FB8A5',andamento:'#E58FAE',aguardando:'#C2588A',concluido:'#3F7A5F'};
-   const segs=[['nova','A fazer',c.by.nova],['andamento','Em andamento',c.by.andamento],['aguardando','Aguardando',c.by.aguardando],['concluido','Concluídas no mês',c.doneMonth]];
-   const stot=segs.reduce((a,x)=>a+x[2],0)||1;
-   const late=[...S.tasks.values()].filter(t=>taskExec(t)&&isOpen(t)&&t.due&&t.due<c.t0).length;
-   h+='<button class="card op-card op-band" data-go="sec" title="Abrir a Operação">'+
-     '<div class="bar-st op-bar" title="Demandas em aberto por etapa e concluídas no mês">'+segs.map(([k,l,v])=>v?'<i style="width:'+(v/stot*100)+'%;background:'+OPC[k]+'" title="'+l+': '+v+'"></i>':'').join('')+'</div>'+
-     '<div class="kv op-kv">'+segs.map(([k,l,v])=>'<div><span><i style="background:'+OPC[k]+'"></i>'+l+'</span><b>'+v+'</b></div>').join('')+'</div>'+
-     '<div class="foot"><span>'+(c.by.nova+c.by.andamento+c.by.aguardando)+' em aberto'+(late?' · <b class="neg">'+late+' atrasada'+(late>1?'s':'')+'</b>':' · nenhuma atrasada')+'</span></div></button>';}
-  h+='</div>';
-
   // Atenção + próximos 3 dias
   /* duas colunas de mesma largura e mesma altura: Precisa de atenção · Próximos 3 dias */
   h+='<div class="grid2 capa2"><div><div class="sec-h"><h3>Precisa de atenção</h3><span class="cnt">'+att+'</span></div>';
@@ -357,6 +345,18 @@ function renderCapa(){
       hd+='<li class="day-sep"><span class="d">'+esc(fmtDate(dt))+'</span><span>'+esc(fmtDay(dt))+'</span></li>'+take.map(r=>r.grp?grpHtml(r,'up-'+dt):itemHtml(r,false)).join('');}
     h+='<div class="att-scroll capa-box"><ul class="list">'+hd+'</ul></div>';}
   h+='</div></div>';
+
+  // Pulso da Operação: faixa embaixo das duas colunas
+  h+='<div><div class="sec-h"><h3>Pulso da Operação</h3></div>';
+  {const OPC={nova:'#7FB8A5',andamento:'#E58FAE',aguardando:'#C2588A',concluido:'#3F7A5F'};
+   const segs=[['nova','A fazer',c.by.nova],['andamento','Em andamento',c.by.andamento],['aguardando','Aguardando',c.by.aguardando],['concluido','Concluídas no mês',c.doneMonth]];
+   const stot=segs.reduce((a,x)=>a+x[2],0)||1;
+   const late=[...S.tasks.values()].filter(t=>taskExec(t)&&isOpen(t)&&t.due&&t.due<c.t0).length;
+   h+='<button class="card op-card op-band" data-go="sec" title="Abrir a Operação">'+
+     '<div class="bar-st op-bar" title="Demandas em aberto por etapa e concluídas no mês">'+segs.map(([k,l,v])=>v?'<i style="width:'+(v/stot*100)+'%;background:'+OPC[k]+'" title="'+l+': '+v+'"></i>':'').join('')+'</div>'+
+     '<div class="kv op-kv">'+segs.map(([k,l,v])=>'<div><span><i style="background:'+OPC[k]+'"></i>'+l+'</span><b>'+v+'</b></div>').join('')+'</div>'+
+     '<div class="foot"><span>'+(c.by.nova+c.by.andamento+c.by.aguardando)+' em aberto'+(late?' · <b class="neg">'+late+' atrasada'+(late>1?'s':'')+'</b>':' · nenhuma atrasada')+'</span></div></button>';}
+  h+='</div>';
 
   h+='</div>';
   el.innerHTML=h;

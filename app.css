@@ -874,7 +874,7 @@ table th,table td{text-align:center!important}
 .kpis.hz>.kpi.z{display:none}
 .kpis.hz:not(:has(>.kpi:not(.z))){display:none}
 .rel-pulse{margin-bottom:28px}
-/* Capa: Pulso da Operação em faixa no topo; embaixo, duas colunas de mesma largura e altura */
+/* Capa: duas colunas de mesma largura e altura; embaixo, o Pulso da Operação em faixa */
 #v-capa .op-band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 28px;align-items:center;margin:0}
 #v-capa .op-band .op-bar{grid-column:1/-1}
 #v-capa .op-band .op-kv{grid-template-columns:repeat(4,minmax(0,1fr));grid-column:2;grid-row:2;margin:0}
