@@ -1,6 +1,8 @@
 "use strict";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ícone (?) com a explicação: aparece ao passar o mouse ou tocar (no lugar de parágrafos fixos na tela) */
+const qhelp=t=>t?'<span class="qh" tabindex="0" role="note" aria-label="'+esc(t)+'" data-tip="'+esc(t)+'">?</span>':'';
 const pad2=n=>String(n).padStart(2,'0');
 const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MESL=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -46,7 +48,7 @@ const NAV=[
   {id:'capa',l:'Capa'},
   {sep:true},
   {id:'sec',l:'Operação',mod:'modulos/secretariado.html?v=21'},
-  {id:'fin',l:'Financeiro',mod:'modulos/financeiro.html?v=481'},
+  {id:'fin',l:'Financeiro',mod:'modulos/financeiro.html?v=482'},
   {id:'dp',l:'DP',native:true},
   {id:'fac',l:'Facilities',native:true},
   {id:'sau',l:'Saúde',native:true},
@@ -249,7 +251,8 @@ function compute(hz){
     if(t.kind==='certificado')return; // o certificado já avisa sozinho (Negócios), sem repetir a demanda de renovação
     if(t.due&&t.due<t0)attention.push({sev:'bad',kind:'Demanda',title:t.title||'(sem título)',meta:[t.executive?['',EXEC[t.executive]]:null,sphereTag(t),['bad','Atrasada desde '+fmtDate(t.due)]],right:'#'+(t.num||''),go:'sec',sort:t.due});
     else if(t.status==='aguardando'&&t.waitingSince&&daysBetween(t.waitingSince,new Date())>=S.staleDays)attention.push({sev:'warn',kind:'Demanda',title:t.title||'(sem título)',meta:[t.executive?['',EXEC[t.executive]]:null,sphereTag(t),['warn','Aguardando há '+daysBetween(t.waitingSince,new Date())+' dias'],t.waitingFor?['', 'De: '+t.waitingFor]:null],right:'#'+(t.num||''),go:'sec',sort:'1'});
-    if(t.due&&t.due>=t0&&t.due<=horizon)upcoming.push({date:t.due,kind:'Demanda',title:t.title||'(sem título)',meta:[t.executive?['',EXEC[t.executive]]:null,sphereTag(t)],right:'',go:'sec',sev:(t.priority==='alta'||t.priority==='critica')?'bad':'info'});
+    /* Próximos 3 dias: só o módulo e o primeiro nome do executivo (sem "Demanda" e sem o caminho inteiro da categoria) */
+    if(t.due&&t.due>=t0&&t.due<=horizon)upcoming.push({date:t.due,kind:String(catLabel(t)||'Demanda').split(' › ')[0],title:t.title||'(sem título)',meta:[t.executive&&!S.exec?['',EXEC[t.executive].split(' ')[0]]:null],right:'',go:'sec',sev:(t.priority==='alta'||t.priority==='critica')?'bad':'info'});
   });
   // cronograma de pagamentos
   const crono=S.fin.cronograma.filter(r=>r.despesa&&finExec(r.quem));
@@ -322,11 +325,10 @@ function renderCapa(){
   const execName=S.exec?EXEC[S.exec].split(' ')[0]:'';
   const attAll=c.attention,attV=attAll.filter(i=>!S.attSeen[attKey(i)]);
   const att=attV.length;
-  const summary=!S.loaded?'Carregando os dados…':
-    (att?att+(att===1?' item precisa':' itens precisam')+' de atenção':'Nada atrasado')+' · '+c.open.length+' demanda'+(c.open.length===1?'':'s')+' em aberto · '+c.upcoming.length+' compromisso'+(c.upcoming.length===1?'':'s')+' nos próximos 3 dias';
+  const summary=!S.loaded?'Carregando os dados…':'';
   let h='<div class="wrap">';
   if(S.dbState==='off')h+='<div class="banner">Os dados não estão disponíveis nesta visualização. Abra o Painel pelo seu acesso ao Claude para ver e salvar as informações.</div>';
-  h+='<div class="hello"><div><h2>'+esc(DIASL[d.getDay()].replace(/^./,m=>m.toUpperCase())+', '+d.getDate()+' de '+MESL[d.getMonth()])+(execName?' · visão de '+esc(execName):'')+'</h2><p>'+esc(summary)+'</p></div></div>';
+  h+='<div class="hello"><div><h2>'+esc(DIASL[d.getDay()].replace(/^./,m=>m.toUpperCase())+', '+d.getDate()+' de '+MESL[d.getMonth()])+(execName?' · visão de '+esc(execName):'')+'</h2>'+(summary?'<p>'+esc(summary)+'</p>':'')+'</div></div>';
 
   // Atenção + próximos 15 dias
   h+='<div class="grid2"><div><div class="sec-h"><h3>Precisa de atenção</h3><span class="cnt">'+att+'</span></div>';
@@ -345,7 +347,8 @@ function renderCapa(){
 
   // Pulso
   const tot=Object.values(c.by).reduce((a,b)=>a+b,0)||1;
-  h+='<div><div class="sec-h"><h3>Pulso das categorias</h3></div><div class="pulse">';
+  /* Pulso: só o da Operação (os indicadores de cada módulo ficam no topo do próprio módulo) */
+  h+='<div><div class="sec-h"><h3>Pulso da Operação</h3></div><div class="pulse one">';
   {const OPC={nova:'#7FB8A5',andamento:'#E58FAE',aguardando:'#C2588A',concluido:'#3F7A5F'};
    const segs=[['nova','A fazer',c.by.nova],['andamento','Em andamento',c.by.andamento],['aguardando','Aguardando',c.by.aguardando],['concluido','Concluídas no mês',c.doneMonth]];
    const stot=segs.reduce((a,x)=>a+x[2],0)||1;
@@ -354,22 +357,6 @@ function renderCapa(){
      '<div class="bar-st op-bar" title="Demandas em aberto por etapa e concluídas no mês">'+segs.map(([k,l,v])=>v?'<i style="width:'+(v/stot*100)+'%;background:'+OPC[k]+'" title="'+l+': '+v+'"></i>':'').join('')+'</div>'+
      '<div class="kv op-kv">'+segs.map(([k,l,v])=>'<div><span><i style="background:'+OPC[k]+'"></i>'+l+'</span><b>'+v+'</b></div>').join('')+'</div>'+
      '<div class="foot"><span>'+(c.by.nova+c.by.andamento+c.by.aguardando)+' em aberto'+(late?' · <b class="neg">'+late+' atrasada'+(late>1?'s':'')+'</b>':' · nenhuma atrasada')+'</span></div></button>';}
-  {const fm=finMetrics({ym:c.ym}),mes=MESES[+c.ym.slice(5)-1],cr=fm.crono;
-   const fv=(v,cls,tip)=>v==null?'<b class="na" title="'+esc(tip)+'">—</b>':'<b class="'+(cls||'')+'">'+fmtMoney(v)+'</b>';
-   h+='<button class="card" data-go="fin"><div class="card-h"><span class="chip">'+IC.fin+'</span><h4>Financeiro</h4></div>'+
-     '<div class="kv"><div><span>Gasto em '+mes+'</span>'+fv(fm.desp.total,'','Sem lançamentos de '+mes+' na prestação de contas')+'</div>'+
-     '<div><span>Reembolsos a receber</span>'+fv(fm.reemb.aReceber,'','Nenhum reembolso registrado')+'</div>'+
-     '<div><span>Empréstimos</span>'+(fm.emp.has?'<b class="small">A receber '+fmtMoney(fm.emp.receber.v)+'</b><b class="small">A pagar '+fmtMoney(fm.emp.pagar.v)+'</b>':fv(null,'','Nenhum empréstimo registrado'))+'</div>'+
-     '<div><span>Recorrentes de '+mes+'</span>'+fv(cr.previsto,'','Nenhum pagamento recorrente cadastrado')+'</div></div>'+
-     '<div class="foot"><span>Competência '+mes+'/'+c.ym.slice(2,4)+' · saldos de hoje'+(cr.prevSemValor?' · '+cr.prevSemValor+' recorrente'+(cr.prevSemValor>1?'s':'')+' sem valor definido':'')+'</span></div></button>';}
-  h+=phase2Pulse();
-  {const p3=phase3Pulse();
-   h+=p3.sau;       /* Saúde */
-   h+=phase5Pulse();/* Rotina e Família */
-   h+=viaPulse();   /* Viagens */
-   h+=agePulse();   /* Agenda */
-   h+=p3.neg;       /* Negócios */
-   h+=phase4Pulse();/* Conselhos e Programas */}
   h+='</div></div></div>';
   el.innerHTML=h;
 }
@@ -414,3 +401,13 @@ function renderCad(){
 const OPT_OUTRO='__outro';
 function optList(opts,used,cur){const o=(opts||[]).slice();(used||[]).concat(cur?[cur]:[]).forEach(x=>{if(x&&typeof x==='string'&&!o.includes(x))o.push(x);});return o;}
 document.addEventListener('change',e=>{const s=e.target;if(!s||!s.matches||!s.matches('select')||s.value!==OPT_OUTRO)return;const i=document.createElement('input');i.id=s.id;i.className=s.className;i.placeholder='Digite a nova opção';i.autocomplete='off';s.replaceWith(i);i.focus();});
+/* balão do ícone (?) — posição fixa para não ser cortado por painéis com rolagem */
+(function(){let tip=null;
+  const show=el=>{hide();tip=document.createElement('div');tip.className='qh-tip';tip.textContent=el.dataset.tip;document.body.appendChild(tip);
+    const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8);let y=r.bottom+8;if(y+h>innerHeight-8)y=r.top-h-8;tip.style.left=x+'px';tip.style.top=y+'px';};
+  const hide=()=>{if(tip){tip.remove();tip=null;}};
+  document.addEventListener('mouseover',e=>{const q=e.target.closest&&e.target.closest('.qh');if(q)show(q);else if(tip&&!(document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains('qh')))hide();});
+  document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('qh'))show(e.target);});
+  document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('qh'))hide();});
+  document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('.qh');if(q){e.preventDefault();e.stopPropagation();show(q);}},true);
+  document.addEventListener('scroll',hide,true);})();

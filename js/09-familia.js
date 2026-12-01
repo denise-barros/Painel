@@ -98,7 +98,7 @@ function renderFam(){
       h+='<div><div class="sec-h"><h3>Documentos</h3><span class="cnt">'+docs.length+'</span></div>'+famDoc(docs)+'</div>';
     }else if(S.famTab==='geral'){
       const dv=docs.filter(d=>docLate(d)||docSoon(d));
-      h+='<div class="kpis">'+kpi('Demandas abertas',String(tasks.length),tasks.some(t=>t.due&&t.due<t0)?'neg':'')+kpi('Compras pendentes',String(tasks.filter(t=>taskTipo(t)==='Compras').length))+
+      h+='<div class="kpis hz">'+kpi('Demandas abertas',String(tasks.length),tasks.some(t=>t.due&&t.due<t0)?'neg':'')+kpi('Compras pendentes',String(tasks.filter(t=>taskTipo(t)==='Compras').length))+
         kpi('Documentos vencidos',String(docs.filter(docLate).length),docs.filter(docLate).length?'neg':'')+kpi('Documentos a vencer',String(docs.filter(docSoon).length),docs.filter(docSoon).length?'warn':'','dentro do prazo de aviso')+kpi('Eventos em 30 dias',String(ev30))+'</div>';
       h+=demBlock('p-fam',tasksAll);
       h+=famEventos(prox,evs);
@@ -151,7 +151,9 @@ function famEventos(prox,evs){
     if(x.k==='age-ev')return rowBtn('age-ev',e,'<span style="min-width:0"><span class="tt">'+esc(e.titulo)+'</span><span class="mm"><span class="tag">Agenda</span><span class="tag">'+esc(fmtDateFull(n))+(e.horario?' · '+esc(e.horario):'')+'</span>'+pt+(e.local?'<span class="tag">'+esc(e.local)+'</span>':'')+filesHtml(e.anexos)+'</span></span><span class="rr"><small>'+esc(fmtDate(n))+'</small></span>',hot);
     return rowBtn('fam-ev',e,'<span style="min-width:0"><span class="tt">'+esc(e.titulo)+'</span><span class="mm"><span class="tag">'+esc(e.tipo||'Evento')+'</span><span class="tag">'+esc(fmtDateFull(n))+(e.hora?' · '+esc(e.hora):'')+'</span>'+pt+(e.anual?'<span class="tag">Todo ano</span>':'')+(e.local?'<span class="tag">'+esc(e.local)+'</span>':'')+filesHtml(e.anexos)+'</span></span><span class="rr"><small>'+esc(fmtDate(n))+'</small></span>',hot);};
   const blk=(t,l)=>'<div><div class="sec-h"><h3>'+t+'</h3><span class="cnt">'+l.length+'</span></div><ul class="list">'+l.map(line).join('')+'</ul></div>';
-  let h='<div><div class="sec-h"><h3>Próximos eventos e datas</h3><span class="cnt">'+near.length+'</span></div>'+(near.length?'<ul class="list">'+near.map(line).join('')+'</ul>':'<ul class="list"><li><div class="empty"><b>Nenhum evento nos próximos 90 dias</b>Cadastre aniversários, festas e datas da família. Compromissos criados na Agenda com a pessoa marcada também aparecem aqui.</div></li></ul>')+'</div>';
+  /* sem nada nos próximos 90 dias, a seção some (o botão "Evento ou data" no topo cria o primeiro) */
+  if(!near.length&&!rest.length&&!past.length)return '';
+  let h=near.length?'<div><div class="sec-h"><h3>Próximos eventos e datas</h3><span class="cnt">'+near.length+'</span></div><ul class="list">'+near.map(line).join('')+'</ul></div>':'';
   if(rest.length||past.length){h+='<div><button class="btn sm ghost" data-fam-evall>'+(S.famEvAll?'Mostrar só os próximos 90 dias':'Ver os mais distantes e os anteriores ('+(rest.length+past.length)+')')+'</button></div>';
     if(S.famEvAll){if(rest.length)h+=blk('Mais adiante',rest);if(past.length)h+=blk('Já passaram',past);}}
   return h;
@@ -178,14 +180,6 @@ function phase5Capa(attention,upcoming,t0,horizon){
     else if(docSoon(d)&&d.validade<=addDays(t0,60))attention.push({sev:'warn',kind:'Família',title:nm,meta:[['warn','Vence '+fmtDateFull(d.validade)+', providenciar renovação']],right:'',go:'fam',sort:d.validade});});
   recs('fam-ev').forEach(e=>{if(e.pessoa&&!ok(e.pessoa))return;const n=nextOcc(e);if(!n||n<t0||n>horizon)return;const p=personById(e.pessoa);
     upcoming.push({date:n,kind:'Família',title:e.titulo,meta:[['',e.tipo||'Evento'],e.hora?['',e.hora]:null,p?['pess',p.nome.split(' ')[0]]:null],right:'',go:'fam',sev:'info'});});
-}
-function phase5Pulse(){
-  const t0=todayISO();const ok=pid=>{const p=personById(pid);return !p||ownerOk(p.executivo);};
-  const tasks=famTasks().filter(t=>isOpen(t)&&taskExec(t));const docs=recs('fam-doc').filter(d=>ok(d.pessoa));
-  const up=recs('fam-ev').filter(e=>!e.pessoa||ok(e.pessoa)).map(e=>({e,n:nextOcc(e)})).filter(x=>x.n&&x.n>=t0&&x.n<=addDays(t0,30)).sort((a,b)=>a.n.localeCompare(b.n));
-  return '<button class="card" data-go="fam"><div class="card-h"><span class="chip">'+IC.fam+'</span><h4>Rotina e Família</h4></div>'+
-    '<div class="kv"><div><span>Demandas abertas</span><b>'+tasks.length+'</b></div><div><span>Compras pendentes</span><b>'+tasks.filter(t=>taskTipo(t)==='Compras').length+'</b></div><div><span>Documentos a vencer</span><b class="'+(docs.filter(d=>docLate(d)||docSoon(d)).length?'warn':'')+'">'+docs.filter(d=>docLate(d)||docSoon(d)).length+'</b></div><div><span>Eventos em 30 dias</span><b>'+up.length+'</b></div></div>'+
-    '<div class="foot">'+(up.length?up.slice(0,2).map(x=>'<span class="tag">'+esc(fmtDate(x.n)+' · '+x.e.titulo)+'</span>').join(''):'<span>Nenhum evento nos próximos 30 dias</span>')+'</div></button>';
 }
 
 

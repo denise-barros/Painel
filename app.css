@@ -865,3 +865,13 @@ td.dp-desc{max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:elli
 
 /* todas as tabelas do Painel: títulos e conteúdo centralizados (pedido da Denise, 24/11/2026) */
 table th,table td{text-align:center!important}
+/* ícone (?) de ajuda: texto explicativo só ao passar o mouse ou tocar */
+.qh{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 9.5px/1 inherit;cursor:help;margin-left:6px;vertical-align:middle;flex:none;user-select:none}
+.qh:hover,.qh:focus{color:var(--ink);border-color:var(--muted);outline:none}
+.qh-tip{position:fixed;z-index:9999;max-width:300px;padding:9px 12px;border-radius:10px;background:var(--ink);color:var(--surface);font-size:12px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.18);pointer-events:none;white-space:normal;text-align:left}
+/* visões gerais: indicadores zerados somem; se todos estiverem zerados, a faixa some */
+.kpis.hz>.kpi.z{display:none}
+.kpis.hz:not(:has(>.kpi:not(.z))){display:none}
+.pulse.one{grid-template-columns:minmax(0,1fr)}
+.pulse.one .op-kv{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:560px){.pulse.one .op-kv{grid-template-columns:repeat(2,minmax(0,1fr))}}

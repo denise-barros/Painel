@@ -125,7 +125,7 @@ function relBuild(){
   const ev=brdEvs();const evP=ev.filter(e=>inR(e.data,a,b));const evN=ev.filter(e=>e.data>t0&&e.data<=addDays(t0,30));
   sec('Conselhos e Programas',[['Reuniões no período',rrP.length],['Reuniões nos próximos 7 dias',rr.filter(r=>reunUp(r)&&r.data<=addDays(t0,7)).length],['Eventos no período',evP.length],['Eventos nos próximos 30 dias',evN.length]],
     ['Reunião ou evento','Situação','Data'],
-    rrP.map(r=>[(r.titulo||'Reunião')+bn(r.board),'Reunião · '+(r.status||'Agendada'),brD(r.data)]).concat(rrN.map(r=>[(r.titulo||'Reunião')+bn(r.board),'Reunião · próxima',brD(r.data)])).concat(evP.map(e=>[(e.titulo||'Evento')+bn(e.board),'Evento · no período',brD(e.data)])).concat(evN.map(e=>[(e.titulo||'Evento')+bn(e.board),'Evento · próximo',brD(e.data)])));
+    rrP.map(r=>[(r.titulo||'Reunião')+bn(r.board),'Reunião · '+(r.status||'Agendada'),brD(r.data)]).concat(rrN.filter(r=>!rrP.includes(r)).map(r=>[(r.titulo||'Reunião')+bn(r.board),'Reunião · próxima',brD(r.data)])).concat(evP.map(e=>[(e.titulo||'Evento')+bn(e.board),'Evento · no período',brD(e.data)])).concat(evN.filter(e=>!evP.includes(e)).map(e=>[(e.titulo||'Evento')+bn(e.board),'Evento · próximo',brD(e.data)])));
   // Família e Viagens
   const fe=recs('fam-ev').filter(e=>!e.pessoa||pOk(e.pessoa)).map(e=>({e,n:nextOcc(e)})).filter(x=>x.n&&x.n>=t0&&x.n<=addDays(t0,30));
   const fd=recs('fam-doc').filter(d=>d.validade&&pOk(d.pessoa)&&(docLate(d)||docSoon(d)));
@@ -295,7 +295,8 @@ function renderRel(){
       (Hh.entregas.length?'<h5>Entregas em destaque</h5><ul>'+Hh.entregas.slice(0,6).map(li).join('')+'</ul>'+(Hh.entregas.length>6?'<p class="hint">+ '+(Hh.entregas.length-6)+'</p>':''):'<p class="hint h3tip">Marque “Relevante para o executivo” nas demandas para que as entregas apareçam aqui.</p>')+'</div>'+
     '<div class="h3c"><h4>'+esc(Hh.pT)+'</h4>'+(Hh.precisa.length?'<ul>'+Hh.precisa.slice(0,8).map(li).join('')+'</ul>':'<p class="h3ok">'+esc(Hh.pNo)+'</p>')+'</div>'+
     '<div class="h3c"><h4>Próximos 30 dias</h4>'+(Hh.prox.length?'<ul>'+Hh.prox.slice(0,8).map(li).join('')+'</ul>'+(Hh.prox.length>8?'<p class="hint">+ '+(Hh.prox.length-8)+' na agenda</p>':''):'<p class="hint">Nada agendado.</p>')+'</div></div>';}
-  R.secs.forEach(s=>{h+='<section><div class="sec-h"><h3>'+esc(s.t)+'</h3>'+(s.cls?'':'<span class="cnt">'+s.rows.length+'</span>')+(s.cls==='op'?'<button class="sec-link" data-op-rep>Ver relatório detalhado ›</button>':'')+'</div><div class="kpis">'+s.kpis.map(k=>kpi(k[0],esc(String(k[1])),k[2]||'',k[3]?esc(k[3]):'')).join('')+'</div>'+(s.note?'<p class="hint" style="margin:6px 2px 8px">'+esc(s.note)+'</p>':'<div style="height:8px"></div>')+relHtmlTable(s)+'</section>';});
+  /* seção sem nenhuma linha e com todos os números zerados não aparece na tela */
+  R.secs.filter(s=>s.rows.length||s.kpis.some(k=>!kpiZero(k[1]))).forEach(s=>{h+='<section><div class="sec-h"><h3>'+esc(s.t)+'</h3>'+(s.cls?'':'<span class="cnt">'+s.rows.length+'</span>')+(s.cls==='op'?'<button class="sec-link" data-op-rep>Ver relatório detalhado ›</button>':'')+'</div><div class="kpis">'+s.kpis.map(k=>kpi(k[0],esc(String(k[1])),k[2]||'',k[3]?esc(k[3]):'')).join('')+'</div>'+(s.note?'<p class="hint" style="margin:6px 2px 8px">'+esc(s.note)+'</p>':'<div style="height:8px"></div>')+relHtmlTable(s)+'</section>';});
   h+='<p class="hint">Todo dia 1º, às 7h54, um relatório do mês anterior (Fernando, Leticia e os dois) é salvo automaticamente na pasta 11 Relatórios do Drive.</p></div>';
   el.innerHTML=h;
 }
