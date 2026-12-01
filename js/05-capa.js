@@ -10,7 +10,8 @@ function phase2Capa(attention,upcoming,t0,horizon){
   recs('dp-mov').forEach(m=>{if(!(m.tipo==='Férias'||m.tipo==='Afastamento'))return;const pe=personById(m.pessoa);if(pe&&!ownerOk(pe.executivo))return;
     if(m.data>=t0&&m.data<=horizon)upcoming.push({date:m.data,kind:'DP',title:refName('equipe',m.pessoa)+' · início de '+m.tipo.toLowerCase(),meta:[m.dataFim?['','Até '+fmtDate(m.dataFim)]:null],right:'',go:'dp',sev:'info'});});
   // DP: os mesmos avisos da Visão geral do DP (pagamentos vencidos ou a vencer já entram acima, um por um)
-  dpAvisos().forEach(a=>{if(a.ym&&a.st!=='nodate')return;
+  /* na Capa, só a partir de 10 dias antes (no DP os avisos continuam aparecendo com antecedência) */
+  dpAvisos().forEach(a=>{if(a.ym&&a.st!=='nodate')return;if(a.d&&dDiff(t0,a.d)>10)return;
     if(a.p&&!ownerOk(a.p.executivo))return;if(a.ps&&!a.ps.some(id=>{const pe=personById(id);return !pe||ownerOk(pe.executivo);}))return;
     attention.push({sev:a.bad?'bad':'warn',kind:'DP',title:a.t,meta:[[a.bad?'bad':'warn',a.bad?'Atenção':'Aviso']],right:'',go:'dp',sort:a.d||t0});});
   // Facilities: vencimentos
