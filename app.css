@@ -874,3 +874,28 @@ table th,table td{text-align:center!important}
 .kpis.hz>.kpi.z{display:none}
 .kpis.hz:not(:has(>.kpi:not(.z))){display:none}
 .rel-pulse{margin-bottom:28px}
+/* Capa: três colunas alinhadas (Precisa de atenção · Próximos 3 dias · Pulso da Operação) */
+#v-capa .grid2.capa3{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.8fr)}
+@media (max-width:1100px){#v-capa .grid2.capa3{grid-template-columns:repeat(2,minmax(0,1fr))}#v-capa .grid2.capa3>div:last-child{grid-column:1/-1}}
+@media (max-width:700px){#v-capa .grid2.capa3{grid-template-columns:minmax(0,1fr)}}
+#v-capa .list li.day-sep{display:flex;gap:8px;padding:9px 14px 7px;background:var(--sunk);font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}
+#v-capa .list li.day-sep .d{color:var(--ink)}
+#v-capa .op-card{width:100%;text-align:left}
+#v-capa .op-card .op-kv{margin-top:4px}
+/* Conselhos e Programas: abas e Ritmo das reuniões */
+#v-brd .brd-tabs{margin:-4px 0 4px}
+.rt-wrap{padding:0;overflow-x:auto}
+table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.rt th,.rt td{padding:7px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rt th{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;background:var(--sunk)}
+.rt tbody tr:last-child td{border-bottom:0}
+.rt th.now,.rt td.now{background:var(--neg-soft)}
+.rt td.rt-nm .lnk{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--ink);font-size:12px}
+.rt-ex{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;background:var(--faint)}
+.rt-ex.f{background:#2F7D6B}.rt-ex.l{background:#C2517A}.rt-ex.a{background:linear-gradient(90deg,#2F7D6B 50%,#C2517A 50%)}
+.rt-dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 1.5px;padding:0;border:0;vertical-align:middle;cursor:pointer;background:var(--pos,#3F7A5F)}
+.rt-dot.f{background:transparent;border:2px solid var(--pos,#3F7A5F)}
+.rt-dot.x{background:transparent;width:auto;height:auto;color:var(--faint);font-size:12px;line-height:1}
+.rt-dot:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rt-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);padding:10px 14px;border-top:1px solid var(--line)}
+.rt-leg span{display:inline-flex;gap:6px;align-items:center}.rt-leg .rt-dot{cursor:default}

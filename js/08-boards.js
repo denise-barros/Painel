@@ -64,6 +64,8 @@ function renderBrd(){
   }else{
     const reun=recs('brd-reun').filter(r=>brdOwnerOk(r.board));
     h+='<div class="plan-hero"><div><h2>Conselhos e Programas</h2></div><div class="acts"><button class="btn" data-new-rec="brd">Conselho ou programa</button><button class="btn" data-new-rec="age-ev">Evento</button><button class="btn primary" data-new-rec="brd-reun">Reunião</button></div></div>';
+    h+='<div class="seg tabs brd-tabs" role="tablist"><button role="tab" data-brd-tab="boards" class="'+(S.brdTab!=='ritmo'?'on':'')+'">Visão geral</button><button role="tab" data-brd-tab="ritmo" class="'+(S.brdTab==='ritmo'?'on':'')+'">Ritmo das reuniões</button></div>';
+    if(S.brdTab==='ritmo'){h+=all.length?brdRitmo(all,reun):'<ul class="list"><li><div class="empty"><b>Nada cadastrado ainda</b>Cadastre cada conselho ou programa para ver o ritmo das reuniões.<br><button class="btn sm" data-new-rec="brd" style="margin-top:8px">Cadastrar agora</button></div></li></ul>';el.innerHTML='<div class="wrap">'+h+'</div>';return;}
     h+='<div class="brd-top">'+demBlock('p-brd',null,{title:'Demandas'})+brdProx(reun,brdEvs())+'</div>';
     if(!all.length)h+='<ul class="list"><li><div class="empty">'+(S.brdExec&&recs('brd').length?'<b>Nada cadastrado para '+esc(EXEC[S.brdExec].split(' ')[0])+'</b>':'<b>Nada cadastrado ainda</b>')+'Cadastre cada conselho ou programa, com quem participa, o papel e o mandato.<br><button class="btn sm" data-new-rec="brd" style="margin-top:8px">Cadastrar agora</button></div></li></ul>';
     if(all.length)h+='<div><div class="sec-h"><h3>Conselhos e Programas</h3><span class="cnt">'+all.length+'</span></div>'+brdCards(all.slice().sort((x,y)=>String(x.nome).localeCompare(String(y.nome),'pt')))+'</div>';
@@ -71,6 +73,26 @@ function renderBrd(){
   }
   el.innerHTML='<div class="wrap">'+h+'</div>';
 }
+/* Ritmo das reuniões: uma linha por conselho e uma coluna por semana (4 semanas para trás e 8 para frente).
+   Mostra a frequência real de cada um e onde falta marcar a próxima reunião. */
+function brdRitmo(list,reun){
+  const t0=todayISO();const d0=new Date(t0+'T12:00:00');const mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));
+  const iso=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+  const wk=[];for(let i=-4;i<=8;i++){const a=new Date(mon);a.setDate(mon.getDate()+i*7);const b=new Date(a);b.setDate(a.getDate()+7);wk.push({a:iso(a),b:iso(b),now:i===0});}
+  const inW=r=>r.data&&r.data>=wk[0].a&&r.data<wk[wk.length-1].b;
+  const cnt=b=>reun.filter(r=>r.board===b.id&&inW(r)&&r.status!=='Cancelada').length;
+  const rows=list.filter(b=>b.situacao!=='Encerrado').sort((x,y)=>cnt(y)-cnt(x)||String(x.nome).localeCompare(String(y.nome),'pt'));
+  const ex=b=>b.executivo==='fernando'?'f':b.executivo==='leticia'?'l':'a';
+  const dot=r=>{const tip=esc(fmtDateFull(r.data)+(r.hora?' · '+r.hora:'')+' · '+(r.titulo||'Reunião')+' · '+(r.status||'Agendada'));
+    if(r.status==='Cancelada')return '<button class="rt-dot x" data-rec="brd-reun:'+esc(r.id)+'" title="'+tip+'" aria-label="'+tip+'">×</button>';
+    return '<button class="rt-dot '+(r.data<t0?'p':'f')+'" data-rec="brd-reun:'+esc(r.id)+'" title="'+tip+'" aria-label="'+tip+'"></button>';};
+  const head='<tr><th>Conselho ou programa</th>'+wk.map(w=>'<th class="'+(w.now?'now':'')+'"'+(w.now?' title="Semana atual"':'')+'>'+(+w.a.slice(8))+' '+MESES[+w.a.slice(5,7)-1]+'</th>').join('')+'</tr>';
+  const body=rows.map(b=>'<tr><td class="rt-nm"><button class="lnk" data-brd-open="'+esc(b.id)+'"><i class="rt-ex '+ex(b)+'"></i>'+esc(b.nome)+'</button></td>'+wk.map(w=>{const rs=reun.filter(r=>r.board===b.id&&r.data>=w.a&&r.data<w.b).sort((x,y)=>(x.data+(x.hora||'')).localeCompare(y.data+(y.hora||'')));return '<td class="'+(w.now?'now':'')+'">'+rs.map(dot).join('')+'</td>';}).join('')+'</tr>').join('');
+  return '<div><div class="sec-h"><h3>Ritmo das reuniões</h3><span class="cnt">'+rows.length+'</span>'+qhelp('Uma linha por conselho e uma coluna por semana: 4 semanas para trás e 8 para frente. Clique numa bolinha para abrir a reunião, ou no nome para abrir o conselho.')+'</div>'+
+    '<div class="panel rt-wrap"><table class="rt"><thead>'+head+'</thead><tbody>'+body+'</tbody></table>'+
+    '<div class="rt-leg"><span><i class="rt-dot p"></i>Já aconteceu</span><span><i class="rt-dot f"></i>Marcada</span><span><i class="rt-dot x">×</i>Cancelada</span><span><i class="rt-ex f"></i>Fernando</span><span><i class="rt-ex l"></i>Leticia</span><span><i class="rt-ex a"></i>Os dois</span></div></div></div>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-brd-tab]');if(!b)return;S.brdTab=b.dataset.brdTab;saveUi();renderBrd();});
 function brdCards(list){
   const t0=todayISO();
   return '<div class="pulse">'+list.map(b=>{
