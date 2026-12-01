@@ -47,8 +47,8 @@ const IC={
 const NAV=[
   {id:'capa',l:'Capa'},
   {sep:true},
-  {id:'sec',l:'Operação',mod:'modulos/secretariado.html?v=21'},
-  {id:'fin',l:'Financeiro',mod:'modulos/financeiro.html?v=482'},
+  {id:'sec',l:'Operação',mod:'modulos/secretariado.html?v=23'},
+  {id:'fin',l:'Financeiro',mod:'modulos/financeiro.html?v=484'},
   {id:'dp',l:'DP',native:true},
   {id:'fac',l:'Facilities',native:true},
   {id:'sau',l:'Saúde',native:true},
