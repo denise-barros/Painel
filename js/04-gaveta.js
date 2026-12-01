@@ -113,6 +113,7 @@ async function saveRec(){
     {const d=dr,fk=(R.fields.find(f=>f.t==='files')||{}).k;
      if(d&&fk&&((d.upl||[]).length||(d.files||[]).length>(obj[fk]||[]).length)){d.savedTo={col:R.col,id:docId,k:fk};
        const falt=(d.files||[]).filter(it=>!(obj[fk]||[]).some(a=>a.id===it.id));if(falt.length)appendSaved(d.savedTo,falt);}}
+    if(extra&&extra.taskId&&R.col==='via-viagens'){const tk=S.tasks.get(extra.taskId);if(tk){try{const nt=JSON.parse(JSON.stringify(tk));nt.updatedAt=now;nt.history=(tk.history||[]).concat([{at:now,text:'Viagem cadastrada: '+obj.titulo}]).slice(-150);await S.db.doc('tasks/'+tk.id).set(nt);}catch(e){}}}
     if(extra&&extra.origem&&R.col==='sau-ev'){try{await S.db.collection('sau-ev').doc(extra.origem).update({retornoAgendado:true,atualizadoEm:now});}catch(e){}}
     const subindo=upPending>0;
     closeDrawer();toast((old?'Alterações salvas':(R.fem?'Registrada':'Registrado')+(wantTask&&obj.taskId?' e enviado à Operação':''))+(subindo?'. O anexo continua subindo e entra no registro sozinho.':''));
