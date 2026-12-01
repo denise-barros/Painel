@@ -608,7 +608,8 @@ function openNewTask(preCat,o){o=o||{};
   let sub=pc&&pc.id!==root?pc.id:null;if(!sub&&root==='p-neg'&&S.negE&&catById('c-'+S.negE))sub='c-'+S.negE;
   dr={type:'task',status:ST[o.status]?o.status:'nova',ntFiles:[]};getMcp();
   const lock=!!root;const ppl=S.people||[];
-  const showFam=(root==='p-fam')||S.view==='fam',showBrd=(root==='p-brd')||S.view==='brd',showAge=(root==='p-age')||S.view==='age';
+  const pr=root||'';const pre=o.pessoa||(pr==='p-sau'&&S.view==='sau'?S.sauP:pr==='p-fam'&&S.view==='fam'?S.famP:'');
+  const showBrd=(root==='p-brd')||S.view==='brd',showAge=(root==='p-age')||S.view==='age';
   const preBoard=S.brdB||(sub&&sub.indexOf('c-')===0&&boardById(sub.slice(2))?sub.slice(2):'');
   drawerShell('Nova demanda',
     '<textarea class="dr-title" id="nt-title" rows="1" maxlength="300" placeholder="O que precisa ser feito" aria-label="Título"></textarea>'+
@@ -623,7 +624,7 @@ function openNewTask(preCat,o){o=o||{};
     '<label for="nt-pri">Prioridade</label><select id="nt-pri"><option value="">Sem prioridade</option><option value="critica">Crítica</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select>'+
     '<label for="nt-due">Prazo</label><input id="nt-due" type="date">'+
     '<label for="nt-wait">Aguardando</label><input id="nt-wait" placeholder="Pessoa, resposta ou condição" autocomplete="off">'+
-    (showFam?'<label for="nt-pessoa">Pessoa</label><select id="nt-pessoa"><option value="">—</option>'+familia().map(p=>'<option value="'+esc(p.id)+'"'+(S.famP===p.id?' selected':'')+'>'+esc(p.nome)+'</option>').join('')+'</select>':'')+
+    '<label for="nt-pessoa" id="nt-pessoa-l"'+(pesRoot(pr)?'':' hidden')+'>Pessoa</label><select id="nt-pessoa"'+(pesRoot(pr)?'':' hidden')+'>'+pesOpts(pr,pre)+'</select>'+
     (showBrd?'<label for="nt-board">Conselho/programa</label><select id="nt-board"><option value="">—</option>'+boardsAll().filter(b=>b.situacao!=='Encerrado').map(b=>'<option value="'+esc(b.id)+'"'+(preBoard===b.id?' selected':'')+'>'+esc(b.nome)+'</option>').join('')+'</select>':'')+
     (showAge?'<label for="nt-canal">Canal do pedido</label><select id="nt-canal"><option value="">—</option>'+AGE_CANAIS.map(x=>'<option>'+x+'</option>').join('')+'</select><label for="nt-tema">Tema</label><input id="nt-tema" autocomplete="off"><label for="nt-part">Participantes</label><input id="nt-part" autocomplete="off" placeholder="Ex.: Leticia, Maria Olívia e a família">':'')+
     kindNewFields()+
@@ -817,7 +818,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='nt-newsub-in'&&e.key==='Enter'){e.preventDefault();createSub();}});
 document.addEventListener('change',e=>{
   const id=e.target.id||'';
-  if(id==='nt-cat'){$('#nt-sub').innerHTML=subOptions(e.target.value,null);$('#nt-newsub').hidden=true;ntKindVis();}
+  if(id==='nt-cat'){$('#nt-sub').innerHTML=subOptions(e.target.value,null);$('#nt-newsub').hidden=true;ntKindVis();ntPesVis();}
   if(id==='nt-sub'){const nw=e.target.value==='__new';$('#nt-newsub').hidden=!nw;if(nw){e.target.value='';$('#nt-newsub-in').focus();}}
   if(id==='rf-anexos')uploadFiles(e.target);
   if(id.startsWith('dpf-')&&id!=='dpf-q'){S.dpF[id.slice(4)]=e.target.value;renderDP();}
@@ -857,6 +858,9 @@ function whenFrame(id,ready,fn){go(id);let n=0;const tick=()=>{const f=frames[id
 
 /* Tipo da demanda: mostra só os campos do tipo escolhido */
 /* Tipo só existe em Negócios: nas outras categorias o campo some e a demanda é comum */
+/* Pessoa da demanda: aparece quando a categoria é Rotina e Família ou Saúde */
+function ntPesVis(){const c=$('#nt-cat'),sl=$('#nt-pessoa'),l=$('#nt-pessoa-l');if(!c||!sl)return;const on=pesRoot(c.value);const cur=sl.value;
+  sl.hidden=!on;if(l)l.hidden=!on;sl.innerHTML=pesOpts(on?c.value:'p-fam',on?cur:'');if(!on)sl.value='';}
 function ntKindVis(){const k=$('#nt-kind'),l=$('#nt-kind-l'),c=$('#nt-cat');if(!k||!c)return;const on=c.value==='p-neg';k.hidden=!on;if(l)l.hidden=!on;
   if(!on&&k.value){k.value='';k.dispatchEvent(new Event('change',{bubbles:true}));}}
 document.addEventListener('change',e=>{if(!e.target||e.target.id!=='nt-kind')return;const k=e.target.value;
