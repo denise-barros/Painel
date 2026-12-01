@@ -284,13 +284,30 @@ function viaCard(v){
     '<div class="kv"><div><span>Reservas</span><b>'+its.length+'</b></div><div><span>Checklist</span><b class="'+(viaOpen(v)&&done<ck.length?'warn':'')+'">'+done+' de '+ck.length+'</b></div></div>'+
     '<div class="foot"><span class="tag">'+esc(v.status||'Planejando')+'</span><span class="tag '+(v.tipo==='Pessoal'?'pess':'corp')+'">'+esc(v.tipo||'Corporativa')+'</span>'+(vj.length?'<span class="tag">'+esc(vj.join(', '))+'</span>':'')+(pass.length&&viaOpen(v)?'<span class="tag bad">Passaporte</span>':'')+subDrive(v,'via')+'</div></div>';
 }
+/* demandas de viagem ainda sem viagem cadastrada: entram em "Próximas e em andamento" até virarem viagem */
+function viaDemCat(){return catById('c-via-viagens')?'c-via-viagens':null;}
+function viaIsDem(t){const c=viaDemCat();if(c)return descendants(c).has(t.categoryId);
+  if(!descendants('k-via').has(t.categoryId))return false;return !['c-via-pontos','c-via-creditos','c-via-visitantes'].some(x=>catById(x)&&descendants(x).has(t.categoryId));}
+function viaDaDem(t){return recs('via').find(v=>v.taskId===t.id)||null;}
+function viaDemPend(){return [...S.tasks.values()].filter(t=>isOpen(t)&&taskExec(t)&&viaIsDem(t)&&!viaDaDem(t)).sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999'))||(a.num||0)-(b.num||0));}
+function viaDemCard(t){const t0=todayISO();const late=t.due&&t.due<t0;
+  return '<div class="card"><div class="card-h"><span class="chip">'+IC.via+'</span><div style="flex:1;min-width:0"><h4><button type="button" class="lnk" data-task="'+esc(t.id)+'" style="font:inherit;color:inherit;text-align:left;padding:0">'+esc(t.title||'(sem título)')+'</button></h4><small class="sub">'+esc('Demanda #'+(t.num||'')+(t.executive&&EXEC[t.executive]?' · '+EXEC[t.executive]:''))+'</small></div><span class="tag warn">A cadastrar</span></div>'+
+    '<p class="hint" style="margin:0">Cadastre a viagem com datas e quem viaja. Depois acrescente voos, hotel e o resto do itinerário.</p>'+
+    '<div class="foot">'+(t.due?'<span class="tag'+(late?' bad':'')+'">'+esc((late?'Venceu ':'Prazo ')+fmtDate(t.due).toLowerCase())+'</span>':'')+'<span class="grow" style="flex:1"></span><button class="btn sm primary" data-via-dem="'+esc(t.id)+'">Cadastrar viagem</button></div></div>';}
+function viaFromDem(id){const t=S.tasks.get(id);if(!t)return;const pre={titulo:t.title||''};if(t.executive&&EXEC[t.executive])pre.executivo=t.executive;
+  openRec('via',null,pre);if(dr&&dr.rt==='via')dr.extra={taskId:t.id};}
+(window.DEM_HOOKS=window.DEM_HOOKS||{})['k-via']={
+  tags:t=>{if(!viaIsDem(t))return '';const v=viaDaDem(t);return v?'<span class="tag ok">Viagem cadastrada</span>':'';},
+  act:t=>{if(!viaIsDem(t))return '';const v=viaDaDem(t);return v?'<button class="btn sm" data-via-sel="'+esc(v.id)+'">Ver viagem</button>':(isOpen(t)?'<button class="btn sm" data-via-dem="'+esc(t.id)+'">Cadastrar viagem</button>':'');}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-via-dem]');if(b){e.stopPropagation();viaFromDem(b.dataset.viaDem);}});
 function viaLista(vs){
   const t0=todayISO();
   const atuais=vs.filter(v=>v.status!=='Cancelada'&&(viaOpen(v)||(v.fim||v.inicio||'')>=t0));
   const passadas=vs.filter(v=>!atuais.includes(v)).sort((a,b)=>String(b.inicio).localeCompare(String(a.inicio)));
-  const dem=[...S.tasks.values()].filter(t=>isOpen(t)&&descendants('k-via').has(t.categoryId)&&taskExec(t));
+  const dem=viaDemPend();
   let h='';
-  h+='<div><div class="sec-h"><h3>Próximas e em andamento</h3><span class="cnt">'+atuais.length+'</span></div>'+(atuais.length?'<div class="pulse">'+atuais.map(viaCard).join('')+'</div>':'<ul class="list"><li><div class="empty"><b>Nenhuma viagem à frente</b>Cadastre a viagem com datas e quem viaja. Depois acrescente voos, hotel e o resto do itinerário.</div></li></ul>')+'</div>';
+  h+='<div><div class="sec-h"><h3>Próximas e em andamento</h3><span class="cnt">'+(atuais.length+dem.length)+'</span></div>'+(atuais.length||dem.length?'<div class="pulse">'+dem.map(viaDemCard).join('')+atuais.map(viaCard).join('')+'</div>':'<ul class="list"><li><div class="empty"><b>Nenhuma viagem à frente</b>Cadastre a viagem com datas e quem viaja. Depois acrescente voos, hotel e o resto do itinerário.</div></li></ul>')+'</div>';
   if(passadas.length)h+='<div><div class="sec-h"><h3>Concluídas e canceladas</h3><span class="cnt">'+passadas.length+'</span></div><div class="pulse">'+passadas.map(viaCard).join('')+'</div></div>';
   return h;
 }
