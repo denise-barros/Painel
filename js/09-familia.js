@@ -90,7 +90,7 @@ function renderFam(){
     const acts=S.famTab==='pet'?'<button class="btn primary" data-new-rec="fam-pet">Pet</button>':
       S.famTab==='doc'?'<button class="btn primary" data-new-rec="fam-doc"'+pre+'>Documento</button>':
       '<button class="btn" data-new-rec="fam-ev"'+pre+'>Evento ou data</button><button class="btn primary" data-new-rec="fam-doc"'+pre+'>Documento</button>';
-    h+='<div class="plan-hero"><div><h2>'+(P?esc(P.nome):esc(TL[S.famTab]))+'</h2></div><div class="acts">'+(P?subDrive(P,'fam','Pasta de '+nmP+' no Drive'):'')+acts+'</div></div>';
+    h+='<div class="plan-hero"><div><h2>'+(P?esc(P.nome):esc(TL[S.famTab]))+'</h2></div><div class="acts">'+(P?subDrive(P,'fam','Pasta de '+nmP+' no Drive')+'<button class="btn" data-pes-go="sau|'+esc(P.id)+'">Saúde de '+esc(nmP)+'</button>':'')+acts+'</div></div>';
     if(S.famTab==='pessoa'){
       h+='<div class="kpis">'+kpi('Demandas abertas',String(tasks.length),tasks.some(t=>t.due&&t.due<t0)?'neg':'')+kpi('Documentos vencidos',String(docs.filter(docLate).length),docs.filter(docLate).length?'neg':'')+kpi('Documentos a vencer',String(docs.filter(docSoon).length),docs.filter(docSoon).length?'warn':'','dentro do prazo de aviso')+kpi('Eventos em 30 dias',String(ev30))+'</div>';
       h+=demBlock('p-fam',tasksAll);
@@ -112,7 +112,7 @@ function renderFam(){
   pets.slice().sort((a,b)=>String(a.nome||'').localeCompare(String(b.nome||''),'pt')).forEach(x=>items.push({l:x.nome,nav:'fam|pet|'+x.id,on:S.famTab==='pet'&&S.famPet===x.id,child:true,soon:x.executivo?(EXEC_SHORT&&EXEC_SHORT[x.executivo])||'':'',cnt:petOpen('c-'+x.id).n||'',alert:petOpen('c-'+x.id).late}));
   const famV=fam.filter(p=>!S.exec||ownerOk(p.executivo)||p.id===S.famP);
   if(famV.length){items.push({l:'Pessoas',nav:'fam|pessoa|'+(S.famP||famV[0].id),on:S.famTab==='pessoa',ic:MIC.reun});
-    famV.forEach(p=>items.push({l:p.nome.split(' ')[0]+(p.nome.split(' ').length>1?' '+p.nome.split(' ').slice(-1)[0]:''),nav:'fam|pessoa|'+p.id,on:S.famTab==='pessoa'&&S.famP===p.id,child:true}));}
+    famV.forEach(p=>{const dm=pesTasks('p-fam',p.id).filter(isOpen);items.push({l:p.nome.split(' ')[0]+(p.nome.split(' ').length>1?' '+p.nome.split(' ').slice(-1)[0]:''),nav:'fam|pessoa|'+p.id,on:S.famTab==='pessoa'&&S.famP===p.id,child:true,cnt:dm.length||'',alert:dm.some(t=>t.due&&t.due<t0)});});}
   setView(el,sideWrap(sideNav({mark:'RF',title:'Rotina e Família',sub:'Eventos, documentos e pets',items}),h));
 }
 function cadPets(rows){

@@ -91,7 +91,7 @@ function renderSau(){
   if(S.sauTab==='medicos')S.sauTab='med';
   const TL={agenda:'Visão geral',hist:'Histórico',med:'Profissionais de Saúde',reemb:'Reembolsos'};
   let h='<div class="plan-hero"><div><h2>'+(P?esc(P.nome):S.sauTab==='agenda'?'Saúde':esc(TL[S.sauTab]||'Saúde'))+'</h2></div>'+
-    '<div class="acts">'+(P?subDrive(P,'sau','Pasta de '+P.nome.split(' ')[0]+' no Drive'):'')+'<button class="btn" data-new-rec="sau-med"'+(P?' data-pre-pessoa="'+esc(P.id)+'"':'')+'>Medicamento</button><button class="btn primary" data-new-rec="sau-ev"'+(P?' data-pre-pessoa="'+esc(P.id)+'"':'')+'>Novo registro</button></div></div>';
+    '<div class="acts">'+(P?subDrive(P,'sau','Pasta de '+P.nome.split(' ')[0]+' no Drive')+(familia().some(x=>x.id===P.id)?'<button class="btn" data-pes-go="fam|'+esc(P.id)+'">Rotina e Família de '+esc(P.nome.split(' ')[0])+'</button>':''):'')+'<button class="btn" data-new-rec="sau-med"'+(P?' data-pre-pessoa="'+esc(P.id)+'"':'')+'>Medicamento</button><button class="btn primary" data-new-rec="sau-ev"'+(P?' data-pre-pessoa="'+esc(P.id)+'"':'')+'>Novo registro</button></div></div>';
   if(S.sauTab==='agenda'){
     h+='<div class="kpis">'+kpi('Próximos 30 dias',String(prox),'','consultas e exames agendados')+kpi('Para agendar',String(agendar),agendar?'warn':'','inclui retornos')+kpi('Remédios para repor',String(repor),repor?'warn':'','nos próximos 5 dias')+kpi('Em uso contínuo',String(meds.filter(medActive).length))+kpi('Reembolsos em aberto',fmtMoney(reemb.reduce((a,r)=>a+(+r.valor||0),0)),'',reemb.length+' no Financeiro')+'</div>';
     h+=demBlock('p-sau');
@@ -99,14 +99,14 @@ function renderSau(){
   if(!fam.length)h+='<ul class="list"><li><div class="empty"><b>Ninguém da família cadastrado</b>Cadastre pessoas com o grupo Executivo ou Família.</div></li></ul>';
   else if(S.sauTab==='agenda')h+=sauAgenda(ev);
   else if(S.sauTab==='hist')h+=sauHist(ev);
-  else if(S.sauTab==='pessoa')h+='<div><div class="sec-h"><h3>Medicamentos</h3><span class="cnt">'+meds.length+'</span></div>'+sauMed(meds)+'</div>'+sauAgenda(ev)+sauHist(ev)+'<div><div class="sec-h"><h3>Profissionais de Saúde</h3></div>'+sauMedicos()+'</div>';
+  else if(S.sauTab==='pessoa')h+='<div class="kpis">'+kpi('Demandas abertas',String(pesTasks('p-sau',P.id).filter(isOpen).length),pesTasks('p-sau',P.id).some(t=>isOpen(t)&&t.due&&t.due<t0)?'neg':'')+kpi('Próximos 30 dias',String(prox),'','consultas e exames agendados')+kpi('Para agendar',String(agendar),agendar?'warn':'','inclui retornos')+kpi('Remédios para repor',String(repor),repor?'warn':'','nos próximos 5 dias')+'</div>'+demBlock('p-sau',pesTasks('p-sau',P.id))+'<div><div class="sec-h"><h3>Medicamentos</h3><span class="cnt">'+meds.length+'</span></div>'+sauMed(meds)+'</div>'+sauAgenda(ev)+sauHist(ev)+'<div><div class="sec-h"><h3>Profissionais de Saúde</h3></div>'+sauMedicos()+'</div>';
   else if(S.sauTab==='med')h+=sauMedicos();
   else h+=sauReemb();
   const t1=todayISO();
   const items=[['agenda','Visão geral',MIC.geral],['hist','Histórico',MIC.hist],['med','Profissionais de saúde',MIC.steth],['reemb','Reembolsos',MIC.money]].map(([k,l,ic])=>({l,nav:'sau|'+k+'|',on:S.sauTab===k,ic}));
   const famV=fam.filter(p=>!S.exec||ownerOk(p.executivo)||p.id===S.sauP);
   if(famV.length){items.push({l:'Pessoas',nav:'sau|pessoa|'+(S.sauP||famV[0].id),on:S.sauTab==='pessoa',ic:MIC.reun});
-    famV.forEach(p=>{const rep=recs('sau-med').filter(m=>m.pessoa===p.id&&medRepor(m)).length;const n=recs('sau-ev').filter(e=>e.pessoa===p.id&&evUpcoming(e)&&e.data<=addDays(t1,30)).length;items.push({l:p.nome.split(' ')[0]+(p.nome.split(' ').length>1?' '+p.nome.split(' ').slice(-1)[0]:''),nav:'sau|pessoa|'+p.id,on:S.sauTab==='pessoa'&&S.sauP===p.id,child:true,cnt:rep||n||'',alert:!!rep});});}
+    famV.forEach(p=>{const rep=recs('sau-med').filter(m=>m.pessoa===p.id&&medRepor(m)).length;const n=recs('sau-ev').filter(e=>e.pessoa===p.id&&evUpcoming(e)&&e.data<=addDays(t1,30)).length;const dm=pesTasks('p-sau',p.id).filter(isOpen);items.push({l:p.nome.split(' ')[0]+(p.nome.split(' ').length>1?' '+p.nome.split(' ').slice(-1)[0]:''),nav:'sau|pessoa|'+p.id,on:S.sauTab==='pessoa'&&S.sauP===p.id,child:true,cnt:(dm.length+rep+n)||'',alert:!!rep||dm.some(t=>t.due&&t.due<t1)});});}
   setView(el,sideWrap(sideNav({mark:'SA',title:'Saúde',sub:'Saúde da família',items}),h));
 }
 function evLine(e,opts){

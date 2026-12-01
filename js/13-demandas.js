@@ -7,6 +7,15 @@ const EXEC_NOME={fernando:'Fernando',leticia:'Leticia',ambos:'Fernando e Leticia
 const MES_N=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 function modTasks(root){const set=descendants(root);return [...S.tasks.values()].filter(t=>set.has(t.categoryId)&&taskExec(t));}
 const doneAt=t=>String(t.completedAt||t.updatedAt||t.createdAt||'').slice(0,10);
+/* Pessoas ligadas às demandas: Rotina e Família e Saúde guardam a pessoa em fields.pessoa */
+const PES_ROOTS={'p-fam':()=>familia(),'p-sau':()=>sauPessoas()};
+const pesRoot=r=>!!(r&&PES_ROOTS[r]);
+function pesList(root){return (PES_ROOTS[root]||PES_ROOTS['p-fam'])().slice().sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt'));}
+function pesOpts(root,sel){return '<option value="">—</option>'+pesList(root).map(p=>'<option value="'+esc(p.id)+'"'+(sel===p.id?' selected':'')+'>'+esc(p.nome)+'</option>').join('');}
+const taskPes=t=>(t.fields&&t.fields.pessoa)||'';
+const pesCurto=p=>{const n=String(p.nome||'').split(' ');return n[0];};
+/* demandas de uma pessoa num módulo (sem filtro de executivo: a pessoa já define de quem é) */
+function pesTasks(root,pid){const set=descendants(root);return [...S.tasks.values()].filter(t=>set.has(t.categoryId)&&taskPes(t)===pid);}
 const DEM_HOOKS=window.DEM_HOOKS=window.DEM_HOOKS||{};
 const DEM_ST=[['nova','A fazer'],['andamento','Em andamento'],['aguardando','Aguardando'],['concluido','Concluído']];
 function demStSel(t){return '<select class="dem-st st-'+esc(t.status||'nova')+'" data-dem-st="'+esc(t.id)+'" aria-label="Etapa da demanda">'+DEM_ST.map(([k,l])=>'<option value="'+k+'"'+((t.status||'nova')===k?' selected':'')+'>'+l+'</option>').join('')+'</select>';}
@@ -21,7 +30,7 @@ async function setTaskStatus(id,st){const old=S.tasks.get(id);if(!old||old.statu
 function demRow(t,t0,o){const done=!isOpen(t);const late=!done&&t.due&&t.due<t0;const today=!done&&t.due===t0;const p=t.categoryId?catPath(t.categoryId):[];let area=p.length>1?p[p.length-1].name:(p[0]?p[0].name:'');if(o&&o.area){const v=o.area(t);if(v!==undefined)area=v||'';}const hk=DEM_HOOKS[(o&&o.hook&&o.hook(t))||(p[0]&&p[0].id)];
   const right=done?'<span class="dem-due ok">Concluída '+esc(fmtDate(doneAt(t)).toLowerCase())+'</span>':(t.due?'<span class="dem-due'+(late||today?' bad':'')+'">'+esc(late?'Venceu '+fmtDate(t.due).toLowerCase():fmtDate(t.due))+'</span>':'<span class="dem-due none">Sem prazo</span>');
   return '<li><div class="item dem-row '+(done?'done':late?'bad':t.status==='aguardando'?'warn':'info')+'"><span class="sev"></span><button class="item-main" data-task="'+esc(t.id)+'"><span class="tt">'+esc(t.title||'(sem título)')+'</span><span class="mm">'+
-    (t.executive&&EXEC_NOME[t.executive]?'<span class="tag exec">'+EXEC_NOME[t.executive]+'</span>':'')+(area?'<span class="tag area">'+esc(area)+'</span>':'')+(t.kind&&KIND_LBL[t.kind]?'<span class="tag">'+esc(KIND_LBL[t.kind])+'</span>':'')+(hk?hk.tags(t):'')+'</span></button>'+
+    (t.executive&&EXEC_NOME[t.executive]?'<span class="tag exec">'+EXEC_NOME[t.executive]+'</span>':'')+(area?'<span class="tag area">'+esc(area)+'</span>':'')+(()=>{const pid=taskPes(t);const p=pid&&personById(pid);return p&&!(S.view==='fam'&&pid===S.famP)&&!(S.view==='sau'&&pid===S.sauP)?'<span class="tag pess">'+esc(pesCurto(p))+'</span>':'';})()+(t.kind&&KIND_LBL[t.kind]?'<span class="tag">'+esc(KIND_LBL[t.kind])+'</span>':'')+(hk?hk.tags(t):'')+'</span></button>'+
     '<span class="rr">'+(hk?hk.act(t):'')+right+demStSel(t)+'</span></div></li>';}
 function demDone(root,done,o){if(!done.length)return '';const t0=todayISO();const cur=t0.slice(0,7);const groups=new Map();
   done.slice().sort((a,b)=>doneAt(b).localeCompare(doneAt(a))).forEach(t=>{const k=doneAt(t).slice(0,7)||'—';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t);});
@@ -50,4 +59,6 @@ document.addEventListener('click',e=>{const m=e.target.closest('[data-dem-mode]'
   const n=e.target.closest('[data-new-dem]');if(n){const r=n.dataset.newDem;openNewTask(S.demSub[r]&&catById(S.demSub[r])?S.demSub[r]:(n.dataset.defSub&&catById(n.dataset.defSub)?n.dataset.defSub:r));}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-op-rep]')){whenFrame('sec',w=>typeof w.__openReports==='function',w=>{w.__fromRel=true;w.__openReports();});}});
 document.addEventListener('change',e=>{const ds=e.target.closest&&e.target.closest('[data-dem-st]');if(ds){setTaskStatus(ds.dataset.demSt,ds.value);return;}const s=e.target.closest&&e.target.closest('[data-dem-sub]');if(s){S.demSub[s.dataset.demSub]=s.value;S.demAll[s.dataset.demSub]=false;renderCurrent();}});
-
+/* atalho entre a página da pessoa em Rotina e Família e em Saúde */
+function pesGo(v,id){if(!personById(id))return;if(v==='sau'){S.sauTab='pessoa';S.sauP=id;}else{S.famTab='pessoa';S.famP=id;S.famPet='';delete S.demSub['p-fam'];}go(v==='sau'?'sau':'fam');}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pes-go]');if(!b)return;const [v,id]=b.dataset.pesGo.split('|');pesGo(v,id);});
