@@ -90,7 +90,7 @@ function renderFam(){
     const acts=S.famTab==='pet'?'<button class="btn primary" data-new-rec="fam-pet">Pet</button>':
       S.famTab==='doc'?'<button class="btn primary" data-new-rec="fam-doc"'+pre+'>Documento</button>':
       '<button class="btn" data-new-rec="fam-ev"'+pre+'>Evento ou data</button><button class="btn primary" data-new-rec="fam-doc"'+pre+'>Documento</button>';
-    h+='<div class="plan-hero"><div><h2>'+(P?esc(P.nome):esc(TL[S.famTab]))+'</h2><p>'+DSC[S.famTab]+'</p></div><div class="acts">'+(P?subDrive(P,'fam','Pasta de '+nmP+' no Drive')+'<button class="btn" data-pes-go="sau|'+esc(P.id)+'">Saúde de '+esc(nmP)+'</button>':'')+acts+'</div></div>';
+    h+='<div class="plan-hero"><div><h2>'+(P?esc(P.nome):esc(TL[S.famTab]))+'</h2></div><div class="acts">'+(P?subDrive(P,'fam','Pasta de '+nmP+' no Drive')+'<button class="btn" data-pes-go="sau|'+esc(P.id)+'">Saúde de '+esc(nmP)+'</button>':'')+acts+'</div></div>';
     if(S.famTab==='pessoa'){
       h+='<div class="kpis">'+kpi('Demandas abertas',String(tasks.length),tasks.some(t=>t.due&&t.due<t0)?'neg':'')+kpi('Documentos vencidos',String(docs.filter(docLate).length),docs.filter(docLate).length?'neg':'')+kpi('Documentos a vencer',String(docs.filter(docSoon).length),docs.filter(docSoon).length?'warn':'','dentro do prazo de aviso')+kpi('Eventos em 30 dias',String(ev30))+'</div>';
       h+=demBlock('p-fam',tasksAll);

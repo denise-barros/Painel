@@ -82,7 +82,7 @@ function renderAge(){
   if(!['geral','rot','ev'].includes(S.ageTab))S.ageTab='geral';
   const TL={geral:'Agenda',rot:'Rotina de gestão',ev:'Eventos'};
   const DS={geral:'Solicitações de agendamento, rotina de gestão dos liderados e calendário de eventos.',rot:'Reuniões gerais, inter áreas e 1:1 de cada executivo, com o acompanhamento semanal.',ev:'Calendário de eventos dos executivos e compromissos da família: internos, externos, palestras, escola e atividades.'};
-  let h='<div class="plan-hero"><div><h2>'+TL[S.ageTab]+'</h2><p>'+DS[S.ageTab]+'</p></div>'+
+  let h='<div class="plan-hero"><div><h2>'+TL[S.ageTab]+'</h2></div>'+
     '<div class="acts"><button class="btn'+(S.ageTab==='rot'?' primary':'')+'" data-new-rec="age-rot">Reunião de rotina</button><button class="btn'+(S.ageTab==='rot'?'':' primary')+'" data-new-rec="age-ev">Evento</button></div></div>';
   if(S.ageTab==='geral'){
     h+='<div class="kpis">'+kpi('Solicitações abertas',String(sol.length),'',semData?semData+' ainda sem data':'')+kpi('Solicitações agendadas',String(sol.length-semData),'','com data definida')+

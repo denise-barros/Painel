@@ -378,7 +378,7 @@ function renderCapa(){
 function renderArea(k){
   const a=AREAS[k];const el=$('#v-area');const c=compute();const list=c.areaOpen[k];
   const people=S.cad[a.cad].filter(a.cadFilter);const C=CAD[a.cad];
-  let h='<div class="wrap"><div class="plan-hero"><div><h2>'+esc(a.full)+'</h2><p>'+esc(a.desc)+' O módulo completo chega na Fase '+a.fase+'. Até lá, as demandas desta categoria ficam na Operação e aparecem aqui.</p></div>'+
+  let h='<div class="wrap"><div class="plan-hero"><div><h2>'+esc(a.full)+'</h2></div>'+
     '<button class="btn primary" data-new-cat="'+a.cat+'">Nova demanda de '+esc(a.l)+'</button></div>';
   h+='<div class="grid2"><div><div class="sec-h"><h3>Demandas abertas</h3><span class="cnt">'+list.length+'</span><span class="act"><button class="btn sm ghost" data-go="sec">Abrir na Operação</button></span></div>';
   h+=list.length?'<ul class="list">'+list.map(t=>{const late=t.due&&t.due<c.t0;return itemHtml({sev:late?'bad':(t.status==='aguardando'?'warn':'info'),kind:ST[t.status]||'Demanda',title:t.title||'(sem título)',meta:[t.due?[late?'bad':'','Prazo: '+fmtDate(t.due)]:null,t.executive?['',EXEC[t.executive]]:null],right:'#'+(t.num||''),go:'sec'},false);}).join('')+'</ul>'
@@ -401,7 +401,7 @@ const cadRows=t=>t.rec?recs(t.rec):S.cad[t.c].filter(t.f||(()=>true));
 const CAD_COL_L={relacao:{funcionarios:'Função'},esocial:{funcionarios:'eSocial'}};
 function renderCad(){
   const el=$('#v-cad');const T=cadTab(S.cadTab);const C=T.rec?{}:CAD[T.c];const rows=cadRows(T);const cols=T.cols||C.cols;const one=T.one||C.one;
-  let h='<div class="wrap"><div class="plan-hero"><div><h2>Cadastros</h2><p>Núcleo (executivos, família e equipe), funcionários, casas, carros, pets, empresas, prestadores sob demanda, fornecedores e profissionais de saúde cadastrados uma vez e usados em todos os módulos. Ao criar, renomear ou excluir, a pasta correspondente no Google Drive acompanha.</p></div><div class="acts"><details class="more"><summary class="btn" aria-label="Mais ações" title="Mais ações">+</summary><div class="more-m"><button class="btn sm" id="syncDrive">Sincronizar pastas com o Drive</button></div></details><button class="btn primary" '+(T.rec?'data-new-rec="'+T.rec+'"':'data-add="'+T.k+'"')+'>Adicionar '+esc(one)+'</button></div></div>';
+  let h='<div class="wrap"><div class="plan-hero"><div><h2>Cadastros</h2></div><div class="acts"><details class="more"><summary class="btn" aria-label="Mais ações" title="Mais ações">+</summary><div class="more-m"><button class="btn sm" id="syncDrive">Sincronizar pastas com o Drive</button></div></details><button class="btn primary" '+(T.rec?'data-new-rec="'+T.rec+'"':'data-add="'+T.k+'"')+'>Adicionar '+esc(one)+'</button></div></div>';
   h+='<div class="seg tabs" role="tablist">'+CAD_TABS.map(t=>'<button role="tab" data-cad-tab="'+t.k+'" class="'+(t.k===T.k?'on':'')+'">'+esc(t.l)+' <span class="num" style="opacity:.6">'+cadRows(t).length+'</span></button>').join('')+'</div>';
   if(!rows.length)h+='<ul class="list"><li><div class="empty"><b>Nenhum registro em '+esc(T.l.toLowerCase())+'</b>Use “Adicionar '+esc(one)+'” para criar o primeiro.</div></li></ul>';
   else if(T.rec)h+=cadPets(rows);
