@@ -873,6 +873,4 @@ table th,table td{text-align:center!important}
 /* visões gerais: indicadores zerados somem; se todos estiverem zerados, a faixa some */
 .kpis.hz>.kpi.z{display:none}
 .kpis.hz:not(:has(>.kpi:not(.z))){display:none}
-.pulse.one{grid-template-columns:minmax(0,1fr)}
-.pulse.one .op-kv{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media (max-width:560px){.pulse.one .op-kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rel-pulse{margin-bottom:28px}

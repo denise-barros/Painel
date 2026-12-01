@@ -283,20 +283,47 @@ function relBuild(){
 }
 function relHtmlTable(s){if(!s.rows.length)return '<ul class="list"><li><div class="empty">Nada a listar neste período.</div></li></ul>';
   return '<div class="rel-tbl'+(s.cls?' '+s.cls:'')+'"><table><thead><tr>'+s.head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+s.rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i===0?' class="nm"':'')+'>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
+/* Indicadores de hoje de cada módulo (antes ficavam na Capa como "Pulso das categorias") */
+function relPulseHtml(){const c=compute();let h='';
+  {const OPC={nova:'#7FB8A5',andamento:'#E58FAE',aguardando:'#C2588A',concluido:'#3F7A5F'};
+   const segs=[['nova','A fazer',c.by.nova],['andamento','Em andamento',c.by.andamento],['aguardando','Aguardando',c.by.aguardando],['concluido','Concluídas no mês',c.doneMonth]];
+   const stot=segs.reduce((a,x)=>a+x[2],0)||1;
+   const late=[...S.tasks.values()].filter(t=>taskExec(t)&&isOpen(t)&&t.due&&t.due<c.t0).length;
+   h+='<button class="card" data-go="sec"><div class="card-h"><span class="chip">'+IC.sec+'</span><h4>Operação</h4></div>'+
+     '<div class="bar-st op-bar" title="Demandas em aberto por etapa e concluídas no mês">'+segs.map(([k,l,v])=>v?'<i style="width:'+(v/stot*100)+'%;background:'+OPC[k]+'" title="'+l+': '+v+'"></i>':'').join('')+'</div>'+
+     '<div class="kv op-kv">'+segs.map(([k,l,v])=>'<div><span><i style="background:'+OPC[k]+'"></i>'+l+'</span><b>'+v+'</b></div>').join('')+'</div>'+
+     '<div class="foot"><span>'+(c.by.nova+c.by.andamento+c.by.aguardando)+' em aberto'+(late?' · <b class="neg">'+late+' atrasada'+(late>1?'s':'')+'</b>':' · nenhuma atrasada')+'</span></div></button>';}
+  {const fm=finMetrics({ym:c.ym}),mes=MESES[+c.ym.slice(5)-1],cr=fm.crono;
+   const fv=(v,cls,tip)=>v==null?'<b class="na" title="'+esc(tip)+'">—</b>':'<b class="'+(cls||'')+'">'+fmtMoney(v)+'</b>';
+   h+='<button class="card" data-go="fin"><div class="card-h"><span class="chip">'+IC.fin+'</span><h4>Financeiro</h4></div>'+
+     '<div class="kv"><div><span>Gasto em '+mes+'</span>'+fv(fm.desp.total,'','Sem lançamentos de '+mes+' na prestação de contas')+'</div>'+
+     '<div><span>Reembolsos a receber</span>'+fv(fm.reemb.aReceber,'','Nenhum reembolso registrado')+'</div>'+
+     '<div><span>Empréstimos</span>'+(fm.emp.has?'<b class="small">A receber '+fmtMoney(fm.emp.receber.v)+'</b><b class="small">A pagar '+fmtMoney(fm.emp.pagar.v)+'</b>':fv(null,'','Nenhum empréstimo registrado'))+'</div>'+
+     '<div><span>Recorrentes de '+mes+'</span>'+fv(cr.previsto,'','Nenhum pagamento recorrente cadastrado')+'</div></div>'+
+     '<div class="foot"><span>Competência '+mes+'/'+c.ym.slice(2,4)+' · saldos de hoje'+(cr.prevSemValor?' · '+cr.prevSemValor+' recorrente'+(cr.prevSemValor>1?'s':'')+' sem valor definido':'')+'</span></div></button>';}
+  h+=phase2Pulse();
+  {const p3=phase3Pulse();
+   h+=p3.sau;       /* Saúde */
+   h+=phase5Pulse();/* Rotina e Família */
+   h+=viaPulse();   /* Viagens */
+   h+=agePulse();   /* Agenda */
+   h+=p3.neg;       /* Negócios */
+   h+=phase4Pulse();/* Conselhos e Programas */}
+  return '<div class="sec-h"><h3>Indicadores de hoje</h3></div><div class="pulse rel-pulse">'+h+'</div>';}
 function renderRel(){
   const el=$('#v-rel');if(!el)return;const R=relBuild();
   let h='<div class="wrap"><div class="hello"><div><h2>Relatórios</h2><p>'+esc(relScopeLabel())+' · '+brD(R.a)+' a '+brD(R.b)+'</p></div></div>';
   h+='<div class="rel-bar"><div class="seg" role="group" aria-label="Período">'+REL_PERS.map(([k,l])=>'<button data-rel-per="'+k+'" class="'+(S.rel.per===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+
     (S.rel.per==='custom'?'<label class="sr" for="rel-a">De</label><input class="sel" type="date" id="rel-a" value="'+esc(R.a)+'"><span class="hint">até</span><label class="sr" for="rel-b">Até</label><input class="sel" type="date" id="rel-b" value="'+esc(R.b)+'">':'')+
     '<span class="grow"></span><div class="rx-wrap"><button class="rx-btn" data-rx-toggle aria-haspopup="true" aria-expanded="false" title="Exportar" aria-label="Exportar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button><div class="rx-menu" hidden><button data-rel-x="pdf" data-model="slides"><b>PDF · apresentação</b><small>Slides, para mostrar numa tela ou reunião</small></button><button data-rel-x="pdf" data-model="resumo"><b>PDF · resumo</b><small>Uma página A4 com o essencial</small></button><button data-rel-x="pdf" data-model="completo"><b>PDF · completo</b><small>A4, com o que foi feito em cada área</small></button><button data-rel-x="xlsx"><b>Excel</b><small>Todos os dados, para conferir e filtrar</small></button><button data-rel-x="drive"><b>Salvar no Drive</b><small>Na pasta 11 Relatórios</small></button></div></div><a class="rx-ico" href="https://drive.google.com/drive/folders/'+REL_FOLDER+'" target="_blank" rel="noopener" title="Relatórios mensais no Drive" aria-label="Relatórios mensais no Drive"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></a></div>';
+  h+=relPulseHtml();
   {const Hh=R.hero;const li=(r)=>'<li><span class="t">'+esc(r[0])+'</span><span class="m">'+esc([r[1],r[2]].filter(Boolean).join(' · '))+'</span></li>';
    h+='<div class="sec-h"><h3>Destaques</h3></div><div class="hero3">'+
     '<div class="h3c"><h4>O que foi feito</h4>'+(Hh.feito.length?'<div class="h3n">'+Hh.feito.map(f=>'<div><b>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>').join('')+'</div>':'<p class="hint">Sem registros no período.</p>')+
       (Hh.entregas.length?'<h5>Entregas em destaque</h5><ul>'+Hh.entregas.slice(0,6).map(li).join('')+'</ul>'+(Hh.entregas.length>6?'<p class="hint">+ '+(Hh.entregas.length-6)+'</p>':''):'<p class="hint h3tip">Marque “Relevante para o executivo” nas demandas para que as entregas apareçam aqui.</p>')+'</div>'+
     '<div class="h3c"><h4>'+esc(Hh.pT)+'</h4>'+(Hh.precisa.length?'<ul>'+Hh.precisa.slice(0,8).map(li).join('')+'</ul>':'<p class="h3ok">'+esc(Hh.pNo)+'</p>')+'</div>'+
     '<div class="h3c"><h4>Próximos 30 dias</h4>'+(Hh.prox.length?'<ul>'+Hh.prox.slice(0,8).map(li).join('')+'</ul>'+(Hh.prox.length>8?'<p class="hint">+ '+(Hh.prox.length-8)+' na agenda</p>':''):'<p class="hint">Nada agendado.</p>')+'</div></div>';}
-  /* seção sem nenhuma linha e com todos os números zerados não aparece na tela */
-  R.secs.filter(s=>s.rows.length||s.kpis.some(k=>!kpiZero(k[1]))).forEach(s=>{h+='<section><div class="sec-h"><h3>'+esc(s.t)+'</h3>'+(s.cls?'':'<span class="cnt">'+s.rows.length+'</span>')+(s.cls==='op'?'<button class="sec-link" data-op-rep>Ver relatório detalhado ›</button>':'')+'</div><div class="kpis">'+s.kpis.map(k=>kpi(k[0],esc(String(k[1])),k[2]||'',k[3]?esc(k[3]):'')).join('')+'</div>'+(s.note?'<p class="hint" style="margin:6px 2px 8px">'+esc(s.note)+'</p>':'<div style="height:8px"></div>')+relHtmlTable(s)+'</section>';});
+  R.secs.forEach(s=>{h+='<section><div class="sec-h"><h3>'+esc(s.t)+'</h3>'+(s.cls?'':'<span class="cnt">'+s.rows.length+'</span>')+(s.cls==='op'?'<button class="sec-link" data-op-rep>Ver relatório detalhado ›</button>':'')+'</div><div class="kpis">'+s.kpis.map(k=>kpi(k[0],esc(String(k[1])),k[2]||'',k[3]?esc(k[3]):'')).join('')+'</div>'+(s.note?'<p class="hint" style="margin:6px 2px 8px">'+esc(s.note)+'</p>':'<div style="height:8px"></div>')+relHtmlTable(s)+'</section>';});
   h+='<p class="hint">Todo dia 1º, às 7h54, um relatório do mês anterior (Fernando, Leticia e os dois) é salvo automaticamente na pasta 11 Relatórios do Drive.</p></div>';
   el.innerHTML=h;
 }

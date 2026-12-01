@@ -48,7 +48,7 @@ const NAV=[
   {id:'capa',l:'Capa'},
   {sep:true},
   {id:'sec',l:'Operação',mod:'modulos/secretariado.html?v=23'},
-  {id:'fin',l:'Financeiro',mod:'modulos/financeiro.html?v=484'},
+  {id:'fin',l:'Financeiro',mod:'modulos/financeiro.html?v=485'},
   {id:'dp',l:'DP',native:true},
   {id:'fac',l:'Facilities',native:true},
   {id:'sau',l:'Saúde',native:true},
@@ -345,19 +345,7 @@ function renderCapa(){
     h+='<div class="days att-scroll">'+hd+'</div>';}
   h+='</div></div>';
 
-  // Pulso
-  const tot=Object.values(c.by).reduce((a,b)=>a+b,0)||1;
-  /* Pulso: só o da Operação (os indicadores de cada módulo ficam no topo do próprio módulo) */
-  h+='<div><div class="sec-h"><h3>Pulso da Operação</h3></div><div class="pulse one">';
-  {const OPC={nova:'#7FB8A5',andamento:'#E58FAE',aguardando:'#C2588A',concluido:'#3F7A5F'};
-   const segs=[['nova','A fazer',c.by.nova],['andamento','Em andamento',c.by.andamento],['aguardando','Aguardando',c.by.aguardando],['concluido','Concluídas no mês',c.doneMonth]];
-   const stot=segs.reduce((a,x)=>a+x[2],0)||1;
-   const late=[...S.tasks.values()].filter(t=>taskExec(t)&&isOpen(t)&&t.due&&t.due<c.t0).length;
-   h+='<button class="card" data-go="sec"><div class="card-h"><span class="chip">'+IC.sec+'</span><h4>Operação</h4></div>'+
-     '<div class="bar-st op-bar" title="Demandas em aberto por etapa e concluídas no mês">'+segs.map(([k,l,v])=>v?'<i style="width:'+(v/stot*100)+'%;background:'+OPC[k]+'" title="'+l+': '+v+'"></i>':'').join('')+'</div>'+
-     '<div class="kv op-kv">'+segs.map(([k,l,v])=>'<div><span><i style="background:'+OPC[k]+'"></i>'+l+'</span><b>'+v+'</b></div>').join('')+'</div>'+
-     '<div class="foot"><span>'+(c.by.nova+c.by.andamento+c.by.aguardando)+' em aberto'+(late?' · <b class="neg">'+late+' atrasada'+(late>1?'s':'')+'</b>':' · nenhuma atrasada')+'</span></div></button>';}
-  h+='</div></div></div>';
+  h+='</div>';
   el.innerHTML=h;
 }
 

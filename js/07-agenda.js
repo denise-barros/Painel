@@ -170,3 +170,15 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#ag-save'))saveAgendar();
 });
 
+
+/* indicadores do módulo (aba Indicadores dos Relatórios) */
+function agePulse(){
+  const t0=todayISO();const wk=mondayOf(t0);
+  const rots=recs('age-rot').filter(r=>ownerOk(r.executivo)&&rotAtiva(r));
+  const semana=rots.filter(r=>r.frequencia!=='Sob demanda'&&rotCai(r,wk));const feitas=semana.filter(r=>(r.semanas||{})[wk]==='ok').length;
+  const ev30=recs('age-ev').filter(e=>ownerOk(e.executivo)&&!evOff(e)&&evEnd(e)>=t0&&(e.data||'')<=addDays(t0,30)).sort((a,b)=>((a.data||'')+(a.hora||'')).localeCompare((b.data||'')+(b.hora||'')));
+  const sol=ageSol().filter(isOpen);const semData=sol.filter(t=>!(t.fields&&t.fields.dataAg)).length;
+  return '<button class="card" data-go="age"><div class="card-h"><span class="chip">'+IC.age+'</span><h4>Agenda</h4></div>'+
+    '<div class="kv"><div><span>Solicitações abertas</span><b>'+sol.length+'</b></div><div><span>Sem data definida</span><b class="'+(semData?'warn':'')+'">'+semData+'</b></div><div><span>Rotina da semana</span><b>'+(semana.length?feitas+'/'+semana.length:'—')+'</b></div><div><span>Eventos em 30 dias</span><b>'+ev30.length+'</b></div></div>'+
+    '<div class="foot">'+(ev30.length?ev30.slice(0,2).map(e=>'<span class="tag">'+esc(fmtDate(e.data<t0?t0:e.data)+' · '+(e.titulo||'Evento'))+'</span>').join(''):'<span>Nenhum evento nos próximos 30 dias</span>')+'</div></button>';
+}
