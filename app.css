@@ -870,9 +870,6 @@ table th,table td{text-align:center!important}
 .qh{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 9.5px/1 inherit;cursor:help;margin-left:6px;vertical-align:middle;flex:none;user-select:none}
 .qh:hover,.qh:focus{color:var(--ink);border-color:var(--muted);outline:none}
 .qh-tip{position:fixed;z-index:9999;max-width:300px;padding:9px 12px;border-radius:10px;background:var(--ink);color:var(--surface);font-size:12px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.18);pointer-events:none;white-space:normal;text-align:left}
-/* visões gerais: indicadores zerados somem; se todos estiverem zerados, a faixa some */
-.kpis.hz>.kpi.z{display:none}
-.kpis.hz:not(:has(>.kpi:not(.z))){display:none}
 .rel-pulse{margin-bottom:28px}
 /* Capa: duas colunas de mesma largura e altura; embaixo, o Pulso da Operação em faixa */
 #v-capa .op-band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 28px;align-items:center;margin:0}

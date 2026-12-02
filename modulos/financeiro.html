@@ -1968,12 +1968,11 @@ function finHomeHTML(F){
   const sv=n=>n?` <small class="sv">+ ${n} sem valor</small>`:"";
   const nv=(n,v,s)=>n?`${n} · ${fmtMoney(v)}${sv(s)}`:"0";
   const p7=F.prox7.reduce((a,i)=>a+(i.v||0),0);
-  /* faixa de cima: só os números que existem (sem "—") */
-  const tl=[D.total!=null?`<div class="tile"><b>${mv(D.total)}</b><span>Total gasto em ${mon}</span></div>`:"",
-    R.aReceber?`<div class="tile"><b>${mv(R.aReceber)}</b><span>Reembolsos a receber</span></div>`:"",
-    E.has&&(E.receber.v||E.pagar.v)?`<div class="tile"><b>${mv(E.receber.v)}<small class="tl2"> / ${mv(E.pagar.v)}</small></b><span>Empréstimos a receber / a pagar</span></div>`:"",
-    C.previsto?`<div class="tile"><b>${mv(C.previsto)}</b><span>Recorrentes de ${mon}${C.prevSemValor?" · "+C.prevSemValor+" sem valor":""}</span></div>`:""].join("");
-  let h=tl?`<div class="tiles">${tl}</div>`:"";
+  let h=`<div class="tiles">
+    <div class="tile"><b class="${D.total==null?"na":""}" title="${D.total==null?"Sem lançamentos de "+mon+" na prestação de contas":""}">${mv(D.total)}</b><span>Total gasto em ${mon}</span></div>
+    <div class="tile"><b class="${R.aReceber==null?"na":""}">${mv(R.aReceber)}</b><span>Reembolsos a receber</span></div>
+    <div class="tile"><b class="${E.has?"":"na"}" title="${E.has?"":"Nenhum empréstimo registrado"}">${E.has?mv(E.receber.v)+'<small class="tl2"> / '+mv(E.pagar.v)+'</small>':"—"}</b><span>Empréstimos a receber / a pagar</span></div>
+    <div class="tile"><b class="${C.previsto==null?"na":""}">${mv(C.previsto)}</b><span>Recorrentes de ${mon}${C.prevSemValor?" · "+C.prevSemValor+" sem valor":""}</span></div></div>`;
   h+=finDemBlock();
   const P=[
    {k:"cal",tab:"contas",l:"Contas a pagar",d:"Só os pagamentos recorrentes cadastrados. Não é o total de despesas nem de pagamentos do mês.",t:"t-green",rows:[
@@ -2038,9 +2037,7 @@ function finHomeHTML(F){
     ["Em aberto",F.sol.n?F.sol.n+" · "+fmtMoney(F.sol.v):"Nenhuma",F.sol.n?"neg":""],
     ["Vencidas",String(F.sol.vencidas.length),F.sol.vencidas.length?"neg":""]]}];
   h+=`<div class="panels">`;
-  /* linhas sem conteúdo (0, —, "Nenhum", "Sem registros", "0,00 · 0,00"…) somem; painel sem nenhuma linha some */
-  const zr=v=>{const t=String(v==null?"":v).replace(/<[^>]*>/g,"").replace(/R\$|\u00a0/g," ").trim();return /^(—|0|Nenhum|Nenhuma|Sem .*)$/.test(t)||(/\d/.test(t)&&!/[1-9]/.test(t)&&!/[a-zA-Zà-ú]/.test(t));};
-  P.forEach(g=>{const rows=g.rows.filter(r=>r&&!zr(r[1]));
+  P.forEach(g=>{const rows=g.rows.filter(Boolean);
     h+=`<article class="panel hc ${g.t}"><div class="top-c"><span class="chip">${IC[g.k]}</span><div><button data-tab="${g.tab}"><h3>${esc(g.l)}</h3></button>${qhelp(g.d)}</div></div>
     ${rows.length?`<dl>${rows.map(([l,v,c])=>`<dt>${esc(l)}</dt><dd class="${c||""}">${v}</dd>`).join("")}</dl>`:`<p class="none">Nada em aberto em ${mon}.</p>`}</article>`});
   h+=`</div><div class="panels">`;

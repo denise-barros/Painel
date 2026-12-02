@@ -98,7 +98,7 @@ function renderFam(){
       h+='<div><div class="sec-h"><h3>Documentos</h3><span class="cnt">'+docs.length+'</span></div>'+famDoc(docs)+'</div>';
     }else if(S.famTab==='geral'){
       const dv=docs.filter(d=>docLate(d)||docSoon(d));
-      h+='<div class="kpis hz">'+kpi('Demandas abertas',String(tasks.length),tasks.some(t=>t.due&&t.due<t0)?'neg':'')+kpi('Compras pendentes',String(tasks.filter(t=>taskTipo(t)==='Compras').length))+
+      h+='<div class="kpis">'+kpi('Demandas abertas',String(tasks.length),tasks.some(t=>t.due&&t.due<t0)?'neg':'')+kpi('Compras pendentes',String(tasks.filter(t=>taskTipo(t)==='Compras').length))+
         kpi('Documentos vencidos',String(docs.filter(docLate).length),docs.filter(docLate).length?'neg':'')+kpi('Documentos a vencer',String(docs.filter(docSoon).length),docs.filter(docSoon).length?'warn':'','dentro do prazo de aviso')+kpi('Eventos em 30 dias',String(ev30))+'</div>';
       h+=demBlock('p-fam',tasksAll);
       h+=famEventos(prox,evs);

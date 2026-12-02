@@ -93,7 +93,7 @@ function renderSau(){
   let h='<div class="plan-hero"><div><h2>'+(P?esc(P.nome):S.sauTab==='agenda'?'Saúde':esc(TL[S.sauTab]||'Saúde'))+'</h2></div>'+
     '<div class="acts">'+(P?subDrive(P,'sau','Pasta de '+P.nome.split(' ')[0]+' no Drive')+(familia().some(x=>x.id===P.id)?'<button class="btn" data-pes-go="fam|'+esc(P.id)+'">Rotina e Família de '+esc(P.nome.split(' ')[0])+'</button>':''):'')+'<button class="btn" data-new-rec="sau-med"'+(P?' data-pre-pessoa="'+esc(P.id)+'"':'')+'>Medicamento</button><button class="btn primary" data-new-rec="sau-ev"'+(P?' data-pre-pessoa="'+esc(P.id)+'"':'')+'>Novo registro</button></div></div>';
   if(S.sauTab==='agenda'){
-    h+='<div class="kpis hz">'+kpi('Próximos 30 dias',String(prox),'','consultas e exames agendados')+kpi('Para agendar',String(agendar),agendar?'warn':'','inclui retornos')+kpi('Remédios para repor',String(repor),repor?'warn':'','nos próximos 5 dias')+kpi('Em uso contínuo',String(meds.filter(medActive).length))+kpi('Reembolsos em aberto',fmtMoney(reemb.reduce((a,r)=>a+(+r.valor||0),0)),'',reemb.length+' no Financeiro')+'</div>';
+    h+='<div class="kpis">'+kpi('Próximos 30 dias',String(prox),'','consultas e exames agendados')+kpi('Para agendar',String(agendar),agendar?'warn':'','inclui retornos')+kpi('Remédios para repor',String(repor),repor?'warn':'','nos próximos 5 dias')+kpi('Em uso contínuo',String(meds.filter(medActive).length))+kpi('Reembolsos em aberto',fmtMoney(reemb.reduce((a,r)=>a+(+r.valor||0),0)),'',reemb.length+' no Financeiro')+'</div>';
     h+=demBlock('p-sau');
   }
   if(!fam.length)h+='<ul class="list"><li><div class="empty"><b>Ninguém da família cadastrado</b>Cadastre pessoas com o grupo Executivo ou Família.</div></li></ul>';

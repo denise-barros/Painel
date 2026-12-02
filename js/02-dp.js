@@ -398,7 +398,7 @@ function dpIndKpis(active,foraL){const t0=todayISO();const y=t0.slice(0,4);
   const fp=feriasProx();const f60=fp.filter(x=>x.em<=60);const fn=fp[0];
   const pacP=equipe().find(p=>+p.pacoteDiarias&&isActive(p.id));const pk=pacP&&pacoteOf(pacP);
   const nm=p=>String(p.nome).split(' ')[0];
-  return '<div class="kpis hz">'+kpi('Ausentes hoje',String(foraL.length),foraL.length?'warn':'',foraL.length?foraL.map(x=>esc(nm(x.p))+' ('+esc(x.s.l.toLowerCase())+')').join(', '):'ninguém de férias, afastado ou de atestado')+
+  return '<div class="kpis">'+kpi('Ausentes hoje',String(foraL.length),foraL.length?'warn':'',foraL.length?foraL.map(x=>esc(nm(x.p))+' ('+esc(x.s.l.toLowerCase())+')').join(', '):'ninguém de férias, afastado ou de atestado')+
     (()=>{const o=dpObrig(30);return kpi('Obrigações em 30 dias',String(o.length),o.length?'warn':'',o.length?o.map(e=>esc(e.t.replace(' · ',' ')+' em '+fmtDateFull(e.d))).join(', '):'13º, dissídio e movimentações');})()+
     (()=>{const fv=feriasVencer(60);const n=f60.length+fv.length;const parts=f60.map(x=>esc(nm(x.p))+' sai em '+esc(fmtDateFull(x.m.data))).concat(fv.map(x=>esc(nm(x.p))+' vence em '+esc(fmtDateFull(x.lim))));
       return kpi('Férias em 60 dias',String(n),fv.length?'neg':n?'warn':'',n?(f60.length+' programada(s) · '+fv.length+' a vencer<br>'+parts.join(', ')):(fn?'próximas: '+esc(nm(fn.p))+' em '+esc(fmtDateFull(fn.m.data)):'nada programado nem a vencer'));})()+
