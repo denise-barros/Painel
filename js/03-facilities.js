@@ -31,7 +31,7 @@ function renderFac(){
   }else{
     h+='<div class="plan-hero"><div><h2>Facilities</h2></div>'+
       '<div class="acts"><button class="btn primary" data-new-rec="fac-rec">Vencimento</button></div></div>';
-    h+='<div class="kpis hz">'+kpi('Chamados abertos',String(open.length))+kpi('Com prazo vencido',String(late),late?'neg':'')+kpi('Vencimentos atrasados',String(vLate),vLate?'neg':'')+kpi('Vencem em 30 dias',String(v30),v30?'warn':'')+kpi('Custo em '+fmtYm(ym),fmtMoney(custoMes),'','serviços registrados')+'</div>';
+    h+='<div class="kpis">'+kpi('Chamados abertos',String(open.length))+kpi('Com prazo vencido',String(late),late?'neg':'')+kpi('Vencimentos atrasados',String(vLate),vLate?'neg':'')+kpi('Vencem em 30 dias',String(v30),v30?'warn':'')+kpi('Custo em '+fmtYm(ym),fmtMoney(custoMes),'','serviços registrados')+'</div>';
     h+=demBlock('p-fac',null,{title:'Chamados',newLbl:'+ Abrir chamado',none:'Nenhum chamado',masc:true});
     h+='<div><div class="sec-h"><h3>Itens</h3></div>'+facAtivos()+'</div>';
   }

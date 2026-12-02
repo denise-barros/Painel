@@ -182,9 +182,7 @@ function facFiltered(){
 
 /* ---------- UI comum ---------- */
 function selHtml(id,cur,opts,label){return '<select class="sel" id="'+id+'" aria-label="'+esc(label)+'">'+opts.map(([v,l])=>'<option value="'+esc(v)+'"'+(String(cur||'')===String(v)?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>';}
-/* kpi zerado ganha a classe "z": nas visões gerais dos módulos (.kpis.hz) ele some, para a faixa mostrar só o que tem conteúdo */
-const kpiZero=v=>/^(0|R\$\s?0,00|0,00|—|0 dia\(s\))$/.test(String(v==null?'':v).replace(/<[^>]*>/g,'').replace(/&nbsp;|\u00a0/g,' ').trim());
-function kpi(l,v,c,sub){return '<div class="kpi'+(kpiZero(v)?' z':'')+'"><span>'+esc(l)+'</span><b class="'+(c||'')+'">'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>';}
+function kpi(l,v,c,sub){return '<div class="kpi"><span>'+esc(l)+'</span><b class="'+(c||'')+'">'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>';}
 function filesHtml(list){const n=(list||[]).length;return n?'<span class="tag info">'+n+(n>1?' anexos':' anexo')+'</span>':'';}
 function rowBtn(type,r,inner,cls){return '<li><button class="item '+(cls||'')+'" data-rec="'+type+':'+esc(r.id)+'"><span class="sev"></span>'+inner+'</button></li>';}
 const ST_TONE={'Aberto':'info','Orçamento':'info','Agendado':'info','Em execução':'warn','Aguardando':'warn','Concluído':'ok','Cancelado':'','Previsto':'warn','Pago':'ok'};

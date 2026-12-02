@@ -213,7 +213,7 @@ function renderVia(){
     const pp=recs('via-pts').filter(ptsExecOk);
     const pVen=pp.filter(r=>r.venc&&r.venc>=t0&&r.venc<=lim30).length,pVenc=pp.filter(r=>r.venc&&r.venc<t0&&!ptsCiente(r)).length;
     const cOk=creds.filter(c=>!credEst(c)&&!CRED_FECH.includes(c.situacao)),cEs=creds.filter(c=>credEst(c)&&!CRED_FECH.includes(c.situacao));
-    h+='<div class="kpis hz" style="grid-template-columns:repeat(5,minmax(0,1fr))">'+kpi('Viagens em 30 dias',String(prox),prox?'warn':'','executivos e família')+kpi('Visitantes em 30 dias',String(vProx),vProx?'warn':'')+
+    h+='<div class="kpis" style="grid-template-columns:repeat(5,minmax(0,1fr))">'+kpi('Viagens em 30 dias',String(prox),prox?'warn':'','executivos e família')+kpi('Visitantes em 30 dias',String(vProx),vProx?'warn':'')+
       kpi('Pontos vencendo',String(pVen+pVenc),pVenc?'neg':pVen?'warn':'',pVenc?pVenc+' já vencido'+(pVenc>1?'s':''):'em 30 dias')+kpi('Créditos disponíveis',String(cOk.length))+kpi('Estornos em andamento',String(cEs.length),cEs.length?'warn':'')+'</div>';
     h+=demBlock('k-via');
   }

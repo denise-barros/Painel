@@ -75,7 +75,7 @@ function renderAge(){
   let h='<div class="plan-hero"><div><h2>'+TL[S.ageTab]+'</h2></div>'+
     '<div class="acts"><button class="btn'+(S.ageTab==='rot'?' primary':'')+'" data-new-rec="age-rot">Reunião de rotina</button><button class="btn'+(S.ageTab==='rot'?'':' primary')+'" data-new-rec="age-ev">Evento</button></div></div>';
   if(S.ageTab==='geral'){
-    h+='<div class="kpis hz">'+kpi('Solicitações abertas',String(sol.length),'',semData?semData+' ainda sem data':'')+kpi('Solicitações agendadas',String(sol.length-semData),'','com data definida')+
+    h+='<div class="kpis">'+kpi('Solicitações abertas',String(sol.length),'',semData?semData+' ainda sem data':'')+kpi('Solicitações agendadas',String(sol.length-semData),'','com data definida')+
       kpi('Rotina de gestão desta semana',feitas+' de '+semana.length,'','reuniões realizadas')+kpi('Eventos em 30 dias',String(ev30.length),'',pal?pal+' como palestrante':'')+'</div>';
     h+=demBlock('p-age',ageSol(),{title:'Solicitações de agendamento',newLbl:'+ Nova solicitação',none:'Nenhuma solicitação',defSub:'c-age-sol',virt:t=>famAg(t)?'c-age-sol-fam':undefined,hook:t=>famAg(t)?'p-age':undefined,area:t=>famAg(t)?'Famílias':undefined});
   }else h+=S.ageTab==='ev'?ageEv(evs):ageRot(rots);
