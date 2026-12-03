@@ -913,14 +913,12 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 #v-capa .item.cl:hover .tt{text-decoration:underline}
 #v-capa .item.cl .ck.m-fin i{background:#3E968A}#v-capa .item.cl .ck.m-dp i{background:#E0789E}#v-capa .item.cl .ck.m-fac i{background:#7FB89C}#v-capa .item.cl .ck.m-neg i{background:#C9A24A}#v-capa .item.cl .ck.m-sau i{background:#EFA0B4}
 #v-capa .item.cl .ck.m-sec i{background:#6F9FB8}#v-capa .item.cl .ck.m-age i{background:#9C8AC7}#v-capa .item.cl .ck.m-brd i{background:#C2588A}#v-capa .item.cl .ck.m-fam i{background:#E8A87C}#v-capa .item.cl .ck.m-via i{background:#8AAE5C}
-#v-capa .list li.day-sep.today{background:var(--ink);color:var(--surface)}
-#v-capa .list li.day-sep.today .d{color:var(--surface)}
 #v-capa .att-li .item.cl{padding-right:84px}
 .att-acts{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:6px}
 .att-acts .att-ok{position:static;transform:none}
 .att-ok.snz:hover{background:var(--sunk);color:var(--ink);border-color:var(--muted)}
 @media (max-width:600px){#v-capa .item.cl .ck{width:auto;font-size:0;gap:0}#v-capa .item.cl .why{display:none}}
-/* Capa "limpa" (03/12/2026): sem barra lateral, sem bolinha, sem negrito; a única cor é o vermelho do atraso; Hoje com fundo verde-claro */
+/* Capa "limpa" (03/12/2026): sem barra lateral, sem bolinha, sem negrito; a única cor é o vermelho do atraso; faixas dos dias como no original */
 #v-capa .item.cl{grid-template-columns:minmax(0,1fr) auto;padding:10px 16px}
 #v-capa .item.cl .sev{display:none}
 #v-capa .item.cl .ck{width:84px;font-size:11.5px;gap:0}
@@ -928,10 +926,5 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 #v-capa .grid2 .list .item.cl .tt,#v-capa .item.cl .rr b{font-weight:400;font-size:12.5px;letter-spacing:0}
 #v-capa .item.cl .rr small{font-size:11.5px}
 #v-capa .item.cl .rr small.late{font-weight:400}
-#v-capa .list li.day-sep{text-transform:none;letter-spacing:.02em;font-weight:400;font-size:11px;padding:8px 16px 6px}
-#v-capa .list li.day-sep .d{color:inherit}
-#v-capa .list li.day-sep{gap:5px}#v-capa .list li.day-sep .d::after{content:" ·"}
-#v-capa .list li.day-sep.today{background:var(--accent-soft);color:var(--accent)}
-#v-capa .list li.day-sep.today .d{color:var(--accent)}
 #v-capa .att-li .item.cl{padding-right:84px}
 @media (max-width:600px){#v-capa .item.cl .ck{display:none}}
