@@ -10,8 +10,8 @@ Como funciona (definido pela Denise em 03/12/2026). São duas fases:
 **Fase 1, acúmulo (sem a skill):** ao longo do mês a Denise adiciona ou envia anexos de despesas. Cada despesa vira uma linha **A solicitar** na aba Financeiro › Reembolsos corporativos › Gastos, com o anexo na pasta **Reembolsos corporativos do Financeiro** (seção 1). Isso continua até a Denise dizer que já dá para solicitar.
 
 **Fase 2, solicitação (quando a Denise chama a skill):** é o começo do processo de reembolso.
-1. Preencher a planilha de solicitação: uma aba nova no fim da planilha oficial do sócio, copiada da Base para reembolsos (seção 2).
-2. Organizar os comprovantes numa pasta com o nome do reembolso na pasta de **Negócios**, compartilhada com Daniel e Aline (seção 3).
+1. Organizar os comprovantes numa pasta com o nome do reembolso na pasta de **Negócios**, compartilhada com Daniel e Aline (seção 3) — primeiro, porque a planilha leva os links deles.
+2. Preencher a planilha de solicitação **direto na planilha oficial** do sócio, numa aba nova no fim, com o link de cada comprovante (seção 2).
 3. Gerar o contrato e **parar**: quem sobe no Lexio Sign é a Denise (seção 4).
 4. Contrato assinado → **Solicitado**. Pagamento recebido → **Pago** (seção 5).
 
@@ -29,9 +29,10 @@ BU (empresa), classificação e valor final são definidos pela Denise, Daniel o
 
 - Pegue as linhas **A solicitar** da pessoa com o `ref` do reembolso (confirme com a Denise quais entram).
 - Planilha oficial do sócio: Fernando → **Reembolsos | Shayer** `1S7y0fKPuMFt6bi7G1N-Pw-q6q9pJcbuqrpbJc6oPdCc`; Leticia → **Reembolsos | Leticia** `1wLIT4EwtX28UUVc8nGwKhuYTJIM5rGsHH8tHLcMqYHk`.
-- Modelo: **Base para reembolsos** `1t58x-alGZcLDutbojaWQgkhWSOAbkBWxlxGWvcbeqUs` (Reembolsos e empréstimos › Reembolsos), aba `Solicitação`. Nunca escreva no modelo. Copie a aba para o **fim** da planilha oficial com `copy_sheet_to_another_spreadsheet` e renomeie (`update_spreadsheet`) para `[Em apuração] <nome do reembolso>` (padrão das abas existentes, ex.: `[Em pagamento] Europa - Setembro/2026`).
+- Preencha **direto na planilha oficial**: crie uma aba nova no **fim**, com o mesmo layout das abas de reembolso (copie a aba `Solicitação` da **Base para reembolsos** `1t58x-alGZcLDutbojaWQgkhWSOAbkBWxlxGWvcbeqUs` com `copy_sheet_to_another_spreadsheet`, ou duplique a última aba de reembolso e limpe os itens) e renomeie (`update_spreadsheet`) para `[Em apuração] <nome do reembolso>` (padrão das abas existentes, ex.: `[Em pagamento] Europa - Setembro/2026`).
+- A Base para reembolsos é só a versão limpa do mesmo layout, para quando a Denise quiser a solicitação em Excel. Não escreva nela; só gere uma cópia/Excel a partir dela se a Denise pedir.
 - Cabeçalho: SOLICITAÇÃO DE REEMBOLSO / título (nome do reembolso) / Nome do colaborador (Fernando Shayer → Departamento CGE, Cargo CEO; Leticia → copie de uma aba anterior dela) / Período.
-- Itens em ordem cronológica: Categoria, Descrição, Data de Emissão, Valor em <moeda>, Cotação, Valor em BRL, Comentários, Forma de Pagamento, Comprovante (nome do arquivo na pasta de Negócios). `update_values` é USER_ENTERED: datas `dd/mm/aaaa`, números sem "R$", números longos com apóstrofo. Leia de volta e confira o total com o Painel.
+- Itens em ordem cronológica: Categoria, Descrição, Data de Emissão, Valor em <moeda>, Cotação, Valor em BRL, Comentários, Forma de Pagamento, Comprovante. Na coluna **Comprovante**, coloque o **link** do arquivo na pasta de Negócios (seção 3): `=HYPERLINK("https://drive.google.com/file/d/<fileId>/view";"<nome do arquivo>")` (ou `update_formulas`; confira se a planilha usa `;` ou `,` como separador). Mais de um arquivo para o mesmo gasto: um link por linha ou o da pasta. `update_values` é USER_ENTERED: datas `dd/mm/aaaa`, números sem "R$", números longos com apóstrofo. Leia de volta e confira o total com o Painel.
 - Aba `Guia`: uma linha por contrato (Ano, Data, BU, Tipo, Nº do contrato, COMENTÁRIO SHAYER, Descrição, Contrato, Mês de apuração, Valor, Status, Data do pagamento). Leia as últimas linhas e escreva logo abaixo, sem linha em branco. BU/classificação em branco até a Denise definir.
 
 ## 3. Comprovantes na pasta de Negócios (fase 2)
