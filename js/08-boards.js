@@ -44,7 +44,7 @@ const evUpTo=(e,lim)=>!!e.data&&evEnd(e)>=todayISO()&&e.data<=lim;
 const reunPastOpen=r=>(r.status||'Agendada')==='Agendada'&&r.data&&r.data<todayISO();
 
 /* Conselhos e Programas em duas abas (pedido da Denise, 03/12/2026):
-   Agenda: demandas + uma tabela com os próximos compromissos (link ou endereço, formato, quem vai) e outra com o que já aconteceu
+   Agenda: demandas + uma tabela com os próximos compromissos (link ou endereço copiáveis para encaminhar, formato, quem vai) e outra com o que já aconteceu
    (anotações e materiais marcados com ✓ ou –; não se controla se a reunião aconteceu, porque eles não são os únicos integrantes). Conselhos: uma tabela com todos os conselhos e programas juntos.
    Canceladas não aparecem; reuniões e eventos ligados a um conselho entram na mesma tabela. */
 const BRD_DS=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -90,7 +90,8 @@ function brdAgenda(){
   else{
     h+='<div class="ba-w"><table class="ba-t"><thead><tr><th>Data</th><th>Horário</th><th>Conselho ou programa</th><th>Reunião ou evento</th><th>Formato</th><th>Link ou endereço</th><th>Quem vai</th></tr></thead><tbody>'+
       (upShown.length?upShown:up.slice(0,5)).map(x=>{const f=brdFmt(x);const l=String(x.loc||'').trim();
-        const acesso=brdUrl(l)?'<a class="ba-go" href="'+esc(l)+'" target="_blank" rel="noopener">Entrar ↗</a>':l&&f!==''?'<span class="ba-addr" title="'+esc(l)+'">'+esc(l)+'</span>':'<span class="ba-no">–</span>';
+        const curto=brdUrl(l)?l.replace(/^https?:\/\/(www\.)?/i,'').replace(/[?#].*$/,''):l;
+        const acesso=l&&f!==''?'<button class="ba-cp" data-brd-copy="'+esc(l)+'" title="Clique para copiar: '+esc(l)+'"><span>'+esc(curto)+'</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>':'<span class="ba-no">–</span>';
         return '<tr '+row(x)+' class="'+(x.d<=t0?'hoje':'')+'"><td>'+brdDia(x.d<t0?t0:x.d)+'</td><td>'+(x.h?esc(x.h):'<span class="ba-no">–</span>')+'</td><td class="ba-nm">'+esc(x.bn)+'</td><td class="ba-tt">'+esc(x.tit)+evTag(x)+'</td><td>'+(f?esc(f):'<span class="ba-def">a definir</span>')+'</td><td>'+acesso+'</td><td>'+brdQuem(x.ex)+'</td></tr>';}).join('')+
       '</tbody></table></div>';
     if(up.length>upShown.length||S.brdUpAll)h+='<div class="ba-foot"><button class="btn sm ghost" data-brd-more="up">'+(S.brdUpAll?'Mostrar só as próximas 2 semanas':'Ver todos os próximos ('+up.length+')')+'</button></div>';
@@ -132,7 +133,11 @@ function brdConselhos(list){
     if(S.brdEncOpen)h+='<div class="ba-w"><table class="ba-t">'+head+'<tbody>'+enc.map(linha).join('')+'</tbody></table></div>';}
   return h+'</div>';
 }
+function brdCopy(txt){const ok=()=>toast(brdUrl(txt)?'Link copiado':'Endereço copiado');
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(txt).then(ok).catch(()=>brdCopyOld(txt,ok));brdCopyOld(txt,ok);}
+function brdCopyOld(txt,ok){const t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');ok();}catch(e){toast('Não deu para copiar. Abra a ficha e copie de lá.');}t.remove();}
 document.addEventListener('click',e=>{
+  const cp=e.target.closest('[data-brd-copy]');if(cp){brdCopy(cp.dataset.brdCopy);return;}
   const m=e.target.closest('[data-brd-more]');if(m){const k=m.dataset.brdMore;if(k==='up')S.brdUpAll=!S.brdUpAll;else if(k==='past')S.brdPastAll=!S.brdPastAll;else S.brdEncOpen=!S.brdEncOpen;return renderBrd();}
   const fi=e.target.closest('[data-brd-ficha]');if(fi){const[ty,id]=fi.dataset.brdFicha.split(':');return openRec(ty,id);}
   const d=e.target.closest('[data-brd-dem]');if(d){const id=d.dataset.brdDem;if(catById('c-'+id))S.demSub['p-brd']='c-'+id;S.demMode['p-brd']='abertas';S.brdTab='agenda';saveUi();renderBrd();const v=$('#v-brd');if(v)v.scrollTop=0;return;}

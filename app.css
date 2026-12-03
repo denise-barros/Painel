@@ -984,3 +984,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 .ba-dem{border:0;background:var(--warn-soft);color:var(--warn);font-weight:700;border-radius:999px;padding:1px 9px;cursor:pointer;font:inherit;font-weight:700}
 .ba-fold{text-decoration:none}
 .ba-foot{display:flex;justify-content:center;padding:8px 0 4px}
+.ba-cp{display:inline-flex;align-items:center;gap:6px;max-width:260px;border:1px dashed var(--line-strong);background:var(--sunk);color:var(--ink);border-radius:8px;padding:3px 8px;font:inherit;font-size:11px;cursor:copy}
+.ba-cp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ba-cp svg{flex:none;color:var(--muted)}
+.ba-cp:hover{border-color:var(--accent);background:var(--accent-soft)}
