@@ -391,12 +391,33 @@ function viaCapa(attention,upcoming,t0,horizon){
   recs('via-vis').forEach(x=>{if(!x.chegada||['Cancelada','Concluída'].includes(x.status))return;if(x.anfitriao&&!ownerOk(x.anfitriao))return;
     if(x.chegada>=t0&&x.chegada<=horizon)upcoming.push({date:x.chegada,kind:'Visitante',title:x.nome+(x.organizacao?' · '+x.organizacao:''),meta:[x.origem?['',x.origem]:null,x.status?['',x.status]:null],right:'',go:'via',sev:'info'});});
   {const m0=t0.slice(0,7)+'-01';const old=recs('via-pts').filter(r=>ptsExecOk(r)&&(!r.atual||r.atual<m0));
-    if(old.length)attention.push({sev:'warn',kind:'Pontos',title:'Atualizar os programas de pontos',meta:[['warn',old.length+(old.length>1?' programas sem atualização':' programa sem atualização')+' em '+MES_N[+t0.slice(5,7)-1]]],right:'',go:'via',sort:m0});}
+    if(old.length&&!S.tasks.has('pts-'+t0.slice(0,7)))attention.push({sev:'warn',kind:'Pontos',title:'Atualizar os programas de pontos',meta:[['warn',old.length+(old.length>1?' programas sem atualização':' programa sem atualização')+' em '+MES_N[+t0.slice(5,7)-1]]],right:'',go:'via',sort:m0});}
   recs('via-pts').forEach(r=>{if(!r.venc||!(+r.pts>0)||ptsCiente(r))return;const ow=r.titular&&r.titular.toLowerCase()==='fernando'?'fernando':r.titular&&r.titular.toLowerCase()==='leticia'?'leticia':'';if(ow&&!ownerOk(ow))return;
     if(r.venc<t0||r.venc<=addDays(t0,30))attention.push({sev:r.venc<t0?'bad':'warn',kind:'Pontos',title:r.prog+' · pontos',meta:[[r.venc<t0?'bad':'warn',(r.venc<t0?'Venceu em ':'Vence ')+fmtDateFull(r.venc)]],right:'',go:'via',sort:r.venc});});
   recs('via-cred').forEach(c=>{if(CRED_FECH.includes(c.situacao)||!c.validade||credEst(c)||!credExecOk(c))return;
     if(c.validade>=t0&&c.validade<=addDays(t0,30))attention.push({sev:'warn',kind:'Crédito',title:c.emissor+' · crédito de viagem',meta:[['warn','Vence '+fmtDateFull(c.validade)]],right:+c.valor?fmtMoney(c.valor):'',go:'via',sort:c.validade});});
 }
+/* Atualizar os programas de pontos: todo mês vira uma demanda na Operação (categoria Programas de pontos), criada sozinha
+   quando algum programa está sem atualização no mês, e concluída sozinha quando todos forem atualizados (pedido da Denise, 03/12/2026) */
+const ptsMade=new Set();
+function ptsAuto(){
+  if(!S.db||!S.loaded)return;const all=recs('via-pts');if(!all.length)return;
+  const t0=todayISO(),ym=t0.slice(0,7),m0=ym+'-01',id='pts-'+ym,now=new Date().toISOString();
+  const old=all.filter(r=>!r.atual||r.atual<m0);const t=S.tasks.get(id);
+  if(old.length&&!t&&!ptsMade.has(id)){ptsMade.add(id);
+    const ex=[...new Set(old.map(ptsExec))];const exec=ex.length===1&&ex[0]?ex[0]:'ambos';
+    const d10=ym+'-10',due=d10>=t0?d10:t0;const num=Math.max(0,...[...S.tasks.values()].map(x=>+x.num||0))+1;const mes=MES_N[+ym.slice(5,7)-1];
+    S.db.collection('tasks').doc(id).set({num,title:'Atualizar os programas de pontos · '+mes.replace(/^./,c=>c.toUpperCase()),kind:'pontos',status:'nova',sphere:'pessoal',categoryId:catById('c-via-pontos')?'c-via-pontos':'k-via',executive:exec,priority:null,due,assignees:[],attachments:[],checklist:[],
+      fields:{},notes:'Criada automaticamente: '+old.length+(old.length>1?' programas sem atualização':' programa sem atualização')+' em '+mes+' ('+old.map(r=>r.prog).filter(Boolean).join(', ')+'). Conclui sozinha quando todos forem atualizados em Viagens › Programas de pontos.',
+      history:[{at:now,text:'Demanda criada automaticamente · programas de pontos sem atualização no mês'}],statusLog:[{s:'nova',at:now}],createdAt:now,updatedAt:now,delegatedAt:null,completedAt:null,needsExec:false,reportRel:false,sessions:[],timerStart:null,waitingFor:'',waitingSince:null}).catch(()=>{ptsMade.delete(id);});
+    return;}
+  if(!old.length&&t&&isOpen(t)&&!ptsMade.has(id+':ok')){ptsMade.add(id+':ok');const n=JSON.parse(JSON.stringify(t));
+    n.status='concluido';n.completedAt=now;n.waitingSince=null;n.updatedAt=now;n.statusLog=(t.statusLog||[]).concat([{s:'concluido',at:now}]).slice(-200);
+    if(n.timerStart){n.sessions=(n.sessions||[]).concat([{start:n.timerStart,end:now}]);n.timerStart=null;}
+    n.history=(t.history||[]).concat([{at:now,text:'Concluída automaticamente · todos os programas de pontos atualizados no mês'}]).slice(-150);
+    S.db.doc('tasks/'+id).set(n).catch(()=>{ptsMade.delete(id+':ok');});}
+}
+setInterval(ptsAuto,5000);
 
 /* ---------- módulos embutidos ---------- */
 /* os módulos rodam num iframe: o que eles gravam é recriado no contexto da página principal antes de ir para o banco,
