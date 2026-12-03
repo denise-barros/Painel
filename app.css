@@ -952,6 +952,46 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 .med-tbl .mt-off{color:var(--faint)}
 .med-tbl tr.mt-susp td{color:var(--faint)}
 .med-tbl td.mt-act{white-space:nowrap}.med-tbl td.mt-act .btn+.btn{margin-left:6px}
+/* Conselhos e Programas · Agenda e Conselhos (03/12/2026) */
+#v-brd .ba-p{padding:4px 0 6px;margin-top:16px}
+#v-brd .ba-p .sec-h{padding:12px 16px 4px;margin:0 0 6px}
+#v-brd .ba-p .sec-h .hint{margin-left:auto;font-size:10.5px;color:var(--muted)}
+#v-brd .ba-p .empty{padding:4px 16px 14px}
+#v-brd .ba-p .ba-w{overflow-x:auto}
+.ba-t{width:100%;border-collapse:collapse;font-size:12px}
+.ba-t th{font-size:10.5px;font-weight:600;color:var(--muted);background:var(--sunk);padding:7px 10px;white-space:nowrap}
+.ba-t td{padding:8px 10px;border-top:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+.ba-t tbody tr{cursor:pointer}
+.ba-t tbody tr:hover td{background:var(--sunk)}
+.ba-t tr.hoje td:first-child{box-shadow:inset 3px 0 0 var(--mark);color:var(--mark);font-weight:700}
+.ba-t tr.hoje td:first-child .ba-dia{color:var(--mark)}
+.ba-t tr.enc td{color:var(--muted)}
+.ba-t td.ba-nm{font-weight:600}
+.ba-t td.ba-tt{white-space:normal;min-width:200px}
+.ba-dia{color:var(--faint);font-size:10.5px;margin-right:4px}
+.ba-no{color:var(--faint)}
+.ba-def{color:var(--warn);font-weight:600}
+.ba-ev{font-size:9.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.ba-go{display:inline-block;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:3px 12px;font-weight:600;font-size:11px;text-decoration:none}
+.ba-go:hover{filter:brightness(1.08)}
+.ba-addr{display:inline-block;max-width:220px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;color:var(--muted)}
+.ba-who{display:inline-flex;gap:3px}
+.ba-who i{font-style:normal;width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:10px;font-weight:700;color:#fff}
+.ba-who i.f{background:#2F7D6B}.ba-who i.l{background:#C2517A}
+.ba-ck{border:0;background:none;padding:2px 8px;font-size:15px;font-weight:700;line-height:1;cursor:pointer;color:var(--faint)}
+.ba-ck.y{color:var(--pos)}
+.ba-ck small{font-size:9.5px;margin-left:2px}
+.ba-ck:hover{transform:scale(1.15)}
+.ba-dem{border:0;background:var(--warn-soft);color:var(--warn);font-weight:700;border-radius:999px;padding:1px 9px;cursor:pointer;font:inherit;font-weight:700}
+.ba-fold{text-decoration:none}
+.ba-foot{display:flex;justify-content:center;padding:8px 0 4px}
+.ba-cp{display:inline-flex;align-items:center;gap:6px;max-width:260px;border:1px dashed var(--line-strong);background:var(--sunk);color:var(--ink);border-radius:8px;padding:3px 8px;font:inherit;font-size:11px;cursor:copy}
+.ba-cp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ba-cp svg{flex:none;color:var(--muted)}
+.ba-cp:hover{border-color:var(--accent);background:var(--accent-soft)}
+.ba-dem{font-size:11px;font-weight:600}
+.ba-dem.done{background:var(--sunk);color:var(--muted)}
+.ba-dem:hover{filter:brightness(.96);text-decoration:underline}
 /* Relatórios: formatos visuais por área (ranking, linha do tempo, lista do período, barras de viagem) */
 .rel-viz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:6px}
 @media (max-width:900px){.rel-viz{grid-template-columns:minmax(0,1fr)}}
