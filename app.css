@@ -928,3 +928,4 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 #v-capa .item.cl .rr small.late{font-weight:400}
 #v-capa .att-li .item.cl{padding-right:84px}
 @media (max-width:600px){#v-capa .item.cl .ck{display:none}}
+#v-capa .capa-box{border-radius:24px}
