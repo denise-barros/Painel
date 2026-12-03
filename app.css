@@ -954,7 +954,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 .med-tbl td.mt-act{white-space:nowrap}.med-tbl td.mt-act .btn+.btn{margin-left:6px}
 /* Conselhos e Programas · Agenda e Conselhos (03/12/2026) */
 #v-brd .ba-p{padding:4px 0 6px;margin-top:16px}
-#v-brd .ba-p .sec-h{padding:10px 16px 8px}
+#v-brd .ba-p .sec-h{padding:12px 16px 4px;margin:0 0 6px}
 #v-brd .ba-p .sec-h .hint{margin-left:auto;font-size:10.5px;color:var(--muted)}
 #v-brd .ba-p .empty{padding:4px 16px 14px}
 #v-brd .ba-p .ba-w{overflow-x:auto}

@@ -45,7 +45,7 @@ const reunPastOpen=r=>(r.status||'Agendada')==='Agendada'&&r.data&&r.data<todayI
 
 /* Conselhos e Programas em duas abas (pedido da Denise, 03/12/2026):
    Agenda: demandas + uma tabela com os próximos compromissos (link ou endereço, formato, quem vai) e outra com o que já aconteceu
-   (realizada, anotações e materiais marcados com ✓ ou –). Conselhos: uma tabela com todos os conselhos e programas juntos.
+   (anotações e materiais marcados com ✓ ou –; não se controla se a reunião aconteceu, porque eles não são os únicos integrantes). Conselhos: uma tabela com todos os conselhos e programas juntos.
    Canceladas não aparecem; reuniões e eventos ligados a um conselho entram na mesma tabela. */
 const BRD_DS=['dom','seg','ter','qua','qui','sex','sáb'];
 const brdDia=s=>{if(!s)return '';const x=new Date(s+'T12:00:00');return '<span class="ba-dia">'+BRD_DS[x.getDay()]+'</span>'+s.slice(8)+'/'+s.slice(5,7)+(s.slice(0,4)!==todayISO().slice(0,4)?'/'+s.slice(2,4):'');};
@@ -75,7 +75,7 @@ function renderBrd(){
 function brdAgenda(){
   const t0=todayISO();const it=brdItems();
   const key=x=>x.d+(/^\d\d:\d\d/.test(x.h)?x.h.slice(0,5):'99');
-  const futuro=x=>x.ev?(x.fim||x.d)>=t0:x.d>=t0&&!x.feito;
+  const futuro=x=>(x.ev?(x.fim||x.d):x.d)>=t0;
   const up=it.filter(x=>!x.canc&&futuro(x)).sort((a,b)=>key(a).localeCompare(key(b)));
   const canc=it.filter(x=>x.canc&&x.d>=t0).length;
   const lim=addDays(t0,14);const upShown=S.brdUpAll?up:up.filter(x=>x.d<=lim);
@@ -97,13 +97,12 @@ function brdAgenda(){
   }
   h+='</div>';
   /* já aconteceram */
-  h+='<div class="panel ba-p"><div class="sec-h"><h3>Já aconteceram</h3><span class="cnt">'+past.length+'</span><span class="hint">'+(S.brdPastAll?'histórico completo':'últimos 30 dias')+' · clique no ✓ ou – de Realizada para marcar</span></div>';
-  if(!past.length)h+='<div class="empty"><b>Nenhuma reunião passada</b>Depois da data, a reunião desce para cá para marcar se foi realizada e guardar anotações e materiais.</div>';
+  h+='<div class="panel ba-p"><div class="sec-h"><h3>Já aconteceram</h3><span class="cnt">'+past.length+'</span><span class="hint">'+(S.brdPastAll?'histórico completo':'últimos 30 dias')+'</span></div>';
+  if(!past.length)h+='<div class="empty"><b>Nenhuma reunião passada</b>Depois da data, a reunião desce para cá, com as anotações e os materiais.</div>';
   else{
     const ck=(on,attr,lab)=>'<button class="ba-ck '+(on?'y':'n')+'" '+attr+' aria-pressed="'+on+'" title="'+lab+'">'+(on?'✓':'–')+'</button>';
-    h+='<div class="ba-w"><table class="ba-t"><thead><tr><th>Data</th><th>Conselho ou programa</th><th>Reunião ou evento</th><th>Realizada</th><th>Anotações</th><th>Materiais</th></tr></thead><tbody>'+
+    h+='<div class="ba-w"><table class="ba-t"><thead><tr><th>Data</th><th>Conselho ou programa</th><th>Reunião ou evento</th><th>Anotações</th><th>Materiais</th></tr></thead><tbody>'+
       (pastShown.length?pastShown:past.slice(0,5)).map(x=>'<tr '+row(x)+'><td>'+brdDia(x.d)+'</td><td class="ba-nm">'+esc(x.bn)+'</td><td class="ba-tt">'+esc(x.tit)+evTag(x)+'</td>'+
-        '<td>'+ck(x.feito,'data-brd-feito="'+x.t+':'+esc(x.r.id)+'"',x.feito?'Realizada · clique para desmarcar':'Clique para marcar como realizada')+'</td>'+
         '<td>'+ck(x.notas,'data-brd-ficha="'+x.t+':'+esc(x.r.id)+'"',x.notas?'Ver anotações':'Escrever anotações')+'</td>'+
         '<td>'+ck(x.mat>0,'data-brd-ficha="'+x.t+':'+esc(x.r.id)+'"',x.mat?x.mat+(x.mat>1?' materiais':' material'):'Anexar materiais').replace('>✓<','>✓'+(x.mat>1?'<small>'+x.mat+'</small>':'')+'<')+'</td></tr>').join('')+
       '</tbody></table></div>';
@@ -118,7 +117,7 @@ function brdConselhos(list){
   const ativos=list.filter(b=>b.situacao!=='Encerrado'),enc=list.filter(b=>b.situacao==='Encerrado');
   const ROT=/Semanal|Quinzenal|Mensal/;
   const linha=b=>{const mine=it.filter(x=>x.b===b.id);
-    const nx=mine.filter(x=>(x.ev?(x.fim||x.d)>=t0:x.d>=t0&&!x.feito)).sort((a,c)=>(a.d+a.h).localeCompare(c.d+c.h))[0];
+    const nx=mine.filter(x=>(x.ev?(x.fim||x.d):x.d)>=t0).sort((a,c)=>(a.d+a.h).localeCompare(c.d+c.h))[0];
     const ls=mine.filter(x=>x.d<t0).sort((a,c)=>c.d.localeCompare(a.d))[0];
     const dem=brdOpenTasks(b).length;const fold=b.drive&&b.drive.brd;
     return '<tr data-brd-row="brd:'+esc(b.id)+'" tabindex="0" class="'+(b.situacao==='Encerrado'?'enc':'')+'"><td class="ba-nm">'+esc(b.nome||'Sem nome')+'</td><td>'+esc(b.executivo==='ambos'?'Os dois':(EXEC[b.executivo]||'').split(' ')[0]||'–')+'</td><td>'+(b.papel?esc(b.papel):'<span class="ba-no">–</span>')+'</td><td>'+(b.periodicidade?esc(b.periodicidade):'<span class="ba-no">–</span>')+'</td>'+
@@ -135,9 +134,6 @@ function brdConselhos(list){
 }
 document.addEventListener('click',e=>{
   const m=e.target.closest('[data-brd-more]');if(m){const k=m.dataset.brdMore;if(k==='up')S.brdUpAll=!S.brdUpAll;else if(k==='past')S.brdPastAll=!S.brdPastAll;else S.brdEncOpen=!S.brdEncOpen;return renderBrd();}
-  const f=e.target.closest('[data-brd-feito]');if(f){const[ty,id]=f.dataset.brdFeito.split(':');const r=recs(ty).find(x=>x.id===id);if(!r||!S.db)return;
-    const on=f.getAttribute('aria-pressed')==='true';const patch=ty==='brd-reun'?{status:on?'Agendada':'Realizada'}:{status:on?'Previsto':'Sim'};
-    S.db.collection(REC[ty].col).doc(id).update(patch).then(()=>toast(on?'Desmarcada':'Marcada como realizada')).catch(()=>toast('Não foi possível salvar agora.'));return;}
   const fi=e.target.closest('[data-brd-ficha]');if(fi){const[ty,id]=fi.dataset.brdFicha.split(':');return openRec(ty,id);}
   const d=e.target.closest('[data-brd-dem]');if(d){const id=d.dataset.brdDem;if(catById('c-'+id))S.demSub['p-brd']='c-'+id;S.demMode['p-brd']='abertas';S.brdTab='agenda';saveUi();renderBrd();const v=$('#v-brd');if(v)v.scrollTop=0;return;}
   const row=e.target.closest('[data-brd-row]');if(row&&!e.target.closest('a,button')){const[ty,id]=row.dataset.brdRow.split(':');openRec(ty,id);}
