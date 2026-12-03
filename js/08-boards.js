@@ -21,14 +21,15 @@ Object.assign(REC,{
     {k:'titulo',l:'Reunião',req:true,def:()=>'Reunião ordinária',ph:'Ex.: Reunião ordinária, Comitê de auditoria'},
     {k:'data',l:'Data',t:'date',req:true},
     {k:'hora',l:'Horário',t:'time'},
-    {k:'local',l:'Local ou link'},
+    {k:'formato',l:'Formato',opts:['','Online','Presencial','Híbrido'],hint:'Se ficar em branco, o Painel deduz: link vira Online, endereço vira Presencial.'},
+    {k:'local',l:'Link ou endereço',ph:'Cole o link da reunião ou o endereço'},
     {k:'status',l:'Status',opts:['Agendada','Realizada','Cancelada']},
     {k:'pauta',l:'Pauta',long:true},
     {k:'ata',l:'Anotações',long:true},
     {k:'anexos',l:'Materiais',t:'files'}]}
 });
 S.rec['brd']=S.rec['brd']||[];S.rec['brd-reun']=S.rec['brd-reun']||[];
-Object.assign(S,{brdTab:'boards',brdB:'',brdExec:''});
+Object.assign(S,{brdTab:'agenda',brdB:'',brdExec:''});
 try{const u=JSON.parse(localStorage.getItem('ce-ui')||'{}');if(u.brdTab)S.brdTab=u.brdTab;}catch(e){}
 const boardById=id=>recs('brd').find(b=>b.id===id);
 const boardsAll=()=>recs('brd').slice().sort((a,b)=>((a.situacao==='Encerrado')-(b.situacao==='Encerrado'))||String(a.nome||'').localeCompare(String(b.nome||''),'pt'));
@@ -42,97 +43,108 @@ const brdEvs=()=>recs('age-ev').filter(e=>e.board&&boardById(e.board)&&brdOwnerO
 const evUpTo=(e,lim)=>!!e.data&&evEnd(e)>=todayISO()&&e.data<=lim;
 const reunPastOpen=r=>(r.status||'Agendada')==='Agendada'&&r.data&&r.data<todayISO();
 
-const BRD_G=[['leticia','Conselhos e programas da Leticia'],['fernando','Conselhos e programas do Fernando'],['ambos','Conselhos e programas de ambos']];
-function brdOpenTasks(b){const aset=catById('c-'+b.id)?descendants('c-'+b.id):new Set();return [...S.tasks.values()].filter(t=>isOpen(t)&&(aset.has(t.categoryId)||taskBoard(t)===b.id));}
+/* Conselhos e Programas em duas abas (pedido da Denise, 03/12/2026):
+   Agenda: demandas + uma tabela com os próximos compromissos (link ou endereço, formato, quem vai) e outra com o que já aconteceu
+   (realizada, anotações e materiais marcados com ✓ ou –). Conselhos: uma tabela com todos os conselhos e programas juntos.
+   Canceladas não aparecem; reuniões e eventos ligados a um conselho entram na mesma tabela. */
+const BRD_DS=['dom','seg','ter','qua','qui','sex','sáb'];
+const brdDia=s=>{if(!s)return '';const x=new Date(s+'T12:00:00');return '<span class="ba-dia">'+BRD_DS[x.getDay()]+'</span>'+s.slice(8)+'/'+s.slice(5,7)+(s.slice(0,4)!==todayISO().slice(0,4)?'/'+s.slice(2,4):'');};
+const brdUrl=s=>/^https?:\/\//i.test(String(s||'').trim());
+function brdFmt(it){if(it.fmt)return it.fmt;const l=String(it.loc||'').trim();return brdUrl(l)?'Online':l&&!/definir|confirmar/i.test(l)?'Presencial':'';}
+function brdQuem(ex){const k=ex==='ambos'?['f','l']:ex==='fernando'?['f']:ex==='leticia'?['l']:[];return k.length?'<span class="ba-who" title="'+esc(EXEC[ex]||'')+'">'+k.map(c=>'<i class="'+c+'">'+c.toUpperCase()+'</i>').join('')+'</span>':'<span class="ba-no">–</span>';}
+/* reuniões e eventos dos conselhos num formato só */
+function brdItems(){
+  const out=[];
+  recs('brd-reun').forEach(r=>{if(!brdScope(r.board))return;const b=boardById(r.board);
+    out.push({t:'brd-reun',r,d:r.data||'',h:r.hora||'',b:r.board,bn:b?b.nome:'(conselho removido)',tit:r.titulo||'Reunião',loc:r.local,fmt:r.formato,ex:b&&b.executivo,
+      canc:r.status==='Cancelada',feito:r.status==='Realizada',notas:!!String(r.ata||'').trim(),mat:(r.anexos||[]).length,ev:false});});
+  recs('age-ev').forEach(e=>{if(!e.board||!boardById(e.board)||!brdScope(e.board))return;const b=boardById(e.board);
+    out.push({t:'age-ev',r:e,d:e.data||'',fim:evEnd(e),h:e.horario||'',b:e.board,bn:b.nome,tit:e.titulo||'Evento',loc:e.local,fmt:e.formato,ex:e.executivo||b.executivo,
+      canc:e.status==='Cancelado',feito:!!e.status&&e.status!=='Previsto'&&!evOff(e),notas:!!String(e.obs||'').trim(),mat:(e.anexos||[]).length,ev:true});});
+  return out.filter(x=>x.d);
+}
 function renderBrd(){
-  const el=$('#v-brd');const t0=todayISO();const all=boardsAll().filter(b=>ownerOk(b.executivo)&&brdExecOk(b));
-  if(S.brdB&&!all.some(b=>b.id===S.brdB))S.brdB='';
-  const B=S.brdB?boardById(S.brdB):null;
-  if(B){if(catById('c-'+B.id))S.demSub['p-brd']='c-'+B.id;else delete S.demSub['p-brd'];}
-  let h='';
-  if(B){
-    const reun=recs('brd-reun').filter(r=>r.board===B.id);
-    const open=brdOpenTasks(B);const nx=reun.filter(reunUp).sort((x,y)=>(x.data+(x.hora||'')).localeCompare(y.data+(y.hora||'')))[0];
-    h+='<div class="toolbar"><button class="btn sm ghost" data-brd-open="">← Conselhos e Programas</button></div>';
-    h+='<div class="plan-hero"><div><h2>'+esc(B.nome)+'</h2><p>'+esc([EXEC[B.executivo]||'',B.tipo,B.papel,B.comites,B.situacao==='Encerrado'?'Encerrado':''].filter(Boolean).join(' · '))+'</p></div><div class="acts">'+subDrive(B,'brd')+'<button class="btn" data-rec="brd:'+esc(B.id)+'">Editar cadastro</button><button class="btn" data-new-rec="age-ev">Evento</button><button class="btn primary" data-new-rec="brd-reun">Reunião</button></div></div>';
-    h+='<div class="kpis">'+kpi('Próxima reunião',nx?esc(fmtDate(nx.data)+(nx.hora?' · '+nx.hora:'')):'—')+kpi('To-dos abertos',String(open.length),open.some(t=>t.due&&t.due<t0)?'neg':'')+(B.fim?kpi('Mandato até',esc(fmtDateFull(B.fim)),B.fim<t0?'neg':B.fim<=addDays(t0,90)?'warn':''):'')+'</div>';
-    const portal=String(B.portal||'').trim();
-    const det=[['Reuniões',B.periodicidade],['Contato da secretaria',B.contato],['Portal ou materiais',/^https:\/\//.test(portal)?'<a href="'+esc(portal)+'" target="_blank" rel="noopener">Abrir</a>':esc(portal),true],['Observações',B.obs]].filter(x=>x[1]);
-    if(det.length)h+='<div class="panel"><div class="kv">'+det.map(([l,v,raw])=>'<div><span>'+esc(l)+'</span><b class="small">'+(raw?v:esc(v))+'</b></div>').join('')+'</div></div>';
-    h+='<div class="brd-top">'+demBlock('p-brd',null,{title:'Demandas'})+brdProx(reun,brdEvs().filter(e=>e.board===B.id))+'</div>';
-    h+=brdHist(reun);
-  }else{
-    const reun=recs('brd-reun').filter(r=>brdOwnerOk(r.board));
-    h+='<div class="plan-hero"><div><h2>Conselhos e Programas</h2></div><div class="acts"><button class="btn" data-new-rec="brd">Conselho ou programa</button><button class="btn" data-new-rec="age-ev">Evento</button><button class="btn primary" data-new-rec="brd-reun">Reunião</button></div></div>';
-    h+='<div class="seg tabs brd-tabs" role="tablist"><button role="tab" data-brd-tab="boards" class="'+(S.brdTab!=='ritmo'?'on':'')+'">Visão geral</button><button role="tab" data-brd-tab="ritmo" class="'+(S.brdTab==='ritmo'?'on':'')+'">Ritmo das reuniões</button></div>';
-    if(S.brdTab==='ritmo'){h+=all.length?brdRitmo(all,reun):'<ul class="list"><li><div class="empty"><b>Nada cadastrado ainda</b>Cadastre cada conselho ou programa para ver o ritmo das reuniões.<br><button class="btn sm" data-new-rec="brd" style="margin-top:8px">Cadastrar agora</button></div></li></ul>';el.innerHTML='<div class="wrap">'+h+'</div>';return;}
-    h+='<div class="brd-top">'+demBlock('p-brd',null,{title:'Demandas'})+brdProx(reun,brdEvs())+'</div>';
-    if(!all.length)h+='<ul class="list"><li><div class="empty">'+(S.brdExec&&recs('brd').length?'<b>Nada cadastrado para '+esc(EXEC[S.brdExec].split(' ')[0])+'</b>':'<b>Nada cadastrado ainda</b>')+'Cadastre cada conselho ou programa, com quem participa, o papel e o mandato.<br><button class="btn sm" data-new-rec="brd" style="margin-top:8px">Cadastrar agora</button></div></li></ul>';
-    if(all.length)h+='<div><div class="sec-h"><h3>Conselhos e Programas</h3><span class="cnt">'+all.length+'</span></div>'+brdCards(all.slice().sort((x,y)=>String(x.nome).localeCompare(String(y.nome),'pt')))+'</div>';
-    h+=brdHist(reun);
-  }
+  const el=$('#v-brd');if(!el)return;
+  if(S.brdTab!=='conselhos')S.brdTab='agenda';S.brdB='';
+  const all=boardsAll().filter(b=>ownerOk(b.executivo)&&brdExecOk(b));
+  let h='<div class="plan-hero"><div><h2>Conselhos e Programas</h2></div><div class="acts"><button class="btn" data-new-rec="brd">Conselho ou programa</button><button class="btn" data-new-rec="age-ev">Evento</button><button class="btn primary" data-new-rec="brd-reun">Reunião</button></div></div>';
+  h+='<div class="seg tabs brd-tabs" role="tablist"><button role="tab" data-brd-tab="agenda" class="'+(S.brdTab==='agenda'?'on':'')+'">Agenda</button><button role="tab" data-brd-tab="conselhos" class="'+(S.brdTab==='conselhos'?'on':'')+'">Conselhos <span class="n">'+all.filter(b=>b.situacao!=='Encerrado').length+'</span></button></div>';
+  h+=S.brdTab==='conselhos'?brdConselhos(all):brdAgenda();
   el.innerHTML='<div class="wrap">'+h+'</div>';
 }
-/* Ritmo das reuniões: uma linha por conselho e uma coluna por semana (4 semanas para trás e 8 para frente).
-   Mostra a frequência real de cada um e onde falta marcar a próxima reunião. */
-function brdRitmo(list,reun){
-  const t0=todayISO();const d0=new Date(t0+'T12:00:00');const mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));
-  const iso=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
-  const wk=[];for(let i=-4;i<=8;i++){const a=new Date(mon);a.setDate(mon.getDate()+i*7);const b=new Date(a);b.setDate(a.getDate()+7);wk.push({a:iso(a),b:iso(b),now:i===0});}
-  const inW=r=>r.data&&r.data>=wk[0].a&&r.data<wk[wk.length-1].b;
-  const cnt=b=>reun.filter(r=>r.board===b.id&&inW(r)&&r.status!=='Cancelada').length;
-  const rows=list.filter(b=>b.situacao!=='Encerrado').sort((x,y)=>cnt(y)-cnt(x)||String(x.nome).localeCompare(String(y.nome),'pt'));
-  const ex=b=>b.executivo==='fernando'?'f':b.executivo==='leticia'?'l':'a';
-  const dot=r=>{const tip=esc(fmtDateFull(r.data)+(r.hora?' · '+r.hora:'')+' · '+(r.titulo||'Reunião')+' · '+(r.status||'Agendada'));
-    if(r.status==='Cancelada')return '<button class="rt-dot x" data-rec="brd-reun:'+esc(r.id)+'" title="'+tip+'" aria-label="'+tip+'">×</button>';
-    return '<button class="rt-dot '+(r.data<t0?'p':'f')+'" data-rec="brd-reun:'+esc(r.id)+'" title="'+tip+'" aria-label="'+tip+'"></button>';};
-  const head='<tr><th>Conselho ou programa</th>'+wk.map(w=>'<th class="'+(w.now?'now':'')+'"'+(w.now?' title="Semana atual"':'')+'>'+(+w.a.slice(8))+' '+MESES[+w.a.slice(5,7)-1]+'</th>').join('')+'</tr>';
-  const body=rows.map(b=>'<tr><td class="rt-nm"><button class="lnk" data-brd-open="'+esc(b.id)+'"><i class="rt-ex '+ex(b)+'"></i>'+esc(b.nome)+'</button></td>'+wk.map(w=>{const rs=reun.filter(r=>r.board===b.id&&r.data>=w.a&&r.data<w.b).sort((x,y)=>(x.data+(x.hora||'')).localeCompare(y.data+(y.hora||'')));return '<td class="'+(w.now?'now':'')+'">'+rs.map(dot).join('')+'</td>';}).join('')+'</tr>').join('');
-  return '<div><div class="sec-h"><h3>Ritmo das reuniões</h3><span class="cnt">'+rows.length+'</span>'+qhelp('Uma linha por conselho e uma coluna por semana: 4 semanas para trás e 8 para frente. Clique numa bolinha para abrir a reunião, ou no nome para abrir o conselho.')+'</div>'+
-    '<div class="panel rt-wrap"><table class="rt"><thead>'+head+'</thead><tbody>'+body+'</tbody></table>'+
-    '<div class="rt-leg"><span><i class="rt-dot p"></i>Já aconteceu</span><span><i class="rt-dot f"></i>Marcada</span><span><i class="rt-dot x">×</i>Cancelada</span><span><i class="rt-ex f"></i>Fernando</span><span><i class="rt-ex l"></i>Leticia</span><span><i class="rt-ex a"></i>Os dois</span></div></div></div>';
+function brdAgenda(){
+  const t0=todayISO();const it=brdItems();
+  const key=x=>x.d+(/^\d\d:\d\d/.test(x.h)?x.h.slice(0,5):'99');
+  const futuro=x=>x.ev?(x.fim||x.d)>=t0:x.d>=t0&&!x.feito;
+  const up=it.filter(x=>!x.canc&&futuro(x)).sort((a,b)=>key(a).localeCompare(key(b)));
+  const canc=it.filter(x=>x.canc&&x.d>=t0).length;
+  const lim=addDays(t0,14);const upShown=S.brdUpAll?up:up.filter(x=>x.d<=lim);
+  const past=it.filter(x=>!x.canc&&!futuro(x)).sort((a,b)=>key(b).localeCompare(key(a)));
+  const lim30=addDays(t0,-30);const pastShown=S.brdPastAll?past:past.filter(x=>x.d>=lim30);
+  const row=x=>'data-brd-row="'+x.t+':'+esc(x.r.id)+'" tabindex="0"';
+  const evTag=x=>x.ev?'<span class="ba-ev">evento</span>':'';
+  let h=demBlock('p-brd',null,{title:'Demandas'});
+  /* próximos */
+  h+='<div class="panel ba-p"><div class="sec-h"><h3>Próximos</h3><span class="cnt">'+up.length+'</span><span class="hint">'+(S.brdUpAll?'todos os marcados':'próximas 2 semanas')+(canc?' · '+canc+(canc>1?' canceladas não aparecem':' cancelada não aparece'):'')+'</span></div>';
+  if(!up.length)h+='<div class="empty"><b>Nada marcado daqui para frente</b>Use o botão <b>Reunião</b> ou <b>Evento</b> lá em cima para marcar o próximo compromisso de um conselho.</div>';
+  else{
+    h+='<div class="ba-w"><table class="ba-t"><thead><tr><th>Data</th><th>Horário</th><th>Conselho ou programa</th><th>Reunião ou evento</th><th>Formato</th><th>Link ou endereço</th><th>Quem vai</th></tr></thead><tbody>'+
+      (upShown.length?upShown:up.slice(0,5)).map(x=>{const f=brdFmt(x);const l=String(x.loc||'').trim();
+        const acesso=brdUrl(l)?'<a class="ba-go" href="'+esc(l)+'" target="_blank" rel="noopener">Entrar ↗</a>':l&&f!==''?'<span class="ba-addr" title="'+esc(l)+'">'+esc(l)+'</span>':'<span class="ba-no">–</span>';
+        return '<tr '+row(x)+' class="'+(x.d<=t0?'hoje':'')+'"><td>'+brdDia(x.d<t0?t0:x.d)+'</td><td>'+(x.h?esc(x.h):'<span class="ba-no">–</span>')+'</td><td class="ba-nm">'+esc(x.bn)+'</td><td class="ba-tt">'+esc(x.tit)+evTag(x)+'</td><td>'+(f?esc(f):'<span class="ba-def">a definir</span>')+'</td><td>'+acesso+'</td><td>'+brdQuem(x.ex)+'</td></tr>';}).join('')+
+      '</tbody></table></div>';
+    if(up.length>upShown.length||S.brdUpAll)h+='<div class="ba-foot"><button class="btn sm ghost" data-brd-more="up">'+(S.brdUpAll?'Mostrar só as próximas 2 semanas':'Ver todos os próximos ('+up.length+')')+'</button></div>';
+  }
+  h+='</div>';
+  /* já aconteceram */
+  h+='<div class="panel ba-p"><div class="sec-h"><h3>Já aconteceram</h3><span class="cnt">'+past.length+'</span><span class="hint">'+(S.brdPastAll?'histórico completo':'últimos 30 dias')+' · clique no ✓ ou – de Realizada para marcar</span></div>';
+  if(!past.length)h+='<div class="empty"><b>Nenhuma reunião passada</b>Depois da data, a reunião desce para cá para marcar se foi realizada e guardar anotações e materiais.</div>';
+  else{
+    const ck=(on,attr,lab)=>'<button class="ba-ck '+(on?'y':'n')+'" '+attr+' aria-pressed="'+on+'" title="'+lab+'">'+(on?'✓':'–')+'</button>';
+    h+='<div class="ba-w"><table class="ba-t"><thead><tr><th>Data</th><th>Conselho ou programa</th><th>Reunião ou evento</th><th>Realizada</th><th>Anotações</th><th>Materiais</th></tr></thead><tbody>'+
+      (pastShown.length?pastShown:past.slice(0,5)).map(x=>'<tr '+row(x)+'><td>'+brdDia(x.d)+'</td><td class="ba-nm">'+esc(x.bn)+'</td><td class="ba-tt">'+esc(x.tit)+evTag(x)+'</td>'+
+        '<td>'+ck(x.feito,'data-brd-feito="'+x.t+':'+esc(x.r.id)+'"',x.feito?'Realizada · clique para desmarcar':'Clique para marcar como realizada')+'</td>'+
+        '<td>'+ck(x.notas,'data-brd-ficha="'+x.t+':'+esc(x.r.id)+'"',x.notas?'Ver anotações':'Escrever anotações')+'</td>'+
+        '<td>'+ck(x.mat>0,'data-brd-ficha="'+x.t+':'+esc(x.r.id)+'"',x.mat?x.mat+(x.mat>1?' materiais':' material'):'Anexar materiais').replace('>✓<','>✓'+(x.mat>1?'<small>'+x.mat+'</small>':'')+'<')+'</td></tr>').join('')+
+      '</tbody></table></div>';
+    if(past.length>pastShown.length||S.brdPastAll)h+='<div class="ba-foot"><button class="btn sm ghost" data-brd-more="past">'+(S.brdPastAll?'Mostrar só os últimos 30 dias':'Ver histórico completo ('+past.length+')')+'</button></div>';
+  }
+  return h+'</div>';
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-brd-tab]');if(!b)return;S.brdTab=b.dataset.brdTab;saveUi();renderBrd();});
-function brdCards(list){
+function brdConselhos(list){
   const t0=todayISO();
-  return '<div class="pulse">'+list.map(b=>{
-    const nx=recs('brd-reun').filter(r=>r.board===b.id&&reunUp(r)).sort((x,y)=>(x.data+(x.hora||'')).localeCompare(y.data+(y.hora||'')))[0];
-    const td=brdOpenTasks(b);const fimSoon=b.fim&&b.fim<=addDays(t0,90);
-    return '<div role="button" tabindex="0" class="card" data-brd-open="'+esc(b.id)+'"><div class="card-h"><span class="chip">'+IC.brd+'</span><div style="flex:1;min-width:0"><h4>'+esc(b.nome)+'</h4><small class="sub">'+esc([EXEC[b.executivo]||EXEC.ambos,b.tipo,b.papel,b.comites].filter(Boolean).join(' · '))+'</small></div>'+(b.situacao==='Encerrado'?'<span class="tag">Encerrado</span>':'')+'</div>'+
-      '<div class="kv"><div><span>Próxima reunião</span><b class="small">'+(nx?esc(fmtDate(nx.data)+(nx.hora?' · '+nx.hora:'')):'—')+'</b></div><div><span>To-dos abertos</span><b>'+td.length+'</b></div></div>'+
-      '<div class="foot">'+(b.fim?'<span class="tag '+(b.fim<t0?'bad':fimSoon?'warn':'')+'">Mandato até '+esc(fmtDateFull(b.fim))+'</span>':'')+(b.periodicidade?'<span class="tag">'+esc(b.periodicidade)+'</span>':'')+filesHtml(b.anexos)+subDrive(b,'brd')+'</div></div>';}).join('')+'</div>';
+  if(!list.length)return '<div class="panel ba-p"><div class="empty"><b>'+(S.brdExec&&recs('brd').length?'Nada cadastrado para '+esc(EXEC[S.brdExec].split(' ')[0]):'Nada cadastrado ainda')+'</b>Cadastre cada conselho ou programa, com quem participa, o papel e a frequência das reuniões.<br><button class="btn sm" data-new-rec="brd" style="margin-top:8px">Cadastrar agora</button></div></div>';
+  const it=brdItems().filter(x=>!x.canc);
+  const ativos=list.filter(b=>b.situacao!=='Encerrado'),enc=list.filter(b=>b.situacao==='Encerrado');
+  const ROT=/Semanal|Quinzenal|Mensal/;
+  const linha=b=>{const mine=it.filter(x=>x.b===b.id);
+    const nx=mine.filter(x=>(x.ev?(x.fim||x.d)>=t0:x.d>=t0&&!x.feito)).sort((a,c)=>(a.d+a.h).localeCompare(c.d+c.h))[0];
+    const ls=mine.filter(x=>x.d<t0).sort((a,c)=>c.d.localeCompare(a.d))[0];
+    const dem=brdOpenTasks(b).length;const fold=b.drive&&b.drive.brd;
+    return '<tr data-brd-row="brd:'+esc(b.id)+'" tabindex="0" class="'+(b.situacao==='Encerrado'?'enc':'')+'"><td class="ba-nm">'+esc(b.nome||'Sem nome')+'</td><td>'+esc(b.executivo==='ambos'?'Os dois':(EXEC[b.executivo]||'').split(' ')[0]||'–')+'</td><td>'+(b.papel?esc(b.papel):'<span class="ba-no">–</span>')+'</td><td>'+(b.periodicidade?esc(b.periodicidade):'<span class="ba-no">–</span>')+'</td>'+
+      '<td>'+(nx?brdDia(nx.d<t0?t0:nx.d)+(/^\d\d:\d\d/.test(nx.h)?' · '+esc(nx.h.slice(0,5)):''):b.situacao==='Encerrado'?'<span class="ba-no">–</span>':'<span class="'+(ROT.test(b.periodicidade||'')?'ba-def':'ba-no')+'">sem data marcada</span>')+'</td>'+
+      '<td>'+(ls?brdDia(ls.d):'<span class="ba-no">–</span>')+'</td>'+
+      '<td>'+(dem?'<button class="ba-dem" data-brd-dem="'+esc(b.id)+'" title="Ver as demandas na aba Agenda">'+dem+'</button>':'<span class="ba-no">0</span>')+'</td>'+
+      '<td>'+(fold?'<a class="ba-fold" href="https://drive.google.com/drive/folders/'+esc(fold)+'" target="_blank" rel="noopener" title="Abrir a pasta no Google Drive">📁</a>':'<span class="ba-no">–</span>')+'</td></tr>';};
+  const head='<thead><tr><th>Conselho ou programa</th><th>Quem participa</th><th>Papel</th><th>Frequência</th><th>Próxima reunião</th><th>Última reunião</th><th>Demandas abertas</th><th>Pasta</th></tr></thead>';
+  let h='<div class="panel ba-p"><div class="sec-h"><h3>Conselhos e programas</h3><span class="cnt">'+ativos.length+'</span><span class="hint">clique na linha para abrir ou editar o cadastro</span></div>';
+  h+=ativos.length?'<div class="ba-w"><table class="ba-t">'+head+'<tbody>'+ativos.map(linha).join('')+'</tbody></table></div>':'<div class="empty"><b>Nenhum conselho ativo</b>Os encerrados ficam logo abaixo.</div>';
+  if(enc.length){h+='<div class="ba-foot"><button class="btn sm ghost" data-brd-more="enc">'+(S.brdEncOpen?'▾':'▸')+' Encerrados ('+enc.length+')</button></div>';
+    if(S.brdEncOpen)h+='<div class="ba-w"><table class="ba-t">'+head+'<tbody>'+enc.map(linha).join('')+'</tbody></table></div>';}
+  return h+'</div>';
 }
 document.addEventListener('click',e=>{
-  const c=e.target.closest('[data-brd-open]');if(!c||e.target.closest('a'))return;
-  S.brdB=c.dataset.brdOpen||'';S.demAll['p-brd']=false;if(!S.brdB)delete S.demSub['p-brd'];
-  renderBrd();const v=$('#v-brd');if(v)v.scrollTop=0;
+  const m=e.target.closest('[data-brd-more]');if(m){const k=m.dataset.brdMore;if(k==='up')S.brdUpAll=!S.brdUpAll;else if(k==='past')S.brdPastAll=!S.brdPastAll;else S.brdEncOpen=!S.brdEncOpen;return renderBrd();}
+  const f=e.target.closest('[data-brd-feito]');if(f){const[ty,id]=f.dataset.brdFeito.split(':');const r=recs(ty).find(x=>x.id===id);if(!r||!S.db)return;
+    const on=f.getAttribute('aria-pressed')==='true';const patch=ty==='brd-reun'?{status:on?'Agendada':'Realizada'}:{status:on?'Previsto':'Sim'};
+    S.db.collection(REC[ty].col).doc(id).update(patch).then(()=>toast(on?'Desmarcada':'Marcada como realizada')).catch(()=>toast('Não foi possível salvar agora.'));return;}
+  const fi=e.target.closest('[data-brd-ficha]');if(fi){const[ty,id]=fi.dataset.brdFicha.split(':');return openRec(ty,id);}
+  const d=e.target.closest('[data-brd-dem]');if(d){const id=d.dataset.brdDem;if(catById('c-'+id))S.demSub['p-brd']='c-'+id;S.demMode['p-brd']='abertas';S.brdTab='agenda';saveUi();renderBrd();const v=$('#v-brd');if(v)v.scrollTop=0;return;}
+  const row=e.target.closest('[data-brd-row]');if(row&&!e.target.closest('a,button')){const[ty,id]=row.dataset.brdRow.split(':');openRec(ty,id);}
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const c=e.target.closest&&e.target.closest('[data-brd-open]');if(c&&c.getAttribute('role')==='button')c.click();});
-function brdEvLine(e,c){
-  const b=boardById(e.board);
-  return rowBtn('age-ev',e,'<span style="min-width:0"><span class="tt">'+esc(e.titulo||'Evento')+(S.brdB?'':' · '+esc(b?b.nome:'—'))+'</span><span class="mm"><span class="tag info">Evento</span><span class="tag">'+esc(fmtDateFull(e.data))+(e.fim&&e.fim!==e.data?' a '+esc(fmtDateFull(e.fim)):'')+(e.horario?' · '+esc(e.horario):'')+'</span>'+(c?'':(e.formato&&e.formato!=='Presencial'?'<span class="tag">'+esc(e.formato)+'</span>':'')+(e.palestrante==='Sim'?'<span class="tag warn">Palestrante</span>':'')+(e.local?'<span class="tag">'+esc(e.local)+'</span>':'')+filesHtml(e.anexos))+'</span></span><span class="rr"><small>'+esc(fmtDate(e.data<todayISO()?todayISO():e.data))+'</small></span>','info');
-}
-function reunLine(r,c){
-  const b=boardById(r.board);const up=reunUp(r);
-  return rowBtn('brd-reun',r,'<span style="min-width:0"><span class="tt">'+esc(r.titulo||'Reunião')+(S.brdB?'':' · '+esc(b?b.nome:'—'))+'</span><span class="mm"><span class="tag">Reunião</span><span class="tag '+(r.status==='Realizada'?'ok':'')+'">'+esc(r.status||'Agendada')+'</span>'+(r.data?'<span class="tag">'+esc(fmtDateFull(r.data))+(r.hora?' · '+esc(r.hora):'')+'</span>':'')+(c?'':(b&&b.executivo&&!S.brdB?'<span class="tag">'+esc(EXEC[b.executivo])+'</span>':'')+(r.local?'<span class="tag">'+esc(r.local)+'</span>':'')+filesHtml(r.anexos))+'</span></span><span class="rr">'+(up?'<small>'+esc(fmtDate(r.data))+'</small>':'')+'</span>',up?'info':r.status==='Realizada'?'ok':'');
-}
-function brdProx(reun,evs){
-  const t0=todayISO();const lim=addDays(t0,7);
-  const it=reun.filter(r=>reunUp(r)&&r.data<=lim).map(r=>({d:r.data+(r.hora||''),h:reunLine(r,1)})).concat((evs||[]).filter(e=>evUpTo(e,lim)).map(e=>({d:(e.data<t0?t0:e.data)+'00',h:brdEvLine(e,1)}))).sort((a,b)=>a.d.localeCompare(b.d));
-  const all=!!S.brdProxAll;const shown=all?it:it.slice(0,4);
-  return '<div class="brd-prox"><div class="sec-h"><h3>Próximos compromissos</h3><span class="cnt">'+it.length+'</span><span class="hint">próximos 7 dias</span></div>'+(it.length?'<ul class="list">'+shown.map(x=>x.h).join('')+'</ul>'+(it.length>4?'<button class="btn sm ghost brd-prox-more" data-brd-prox-all>'+(all?'Mostrar menos':'Ver todos ('+it.length+')')+'</button>':''):'<ul class="list"><li><div class="empty"><b>Nenhum compromisso nos próximos 7 dias</b>O que estiver agendado para essa semana aparece aqui.</div></li></ul>')+'</div>';
-}
-document.addEventListener('click',e=>{if(!e.target.closest('[data-brd-prox-all]'))return;S.brdProxAll=!S.brdProxAll;renderBrd();});
-function brdHist(reun){
-  const done=reun.filter(r=>!reunUp(r)).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
-  return done.length?'<div><div class="sec-h"><h3>Histórico</h3><span class="cnt">'+done.length+'</span></div><ul class="list">'+done.map(r=>reunLine(r)).join('')+'</ul></div>':'';
-}
-function brdTodo(tasks){
-  if(!tasks.length)return '<ul class="list"><li><div class="empty"><b>Nenhum to-do aberto</b>Os to-dos criados aqui vão para a Operação em Conselhos e Programas, com o item marcado.</div></li></ul>';
-  const t0=todayISO();const g={};tasks.forEach(t=>{const k=taskBoard(t);(g[k]=g[k]||[]).push(t);});
-  return Object.keys(g).sort((a,b)=>(a?0:1)-(b?0:1)||String((boardById(a)||{}).nome).localeCompare(String((boardById(b)||{}).nome),'pt')).map(k=>'<div><div class="sec-h"><h3>'+esc(k?((boardById(k)||{}).nome||'(removido)'):'Sem item marcado')+'</h3><span class="cnt">'+g[k].length+'</span></div><ul class="list">'+
-    g[k].sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9'))).map(t=>{const late=t.due&&t.due<t0;return '<li><button class="item '+(late?'bad':t.status==='aguardando'?'warn':'info')+'" data-task="'+esc(t.id)+'"><span class="sev"></span><span style="min-width:0"><span class="tt">'+esc(t.title||'(sem título)')+'</span><span class="mm"><span class="tag">'+esc(ST[t.status]||'')+'</span>'+(t.due?'<span class="tag '+(late?'bad':'')+'">Prazo '+esc(fmtDate(t.due))+'</span>':'')+(t.executive?'<span class="tag">'+esc(EXEC[t.executive])+'</span>':'')+'</span></span><span class="rr"><small>#'+esc(t.num||'')+'</small></span></button></li>';}).join('')+'</ul></div>').join('');
-}
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const r=e.target.closest&&e.target.closest('[data-brd-row]');if(r&&e.target===r){const[ty,id]=r.dataset.brdRow.split(':');openRec(ty,id);}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-brd-tab]');if(!b)return;S.brdTab=b.dataset.brdTab;saveUi();renderBrd();});
+function brdOpenTasks(b){const aset=catById('c-'+b.id)?descendants('c-'+b.id):new Set();return [...S.tasks.values()].filter(t=>isOpen(t)&&(aset.has(t.categoryId)||taskBoard(t)===b.id));}
 function phase4Capa(attention,upcoming,t0,horizon){
   recs('brd-reun').forEach(r=>{if(!brdOwnerOk(r.board))return;const b=boardById(r.board);const nm=(r.titulo||'Reunião')+(b?' · '+b.nome:'');
     if(reunUp(r)&&r.data<=horizon){upcoming.push({date:r.data,kind:'Reunião',title:nm,meta:[r.hora?['',r.hora]:null,b&&b.executivo?['',EXEC[b.executivo]]:null],right:'',go:'brd',sev:'info'});}
