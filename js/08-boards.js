@@ -120,13 +120,14 @@ function brdConselhos(list){
   const linha=b=>{const mine=it.filter(x=>x.b===b.id);
     const nx=mine.filter(x=>(x.ev?(x.fim||x.d):x.d)>=t0).sort((a,c)=>(a.d+a.h).localeCompare(c.d+c.h))[0];
     const ls=mine.filter(x=>x.d<t0).sort((a,c)=>c.d.localeCompare(a.d))[0];
-    const dem=brdOpenTasks(b).length;const fold=b.drive&&b.drive.brd;
+    const tk=brdAllTasks(b),ab=tk.filter(isOpen).length,hasCat=!!catById('c-'+b.id);const fold=b.drive&&b.drive.brd;
+    const demTxt=ab?(ab+(ab>1?' abertas':' aberta')+(tk.length>ab?' · '+tk.length+' no total':'')):tk.length+(tk.length>1?' concluídas':' concluída');
     return '<tr data-brd-row="brd:'+esc(b.id)+'" tabindex="0" class="'+(b.situacao==='Encerrado'?'enc':'')+'"><td class="ba-nm">'+esc(b.nome||'Sem nome')+'</td><td>'+esc(b.executivo==='ambos'?'Os dois':(EXEC[b.executivo]||'').split(' ')[0]||'–')+'</td><td>'+(b.papel?esc(b.papel):'<span class="ba-no">–</span>')+'</td><td>'+(b.periodicidade?esc(b.periodicidade):'<span class="ba-no">–</span>')+'</td>'+
       '<td>'+(nx?brdDia(nx.d<t0?t0:nx.d)+(/^\d\d:\d\d/.test(nx.h)?' · '+esc(nx.h.slice(0,5)):''):b.situacao==='Encerrado'?'<span class="ba-no">–</span>':'<span class="'+(ROT.test(b.periodicidade||'')?'ba-def':'ba-no')+'">sem data marcada</span>')+'</td>'+
       '<td>'+(ls?brdDia(ls.d):'<span class="ba-no">–</span>')+'</td>'+
-      '<td>'+(dem?'<button class="ba-dem" data-brd-dem="'+esc(b.id)+'" title="Ver as demandas na aba Agenda">'+dem+'</button>':'<span class="ba-no">0</span>')+'</td>'+
+      '<td>'+(tk.length&&hasCat?'<button class="ba-dem'+(ab?'':' done')+'" data-brd-dem="'+esc(b.id)+'" title="Ver as demandas e o histórico deste conselho na aba Agenda">'+demTxt+'</button>':tk.length?'<span>'+demTxt+'</span>':'<span class="ba-no">nenhuma</span>')+'</td>'+
       '<td>'+(fold?'<a class="ba-fold" href="https://drive.google.com/drive/folders/'+esc(fold)+'" target="_blank" rel="noopener" title="Abrir a pasta no Google Drive">📁</a>':'<span class="ba-no">–</span>')+'</td></tr>';};
-  const head='<thead><tr><th>Conselho ou programa</th><th>Quem participa</th><th>Papel</th><th>Frequência</th><th>Próxima reunião</th><th>Última reunião</th><th>Demandas abertas</th><th>Pasta</th></tr></thead>';
+  const head='<thead><tr><th>Conselho ou programa</th><th>Quem participa</th><th>Papel</th><th>Frequência</th><th>Próxima reunião</th><th>Última reunião</th><th>Demandas</th><th>Pasta</th></tr></thead>';
   let h='<div class="panel ba-p"><div class="sec-h"><h3>Conselhos e programas</h3><span class="cnt">'+ativos.length+'</span><span class="hint">clique na linha para abrir ou editar o cadastro</span></div>';
   h+=ativos.length?'<div class="ba-w"><table class="ba-t">'+head+'<tbody>'+ativos.map(linha).join('')+'</tbody></table></div>':'<div class="empty"><b>Nenhum conselho ativo</b>Os encerrados ficam logo abaixo.</div>';
   if(enc.length){h+='<div class="ba-foot"><button class="btn sm ghost" data-brd-more="enc">'+(S.brdEncOpen?'▾':'▸')+' Encerrados ('+enc.length+')</button></div>';
@@ -140,11 +141,13 @@ document.addEventListener('click',e=>{
   const cp=e.target.closest('[data-brd-copy]');if(cp){brdCopy(cp.dataset.brdCopy);return;}
   const m=e.target.closest('[data-brd-more]');if(m){const k=m.dataset.brdMore;if(k==='up')S.brdUpAll=!S.brdUpAll;else if(k==='past')S.brdPastAll=!S.brdPastAll;else S.brdEncOpen=!S.brdEncOpen;return renderBrd();}
   const fi=e.target.closest('[data-brd-ficha]');if(fi){const[ty,id]=fi.dataset.brdFicha.split(':');return openRec(ty,id);}
-  const d=e.target.closest('[data-brd-dem]');if(d){const id=d.dataset.brdDem;if(catById('c-'+id))S.demSub['p-brd']='c-'+id;S.demMode['p-brd']='abertas';S.brdTab='agenda';saveUi();renderBrd();const v=$('#v-brd');if(v)v.scrollTop=0;return;}
+  const d=e.target.closest('[data-brd-dem]');if(d){const id=d.dataset.brdDem;if(catById('c-'+id))S.demSub['p-brd']='c-'+id;S.demMode['p-brd']='todas';S.brdTab='agenda';saveUi();renderBrd();const v=$('#v-brd');if(v)v.scrollTop=0;return;}
   const row=e.target.closest('[data-brd-row]');if(row&&!e.target.closest('a,button')){const[ty,id]=row.dataset.brdRow.split(':');openRec(ty,id);}
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const r=e.target.closest&&e.target.closest('[data-brd-row]');if(r&&e.target===r){const[ty,id]=r.dataset.brdRow.split(':');openRec(ty,id);}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-brd-tab]');if(!b)return;S.brdTab=b.dataset.brdTab;saveUi();renderBrd();});
+/* todas as demandas de um conselho (abertas e concluídas), as mesmas que o bloco Demandas mostra ao filtrar por ele */
+function brdAllTasks(b){const aset=catById('c-'+b.id)?descendants('c-'+b.id):new Set();return [...S.tasks.values()].filter(t=>aset.has(t.categoryId)||taskBoard(t)===b.id);}
 function brdOpenTasks(b){const aset=catById('c-'+b.id)?descendants('c-'+b.id):new Set();return [...S.tasks.values()].filter(t=>isOpen(t)&&(aset.has(t.categoryId)||taskBoard(t)===b.id));}
 function phase4Capa(attention,upcoming,t0,horizon){
   recs('brd-reun').forEach(r=>{if(!brdOwnerOk(r.board))return;const b=boardById(r.board);const nm=(r.titulo||'Reunião')+(b?' · '+b.nome:'');
