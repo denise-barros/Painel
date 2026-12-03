@@ -879,7 +879,7 @@ table th,table td{text-align:center!important}
 #v-capa .capa-box>.list{border:0;border-radius:0;background:transparent}
 @media (max-width:900px){#v-capa .capa-box{height:auto;max-height:520px;min-height:0}}
 #v-capa .list li.day-sep{display:flex;gap:8px;padding:9px 14px 7px;background:var(--sunk);font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}
-#v-capa .list li.day-sep .d{color:var(--ink)}
+#v-capa .list li.day-sep .d{color:inherit}
 /* Conselhos e Programas: abas e Ritmo das reuniões */
 #v-brd .brd-tabs{margin:-4px 0 4px}
 .rt-wrap{padding:0;overflow-x:auto}
