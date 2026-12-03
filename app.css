@@ -937,3 +937,10 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 #v-capa .item.cl .ck{color:var(--accent);font-weight:600}
 #v-capa .grid2 .list .item.cl .tt{color:var(--muted)}
 #v-capa .capa2>div:first-child .sec-h .cnt{background:var(--neg-soft);color:var(--neg)}
+/* Saúde › Medicamentos em tabela (03/12/2026) */
+.med-tbl td.nm{text-align:center}
+.med-tbl .mt-sub{display:none}
+.med-tbl .mt-d.bad{color:var(--neg)}.med-tbl .mt-d.warn{color:var(--warn)}
+.med-tbl .mt-off{color:var(--faint)}
+.med-tbl tr.mt-susp td{color:var(--faint)}
+.med-tbl td.mt-act{white-space:nowrap}.med-tbl td.mt-act .btn+.btn{margin-left:6px}
