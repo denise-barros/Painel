@@ -397,7 +397,7 @@ function viaCapa(attention,upcoming,t0,horizon){
   recs('via-cred').forEach(c=>{if(CRED_FECH.includes(c.situacao)||!c.validade||credEst(c)||!credExecOk(c))return;
     if(c.validade>=t0&&c.validade<=addDays(t0,30))attention.push({sev:'warn',kind:'Crédito',title:c.emissor+' · crédito de viagem',meta:[['warn','Vence '+fmtDateFull(c.validade)]],right:+c.valor?fmtMoney(c.valor):'',go:'via',sort:c.validade});});
 }
-/* Atualizar os programas de pontos: todo mês vira uma demanda na Operação (categoria Programas de pontos), criada sozinha
+/* Atualizar os programas de pontos: todo mês vira uma demanda na Operação (categoria Programas de pontos, prazo dia 1), criada sozinha
    quando algum programa está sem atualização no mês, e concluída sozinha quando todos forem atualizados (pedido da Denise, 03/12/2026) */
 const ptsMade=new Set();
 function ptsAuto(){
@@ -406,7 +406,7 @@ function ptsAuto(){
   const old=all.filter(r=>!r.atual||r.atual<m0);const t=S.tasks.get(id);
   if(old.length&&!t&&!ptsMade.has(id)){ptsMade.add(id);
     const ex=[...new Set(old.map(ptsExec))];const exec=ex.length===1&&ex[0]?ex[0]:'ambos';
-    const d10=ym+'-10',due=d10>=t0?d10:t0;const num=Math.max(0,...[...S.tasks.values()].map(x=>+x.num||0))+1;const mes=MES_N[+ym.slice(5,7)-1];
+    const due=m0; // os programas são atualizados no dia 1const num=Math.max(0,...[...S.tasks.values()].map(x=>+x.num||0))+1;const mes=MES_N[+ym.slice(5,7)-1];
     S.db.collection('tasks').doc(id).set({num,title:'Atualizar os programas de pontos · '+mes.replace(/^./,c=>c.toUpperCase()),kind:'pontos',status:'nova',sphere:'pessoal',categoryId:catById('c-via-pontos')?'c-via-pontos':'k-via',executive:exec,priority:null,due,assignees:[],attachments:[],checklist:[],
       fields:{},notes:'Criada automaticamente: '+old.length+(old.length>1?' programas sem atualização':' programa sem atualização')+' em '+mes+' ('+old.map(r=>r.prog).filter(Boolean).join(', ')+'). Conclui sozinha quando todos forem atualizados em Viagens › Programas de pontos.',
       history:[{at:now,text:'Demanda criada automaticamente · programas de pontos sem atualização no mês'}],statusLog:[{s:'nova',at:now}],createdAt:now,updatedAt:now,delegatedAt:null,completedAt:null,needsExec:false,reportRel:false,sessions:[],timerStart:null,waitingFor:'',waitingSince:null}).catch(()=>{ptsMade.delete(id);});
