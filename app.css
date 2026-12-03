@@ -963,7 +963,8 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 .ba-t td{padding:8px 10px;border-top:1px solid var(--line);white-space:nowrap;vertical-align:middle}
 .ba-t tbody tr{cursor:pointer}
 .ba-t tbody tr:hover td{background:var(--sunk)}
-.ba-t tr.hoje td{background:var(--pess-soft)}
+.ba-t tr.hoje td:first-child{box-shadow:inset 3px 0 0 var(--mark);color:var(--mark);font-weight:700}
+.ba-t tr.hoje td:first-child .ba-dia{color:var(--mark)}
 .ba-t tr.enc td{color:var(--muted)}
 .ba-t td.ba-nm{font-weight:600}
 .ba-t td.ba-tt{white-space:normal;min-width:200px}
