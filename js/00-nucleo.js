@@ -199,7 +199,7 @@ async function boot(){
   if(!db){S.loaded=true;schedule();return;}
   db.collection('tasks').onSnapshot(s=>{const m=new Map();s.docs.forEach(d=>{const v=d.data();if(v)m.set(d.id,{...v,id:d.id});});S.tasks=m;S.loaded=true;schedule();},()=>toast('A conexão com os dados caiu. Recarregue a página.'));
   db.doc('meta/categories').onSnapshot(s=>{S.cats=s.exists?((s.data()||{}).nodes||[]):[];schedule();},()=>{});
-  db.doc('meta/atencao').onSnapshot(s=>{S.attSeen=Object.assign({},s.exists?((s.data()||{}).vistos||{}):{});schedule();},()=>{});
+  db.doc('meta/atencao').onSnapshot(s=>{const v=s.exists?(s.data()||{}):{};S.attSeen=Object.assign({},v.vistos||{});S.attSnz=Object.assign({},v.adiados||{});schedule();},()=>{});
   db.doc('meta/settings').onSnapshot(s=>{if(s.exists){const v=s.data()||{};S.staleDays=+((v.auto||{}).staleDays)||3;S.people=Array.isArray(v.people)?JSON.parse(JSON.stringify(v.people)):[];S.dfields=Array.isArray(v.fields)?JSON.parse(JSON.stringify(v.fields)):[];}schedule();},()=>{});
   Object.keys(S.fin).forEach(t=>db.collection('abas/'+t+'/linhas').onSnapshot(s=>{S.fin[t]=s.docs.map(d=>({id:d.id,...d.data()}));S.finOk[t]=true;schedule();try{finNotify(t);}catch(e){}},()=>{S.finErr[t]=true;try{finNotify(t);}catch(e){}}));
   try{window.claude.use('assets').then(a=>{S.assets=a||null;}).catch(()=>{});}catch(e){}
@@ -301,19 +301,34 @@ function capaRows(list,adj){const pg=list.filter(i=>i.kind==='Pagamento');if(pg.
   const tot=pg.reduce((a,i)=>a+(i.val||0),0);const grp={grp:true,items:pg,n:pg.length,tot,adj,sev:pg.some(i=>i.sev==='bad')?'bad':'warn'};
   const out=[];let put=false;list.forEach(i=>{if(i.kind==='Pagamento'){if(!put){out.push(grp);put=true;}}else out.push(i);});return out;}
 function grpHtml(r,key){const open=!!S.capaGrp[key];
-  return '<li class="grp-li"><button class="item '+r.sev+'" data-capa-grp="'+esc(key)+'" aria-expanded="'+open+'"><span class="sev"></span><span style="min-width:0"><span class="tt">'+r.n+' pagamentos'+(r.adj?' '+r.adj+'s':'')+'</span><span class="mm"><span class="tag mod-fin">Pagamento</span><span class="tag">'+(open?'Esconder lista':'Ver a lista')+'</span></span></span><span class="rr"><b>'+esc(fmtMoney(r.tot))+'</b><small class="car">'+(open?'▾':'▸')+'</small></span></button>'+
-    (open?'<ul class="list sub">'+r.items.map(it=>key==='att'?attLi(it):itemHtml(it,false)).join('')+'</ul>':'')+'</li>';}
+  return '<li class="grp-li"><button class="item cl '+r.sev+'" data-capa-grp="'+esc(key)+'" aria-expanded="'+open+'" title="'+(open?'Esconder a lista':'Ver a lista')+'"><span class="sev"></span><span class="ln"><span class="ck m-fin"><i></i>Pagamento</span><span class="tx"><span class="tt">'+r.n+' pagamentos'+(r.adj?' '+r.adj+'s':'')+'</span><span class="why">'+(open?'esconder a lista':'ver a lista')+'</span></span></span><span class="rr"><b>'+esc(fmtMoney(r.tot))+'</b><small class="car">'+(open?'▾':'▸')+'</small></span></button>'+
+    (open?'<ul class="list sub">'+r.items.map(it=>key==='att'?attLi(it):capaLi(it)).join('')+'</ul>':'')+'</li>';}
+/* Capa: uma linha por item — tipo com bolinha de cor, título (com o motivo em cinza), valor e atraso alinhados à direita */
+const CAPA_SKIP=/^(Venceu|Vencido desde|Atrasad|Pagamento venceu)/;
+function capaLi(it,att){const t0=todayISO();const meta=(it.meta||[]).filter(Boolean);
+  let late=0,when='';const iso=/^\d{4}-\d{2}-\d{2}$/.test(it.sort||'')?it.sort:'';
+  if(att){if(iso&&iso<t0)late=Math.round((new Date(t0+'T12:00:00')-new Date(iso+'T12:00:00'))/864e5);
+    else{const w=meta.map(m=>m[1]).join(' ').match(/há (\d+) dias/);if(w)late=+w[1];else if(iso)when=fmtDate(iso);}}
+  else{const hr=meta.find(m=>/^\d{1,2}(h|:)/.test(m[1]||''));if(hr)when=hr[1];}
+  const r=meta.find(m=>m[0]==='bad'||m[0]==='warn');
+  let why=r?String(r[1]).replace(/ há \d+ dias/,''):'';if(late&&CAPA_SKIP.test(why))why='';
+  const w=meta.find(m=>/^De: /.test(m[1]||''));if(w&&why)why+=' · '+w[1].slice(4);
+  return '<li><button class="item cl '+(it.sev||'')+'" data-go="'+it.go+'"'+(it.goPg?' data-go-pg="'+esc(it.goPg)+'"':'')+'><span class="sev"></span><span class="ln"><span class="ck m-'+esc(it.go||'')+'" title="'+esc(it.kind)+'"><i></i>'+esc(it.kind)+'</span><span class="tx"><span class="tt">'+esc(it.title)+'</span>'+(why?'<span class="why">'+esc(why)+'</span>':'')+'</span></span><span class="rr"><b>'+esc(it.right||'')+'</b><small'+(late?' class="late"':'')+'>'+esc(late?('há '+late+(late>1?' dias':' dia')):when)+'</small></span></button></li>';}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-capa-grp]');if(g){e.stopPropagation();const k=g.dataset.capaGrp;S.capaGrp[k]=!S.capaGrp[k];renderCapa();return;}
   const a=e.target.closest('[data-capa-all]');if(a){const k=a.dataset.capaAll;S.capaAll[k]=!S.capaAll[k];renderCapa();}},true);
 S.attSeen=S.attSeen||{};
 const attKey=it=>[it.kind,it.title,it.sort||'',it.right||''].join('|');
 const ATT_OK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-function attLi(it,seen){let h=itemHtml(it,false);const k=esc(attKey(it));
-  const b=seen?'<button class="att-ok undo" data-att-undo="'+k+'" title="Voltar para a lista" aria-label="Voltar para a lista">Desfazer</button>':'<button class="att-ok" data-att-ok="'+k+'" title="Marcar como visto" aria-label="Marcar como visto">'+ATT_OK+'</button>';
+const ATT_SNZ='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg>';
+function attLi(it,seen){let h=capaLi(it,true);const k=esc(attKey(it));
+  const b=seen?'<button class="att-ok undo" data-att-undo="'+k+'" title="Voltar para a lista" aria-label="Voltar para a lista">Desfazer</button>':'<span class="att-acts"><button class="att-ok snz" data-att-snz="'+k+'" title="Lembrar amanhã" aria-label="Lembrar amanhã">'+ATT_SNZ+'</button><button class="att-ok" data-att-ok="'+k+'" title="Marcar como visto" aria-label="Marcar como visto">'+ATT_OK+'</button></span>';
   return h.replace(/^<li>/,'<li class="att-li'+(seen?' seen':'')+'">').replace(/<\/li>$/,b+'</li>');}
-function attSave(){S.attSeen=Object.assign({},S.attSeen);const lim=new Date(Date.now()-120*864e5).toISOString().slice(0,10);Object.keys(S.attSeen).forEach(k=>{if(S.attSeen[k]<lim)delete S.attSeen[k];});
-  if(S.db)S.db.doc('meta/atencao').set({vistos:S.attSeen}).catch(()=>toast('Não foi possível salvar agora. Tente de novo.'));renderCapa();}
-document.addEventListener('click',e=>{const o=e.target.closest('[data-att-ok]');if(o){e.stopPropagation();S.attSeen=Object.assign({},S.attSeen,{[o.dataset.attOk]:todayISO()});attSave();return;}
+S.attSnz=S.attSnz||{};
+const attHidden=it=>{const k=attKey(it);return !!S.attSeen[k]||(S.attSnz[k]||'')>todayISO();};
+function attSave(){S.attSeen=Object.assign({},S.attSeen);S.attSnz=Object.assign({},S.attSnz);const lim=new Date(Date.now()-120*864e5).toISOString().slice(0,10),t0=todayISO();Object.keys(S.attSeen).forEach(k=>{if(S.attSeen[k]<lim)delete S.attSeen[k];});Object.keys(S.attSnz).forEach(k=>{if(S.attSnz[k]<=t0)delete S.attSnz[k];});
+  if(S.db)S.db.doc('meta/atencao').set({vistos:S.attSeen,adiados:S.attSnz}).catch(()=>toast('Não foi possível salvar agora. Tente de novo.'));renderCapa();}
+document.addEventListener('click',e=>{const z=e.target.closest('[data-att-snz]');if(z){e.stopPropagation();S.attSnz=Object.assign({},S.attSnz,{[z.dataset.attSnz]:addDays(todayISO(),1)});attSave();toast('Volta para a lista amanhã.');return;}
+  const o=e.target.closest('[data-att-ok]');if(o){e.stopPropagation();S.attSeen=Object.assign({},S.attSeen,{[o.dataset.attOk]:todayISO()});attSave();return;}
   const u=e.target.closest('[data-att-undo]');if(u){e.stopPropagation();S.attSeen=Object.assign({},S.attSeen);delete S.attSeen[u.dataset.attUndo];attSave();return;}},true);
 function itemHtml(it,showDate){
   return '<li><button class="item '+(it.sev||'')+'" data-go="'+it.go+'"'+(it.goPg?' data-go-pg="'+esc(it.goPg)+'"':'')+'><span class="sev"></span><span style="min-width:0"><span class="tt">'+esc(it.title)+'</span><span class="mm"><span class="tag mod-'+esc(it.go||'')+'">'+esc(it.kind)+'</span>'+tagsHtml(it.meta)+'</span></span><span class="rr">'+(it.right?'<b>'+esc(it.right)+'</b>':'')+(showDate?'<small>'+esc(fmtDate(it.date))+'</small>':'')+'</span></button></li>';
@@ -323,7 +338,7 @@ function itemHtml(it,showDate){
 function renderCapa(){
   const el=$('#v-capa');const c=compute();const d=new Date();
   const execName=S.exec?EXEC[S.exec].split(' ')[0]:'';
-  const attAll=c.attention,attV=attAll.filter(i=>!S.attSeen[attKey(i)]);
+  const attAll=c.attention,attV=attAll.filter(i=>!attHidden(i));
   const att=attV.length;
   const summary=!S.loaded?'Carregando os dados…':'';
   let h='<div class="wrap">';
@@ -342,7 +357,7 @@ function renderCapa(){
   else{const g={};c.upcoming.forEach(u=>{(g[u.date]=g[u.date]||[]).push(u);});
     let used=0,total=0,hd='';const lim=1e9;
     for(const dt of Object.keys(g)){const rows=capaRows(g[dt],'');total+=rows.length;if(used>=lim)continue;const take=rows.slice(0,lim-used);used+=take.length;
-      hd+='<li class="day-sep"><span class="d">'+esc(fmtDate(dt))+'</span><span>'+esc(fmtDay(dt))+'</span></li>'+take.map(r=>r.grp?grpHtml(r,'up-'+dt):itemHtml(r,false)).join('');}
+      hd+='<li class="day-sep'+(dt===c.t0?' today':'')+'">'+(/^(Hoje|Amanhã)$/.test(fmtDate(dt))?'<span class="d">'+esc(fmtDate(dt))+'</span>':'')+'<span>'+esc(fmtDay(dt))+'</span></li>'+take.map(r=>r.grp?grpHtml(r,'up-'+dt):capaLi(r)).join('');}
     h+='<div class="att-scroll capa-box"><ul class="list">'+hd+'</ul></div>';}
   h+='</div></div>';
 
