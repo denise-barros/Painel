@@ -929,11 +929,10 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 #v-capa .att-li .item.cl{padding-right:84px}
 @media (max-width:600px){#v-capa .item.cl .ck{display:none}}
 #v-capa .capa-box{border-radius:24px}
-/* Capa: cor só nos cabeçalhos (03/12/2026) — contagem em pílula (vermelha na atenção, verde nos próximos), HOJE em verde */
+/* Capa: cor só nos cabeçalhos (03/12/2026) — contagem em pílula (vermelha na atenção, verde nos próximos) */
 #v-capa .capa2 .sec-h .cnt{font-size:11px;padding:2px 9px;border-radius:999px}
 #v-capa .capa2>div:first-child .sec-h .cnt{background:#FBE3E5;color:#B3262F}
 #v-capa .capa2>div:last-child .sec-h .cnt{background:var(--accent-soft);color:var(--accent)}
-#v-capa .list li.day-sep.today .d{color:var(--accent)}
 /* Capa: área em verde da paleta (negrito) e descrição em cinza; pílula da atenção no rosa da paleta (03/12/2026) */
 #v-capa .item.cl .ck{color:var(--accent);font-weight:600}
 #v-capa .grid2 .list .item.cl .tt{color:var(--muted)}
