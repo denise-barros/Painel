@@ -1,5 +1,6 @@
 // Receita: vale a partir da data da receita pelo intervalo de compra (Comprar a cada, padrão 30 dias)
-function medRecAte(m){if(m.receitaData)return addDays(m.receitaData,(+m.intervaloDias>0?+m.intervaloDias:30));return m.receitaValidade||'';}
+/* validade da receita: a informada em "Receita válida até" ou, se for mais recente, a data da receita + intervalo de compra */
+function medRecAte(m){const a=m.receitaData?addDays(m.receitaData,(+m.intervaloDias>0?+m.intervaloDias:30)):'';const b=m.receitaValidade||'';return a>b?a:b;}
 "use strict";
 /* =================== FASE 3: Saúde e Negócios pessoais =================== */
 Object.assign(REC,{
@@ -26,6 +27,7 @@ Object.assign(REC,{
     {k:'proximaCompra',l:'Próxima compra',t:'date',req:true,def:()=>todayISO()},
     {k:'intervaloDias',l:'Comprar a cada (dias)',t:'num',def:()=>30},
     {k:'receitaData',l:'Data da receita',t:'date'},
+    {k:'receitaValidade',l:'Receita válida até',t:'date'},
     {k:'farmacia',l:'Onde comprar'},
     {k:'obs',l:'Observações',long:true},
     {k:'anexos',l:'Receitas',t:'files'}]},
