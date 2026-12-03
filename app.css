@@ -992,3 +992,19 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 .ba-dem{font-size:11px;font-weight:600}
 .ba-dem.done{background:var(--sunk);color:var(--muted)}
 .ba-dem:hover{filter:brightness(.96);text-decoration:underline}
+/* Conselhos e Programas · layout enxuto (abas no título, tudo em cartões, cabeçalho sem caixa-alta) */
+#v-brd .ba-hero{align-items:center;margin-bottom:4px}
+#v-brd .ba-ttl{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#v-brd .ba-ttl h2{margin:0}
+#v-brd .ba-hero .brd-tabs{margin:0}
+#v-brd .wrap{gap:14px}
+#v-brd .ba-p{margin-top:0}
+#v-brd .ba-demp{padding:4px 16px 10px}
+#v-brd .ba-demp .dem-blk>.sec-h{padding:10px 0 6px;margin:0}
+#v-brd .ba-demp .list{margin:0;border:0;border-radius:0;background:transparent}
+#v-brd .ba-demp .empty{padding:4px 0 8px}
+#v-brd .ba-t th{text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:600;color:var(--muted)}
+#v-brd .ba-t td{font-size:12.5px}
+.ba-past td.ba-tt{min-width:320px}
+.ba-ic{border:0;background:none;padding:0 2px;margin-left:6px;cursor:pointer;font-size:12px;vertical-align:1px}
+.ba-ic small{font-size:9.5px;color:var(--muted);margin-left:1px}

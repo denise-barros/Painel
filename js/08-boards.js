@@ -51,6 +51,12 @@ const BRD_DS=['dom','seg','ter','qua','qui','sex','sáb'];
 const brdDia=s=>{if(!s)return '';const x=new Date(s+'T12:00:00');return '<span class="ba-dia">'+BRD_DS[x.getDay()]+'</span>'+s.slice(8)+'/'+s.slice(5,7)+(s.slice(0,4)!==todayISO().slice(0,4)?'/'+s.slice(2,4):'');};
 const brdUrl=s=>/^https?:\/\//i.test(String(s||'').trim());
 function brdFmt(it){if(it.fmt)return it.fmt;const l=String(it.loc||'').trim();return brdUrl(l)?'Online':l&&!/definir|confirmar/i.test(l)?'Presencial':'';}
+/* tira do título o nome do conselho, que já está na coluna ao lado ("Conselho Seeds" → "Conselho") */
+function brdTit(tit,bn){const t0=String(tit||'').trim();if(!bn)return t0;
+  const nomes=[bn,bn.replace(/\s*\(.*?\)\s*/g,' ').trim(),(bn.match(/\(([^)]+)\)/)||[])[1]].filter(x=>x&&x.length>2);
+  let t=t0;nomes.forEach(n=>{t=t.replace(new RegExp('\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','ig'),' ');});
+  t=t.replace(/\s*[|·–—-]\s*([|·–—-]\s*)+/g,' · ').replace(/^[\s|·–—:-]+|[\s|·–—:-]+$/g,'').replace(/\s{2,}/g,' ').trim();
+  return t.length>=3?t.charAt(0).toUpperCase()+t.slice(1):'Reunião';}
 function brdQuem(ex){const k=ex==='ambos'?['f','l']:ex==='fernando'?['f']:ex==='leticia'?['l']:[];return k.length?'<span class="ba-who" title="'+esc(EXEC[ex]||'')+'">'+k.map(c=>'<i class="'+c+'">'+c.toUpperCase()+'</i>').join('')+'</span>':'<span class="ba-no">–</span>';}
 /* reuniões e eventos dos conselhos num formato só */
 function brdItems(){
@@ -67,8 +73,8 @@ function renderBrd(){
   const el=$('#v-brd');if(!el)return;
   if(S.brdTab!=='conselhos')S.brdTab='agenda';S.brdB='';
   const all=boardsAll().filter(b=>ownerOk(b.executivo)&&brdExecOk(b));
-  let h='<div class="plan-hero"><div><h2>Conselhos e Programas</h2></div><div class="acts"><button class="btn" data-new-rec="brd">Conselho ou programa</button><button class="btn" data-new-rec="age-ev">Evento</button><button class="btn primary" data-new-rec="brd-reun">Reunião</button></div></div>';
-  h+='<div class="seg tabs brd-tabs" role="tablist"><button role="tab" data-brd-tab="agenda" class="'+(S.brdTab==='agenda'?'on':'')+'">Agenda</button><button role="tab" data-brd-tab="conselhos" class="'+(S.brdTab==='conselhos'?'on':'')+'">Conselhos <span class="n">'+all.filter(b=>b.situacao!=='Encerrado').length+'</span></button></div>';
+  const tabs='<div class="seg tabs brd-tabs" role="tablist"><button role="tab" data-brd-tab="agenda" class="'+(S.brdTab==='agenda'?'on':'')+'">Agenda</button><button role="tab" data-brd-tab="conselhos" class="'+(S.brdTab==='conselhos'?'on':'')+'">Conselhos <span class="n">'+all.filter(b=>b.situacao!=='Encerrado').length+'</span></button></div>';
+  let h='<div class="plan-hero ba-hero"><div class="ba-ttl"><h2>Conselhos e Programas</h2>'+tabs+'</div><div class="acts"><button class="btn" data-new-rec="brd">Conselho ou programa</button><button class="btn" data-new-rec="age-ev">Evento</button><button class="btn primary" data-new-rec="brd-reun">Reunião</button></div></div>';
   h+=S.brdTab==='conselhos'?brdConselhos(all):brdAgenda();
   el.innerHTML='<div class="wrap">'+h+'</div>';
 }
@@ -83,7 +89,7 @@ function brdAgenda(){
   const lim30=addDays(t0,-30);const pastShown=S.brdPastAll?past:past.filter(x=>x.d>=lim30);
   const row=x=>'data-brd-row="'+x.t+':'+esc(x.r.id)+'" tabindex="0"';
   const evTag=x=>x.ev?'<span class="ba-ev">evento</span>':'';
-  let h=demBlock('p-brd',null,{title:'Demandas'});
+  let h='<div class="panel ba-p ba-demp">'+demBlock('p-brd',null,{title:'Demandas'})+'</div>';
   /* próximos */
   h+='<div class="panel ba-p"><div class="sec-h"><h3>Próximos</h3><span class="cnt">'+up.length+'</span><span class="hint">'+(S.brdUpAll?'todos os marcados':'próximas 2 semanas')+(canc?' · '+canc+(canc>1?' canceladas não aparecem':' cancelada não aparece'):'')+'</span></div>';
   if(!up.length)h+='<div class="empty"><b>Nada marcado daqui para frente</b>Use o botão <b>Reunião</b> ou <b>Evento</b> lá em cima para marcar o próximo compromisso de um conselho.</div>';
@@ -92,20 +98,18 @@ function brdAgenda(){
       (upShown.length?upShown:up.slice(0,5)).map(x=>{const f=brdFmt(x);const l=String(x.loc||'').trim();
         const curto=brdUrl(l)?l.replace(/^https?:\/\/(www\.)?/i,'').replace(/[?#].*$/,''):l;
         const acesso=l&&f!==''?'<button class="ba-cp" data-brd-copy="'+esc(l)+'" title="Clique para copiar: '+esc(l)+'"><span>'+esc(curto)+'</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>':'<span class="ba-no">–</span>';
-        return '<tr '+row(x)+' class="'+(x.d<=t0?'hoje':'')+'"><td>'+brdDia(x.d<t0?t0:x.d)+'</td><td>'+(x.h?esc(x.h):'<span class="ba-no">–</span>')+'</td><td class="ba-nm">'+esc(x.bn)+'</td><td class="ba-tt">'+esc(x.tit)+evTag(x)+'</td><td>'+(f?esc(f):'<span class="ba-def">a definir</span>')+'</td><td>'+acesso+'</td><td>'+brdQuem(x.ex)+'</td></tr>';}).join('')+
+        return '<tr '+row(x)+' class="'+(x.d<=t0?'hoje':'')+'"><td>'+brdDia(x.d<t0?t0:x.d)+'</td><td>'+(x.h?esc(x.h):'<span class="ba-no">–</span>')+'</td><td class="ba-nm">'+esc(x.bn)+'</td><td class="ba-tt">'+esc(brdTit(x.tit,x.bn))+evTag(x)+'</td><td>'+(f?esc(f):'<span class="ba-def">a definir</span>')+'</td><td>'+acesso+'</td><td>'+brdQuem(x.ex)+'</td></tr>';}).join('')+
       '</tbody></table></div>';
     if(up.length>upShown.length||S.brdUpAll)h+='<div class="ba-foot"><button class="btn sm ghost" data-brd-more="up">'+(S.brdUpAll?'Mostrar só as próximas 2 semanas':'Ver todos os próximos ('+up.length+')')+'</button></div>';
   }
   h+='</div>';
   /* já aconteceram */
-  h+='<div class="panel ba-p"><div class="sec-h"><h3>Já aconteceram</h3><span class="cnt">'+past.length+'</span><span class="hint">'+(S.brdPastAll?'histórico completo':'últimos 30 dias')+'</span></div>';
+  h+='<div class="panel ba-p"><div class="sec-h"><h3>Já aconteceram</h3><span class="cnt">'+past.length+'</span><span class="hint">'+(S.brdPastAll?'histórico completo':'últimos 30 dias')+' · 📝 anotações · 📎 materiais</span></div>';
   if(!past.length)h+='<div class="empty"><b>Nenhuma reunião passada</b>Depois da data, a reunião desce para cá, com as anotações e os materiais.</div>';
   else{
-    const ck=(on,attr,lab)=>'<button class="ba-ck '+(on?'y':'n')+'" '+attr+' aria-pressed="'+on+'" title="'+lab+'">'+(on?'✓':'–')+'</button>';
-    h+='<div class="ba-w"><table class="ba-t"><thead><tr><th>Data</th><th>Conselho ou programa</th><th>Reunião ou evento</th><th>Anotações</th><th>Materiais</th></tr></thead><tbody>'+
-      (pastShown.length?pastShown:past.slice(0,5)).map(x=>'<tr '+row(x)+'><td>'+brdDia(x.d)+'</td><td class="ba-nm">'+esc(x.bn)+'</td><td class="ba-tt">'+esc(x.tit)+evTag(x)+'</td>'+
-        '<td>'+ck(x.notas,'data-brd-ficha="'+x.t+':'+esc(x.r.id)+'"',x.notas?'Ver anotações':'Escrever anotações')+'</td>'+
-        '<td>'+ck(x.mat>0,'data-brd-ficha="'+x.t+':'+esc(x.r.id)+'"',x.mat?x.mat+(x.mat>1?' materiais':' material'):'Anexar materiais').replace('>✓<','>✓'+(x.mat>1?'<small>'+x.mat+'</small>':'')+'<')+'</td></tr>').join('')+
+    const ic=x=>(x.notas?'<button class="ba-ic" data-brd-ficha="'+x.t+':'+esc(x.r.id)+'" title="Tem anotações">📝</button>':'')+(x.mat?'<button class="ba-ic" data-brd-ficha="'+x.t+':'+esc(x.r.id)+'" title="'+x.mat+(x.mat>1?' materiais':' material')+'">📎'+(x.mat>1?'<small>'+x.mat+'</small>':'')+'</button>':'');
+    h+='<div class="ba-w"><table class="ba-t ba-past"><thead><tr><th>Data</th><th>Conselho ou programa</th><th>Reunião ou evento</th></tr></thead><tbody>'+
+      (pastShown.length?pastShown:past.slice(0,5)).map(x=>'<tr '+row(x)+'><td>'+brdDia(x.d)+'</td><td class="ba-nm">'+esc(x.bn)+'</td><td class="ba-tt">'+esc(brdTit(x.tit,x.bn))+evTag(x)+ic(x)+'</td></tr>').join('')+
       '</tbody></table></div>';
     if(past.length>pastShown.length||S.brdPastAll)h+='<div class="ba-foot"><button class="btn sm ghost" data-brd-more="past">'+(S.brdPastAll?'Mostrar só os últimos 30 dias':'Ver histórico completo ('+past.length+')')+'</button></div>';
   }
