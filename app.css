@@ -870,7 +870,15 @@ table th,table td{text-align:center!important}
 .qh{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 9.5px/1 inherit;cursor:help;margin-left:6px;vertical-align:middle;flex:none;user-select:none}
 .qh:hover,.qh:focus{color:var(--ink);border-color:var(--muted);outline:none}
 .qh-tip{position:fixed;z-index:9999;max-width:300px;padding:9px 12px;border-radius:10px;background:var(--ink);color:var(--surface);font-size:12px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.18);pointer-events:none;white-space:normal;text-align:left}
-.rel-pulse{margin-bottom:28px}
+/* Relatórios: métricas por área (os indicadores da antiga Capa viraram as métricas de cada área) */
+.rel-grp{margin-top:30px;align-items:baseline}.rel-grp .hint{margin-left:10px}
+.rel-area{margin-top:20px}
+.rel-area .sec-h .rel-lk{margin-left:auto;display:flex;gap:16px}.rel-area .sec-h .rel-lk .sec-link{margin-left:0}
+.rel-area .kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:8px}
+.rel-area .kpis.rel-op{grid-template-columns:minmax(0,2.4fr) repeat(3,minmax(0,1fr))}
+.rel-opc{padding:12px 14px;gap:9px;border-radius:14px}.rel-opc .op-kv{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rel-note{margin:0 2px 8px}
+@media (max-width:760px){.rel-area .kpis.rel-op{grid-template-columns:repeat(3,minmax(0,1fr))}.rel-opc{grid-column:1/-1}.rel-opc .op-kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Capa: duas colunas de mesma largura e altura */
 #v-capa .grid2.capa2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
 @media (max-width:900px){#v-capa .grid2.capa2{grid-template-columns:minmax(0,1fr)}}

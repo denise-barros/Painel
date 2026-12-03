@@ -17,7 +17,7 @@ function relYms(a,b){const out=[];let y=+a.slice(0,4),m=+a.slice(5,7);const ey=+
 function relScopeLabel(){return S.exec?EXEC[S.exec]:'Fernando e Leticia';}
 function relBuild(){
   const [a,b]=relRange();const t0=todayISO();const ref=b<t0?b:t0;const secs=[];
-  const sec=(t,kpis,head,rows,note)=>{secs.push({t,kpis:kpis.filter(Boolean),head,rows,note});};
+  const sec=(t,kpis,head,rows,note)=>{const o={t,kpis:kpis.filter(Boolean),head,rows,note};secs.push(o);return o;};
   // Operação
   const tk=[...S.tasks.values()].filter(taskExec);
   const done=tk.filter(t=>t.status==='concluido'&&inR(t.completedAt,a,b));
@@ -35,7 +35,8 @@ function relBuild(){
   if(oRows.length)oRows.push(['Total',novas.length,done.length,abertas.length,atras.length,aguard.length]);
   sec('Operação',[['Entradas no período',novas.length],['Concluídas no período',done.length],['Em aberto agora',abertas.length],['Atrasadas agora',atras.length,atras.length?'neg':''],['Ciclo médio',cicloM==null?'—':(cicloM===0?'mesmo dia':String(cicloM).replace('.',',')+(cicloM===1?' dia útil':' dias úteis'))]],
     ['Categoria','Entradas','Concluídas','Em aberto','Atrasadas','Aguardando'],oRows.map(r=>r.map(String)),
-    'Por categoria. Entradas e conclusões contam dentro do período; em aberto, atrasadas e aguardando mostram a situação de agora. Responsáveis, prioridades e SLA ficam no relatório detalhado.');secs[secs.length-1].cls='op';
+    'Por categoria. Entradas e conclusões contam dentro do período; em aberto, atrasadas e aguardando mostram a situação de agora. Responsáveis, prioridades e SLA ficam no relatório detalhado.');
+  Object.assign(secs[secs.length-1],{cls:'op',go:'sec',bar:{segs:[['nova','A fazer',abertas.filter(t=>t.status!=='andamento'&&t.status!=='aguardando').length],['andamento','Em andamento',abertas.filter(t=>t.status==='andamento').length],['aguardando','Aguardando',aguard.length],['concluido','Concluídas no período',done.length]],open:abertas.length,late:atras.length}});
   // Financeiro: métricas de 14b-financas.js (mesma fonte da Capa e do módulo Financeiro)
   const sum=(l,k)=>l.reduce((s,r)=>s+(+r[k]||0),0);
   const yms=relYms(a,b);const nM=yms.length;const FMs=yms.map(ym=>finMetrics({ym,t0}));const FL=FMs[FMs.length-1];const mesL=ym=>fmtYm(ym);
@@ -68,12 +69,11 @@ function relBuild(){
   const per=nM>1?mesL(yms[0])+' a '+mesL(yms[nM-1]):mesL(yms[0]);
   sec('Financeiro',[
     ['Despesas do período',desp==null?'—':fmtMoney(desp),'',desp==null?'sem lançamentos na prestação de contas':(despVar==null?'sem base no período anterior':pctTxt(despVar)+' vs período anterior')+' · pago '+fmtMoney(FMs.reduce((s,f)=>s+(f.desp.pago||0),0))+' · a pagar '+fmtMoney(FMs.reduce((s,f)=>s+(f.desp.naoPago||0),0))],
-    ['Recorrentes previstos',fmtMoney(prev),'','pago '+fmtMoney(pago)+(semV?' · '+semV+' sem valor definido':'')],
-    ['Recorrentes vencidos não pagos',fmtMoney(vencV),vencI.length?'neg':'',vencI.length+' item(ns)'+(vencI.some(i=>i.v==null)?' · há itens sem valor':'')],
+    ['Contas recorrentes vencidas',fmtMoney(vencV),vencI.length?'neg':'',vencI.length+' item(ns)'+(vencI.some(i=>i.v==null)?' · há itens sem valor':'')],
     ['Reembolsos a receber',RB.aReceber==null?'—':fmtMoney(RB.aReceber),'',(RB.aReceber==null?'nenhum registrado':(RB.corp.n+RB.med.n)+' item(ns) · recebido '+fmtMoney(FMs.reduce((s,f)=>s+f.reemb.recebidoMes,0)))+(RB.aPagar!=null?' · a pagar '+fmtMoney(RB.aPagar):'')],
     ['Empréstimos: a receber · a pagar',EM.has?fmtMoney(EM.receber.v)+' · '+fmtMoney(EM.pagar.v):'—','',EM.has?(EM.receber.n+EM.pagar.n)+' em aberto'+(EM.receber.venc.n+EM.pagar.venc.n?' · '+(EM.receber.venc.n+EM.pagar.venc.n)+' vencido(s)':''):'nenhum registrado']],
     ['Item','Situação','Valor'],fRows,
-    'Despesas: prestação de contas (fluxos de cada pessoa), competência '+per+'. Recorrentes: só os pagamentos recorrentes cadastrados no cadastro de contas; não representam o total de despesas nem de pagamentos do período'+(EX.n?' (pagamentos extraordinários no período: '+fmtMoney(EX.v)+')':'')+'. Reembolsos, empréstimos e parcelas: saldos de hoje.');
+    'Despesas: prestação de contas (fluxos de cada pessoa), competência '+per+'. Recorrentes: só os pagamentos recorrentes cadastrados no cadastro de contas; não representam o total de despesas nem de pagamentos do período'+(EX.n?' (pagamentos extraordinários no período: '+fmtMoney(EX.v)+')':'')+'. Reembolsos, empréstimos e parcelas: saldos de hoje.').go='fin';
   // DP
   const pOk=pid=>{const p=personById(pid);return !p||ownerOk(p.executivo);};
   const pg=recs('dp-pag').filter(p=>pOk(p.pessoa)&&inR(p.dataPag,a,b));const pgPago=pg.filter(p=>p.status==='Pago');
@@ -85,55 +85,59 @@ function relBuild(){
   const fr=dpEventos().filter(e=>(!e.p||ownerOk(e.p.executivo))&&e.d>=ref&&e.d<=addDays(ref,90)).map(e=>['Pela frente',e.t,String(e.s||'').slice(0,90),brD(e.d)]);
   const fp=feriasProx().filter(x=>ownerOk(x.p.executivo)&&x.m.data>=ref&&x.m.data<=addDays(ref,60));
   sec('DP',[
+    ['Pagamentos no período',pgPago.length,'',pgPago.length?fmtMoney(sum(pgPago,'valor'))+' pagos'+(pg.length>pgPago.length?' · '+(pg.length-pgPago.length)+' pendente(s)':''):(pg.length?pg.length+' pendente(s)':'nenhum lançado')],
     (()=>{const o=dpObrig(30).filter(e=>!e.p||ownerOk(e.p.executivo));return ['Obrigações em 30 dias',o.length,o.length?'warn':'',o.length?o.map(e=>e.t.replace(' · ',' ')+' em '+brD(e.d)).join(', '):'13º, dissídio e movimentações'];})(),
     (()=>{const fv=feriasVencer(60).filter(x=>ownerOk(x.p.executivo));const n=fp.length+fv.length;return ['Férias em 60 dias',n,fv.length?'neg':n?'warn':'',n?fp.length+' programada(s) · '+fv.length+' a vencer'+(n?': '+fp.map(f=>String(f.p.nome).split(' ')[0]+' sai em '+brD(f.m.data)).concat(fv.map(x=>String(x.p.nome).split(' ')[0]+' vence em '+brD(x.lim))).join(', '):''):'nada programado nem a vencer'];})(),
-    ['Faltas e atestados',(fd+ad)+' dia(s)',fd+ad?'warn':'',fd+' de falta · '+ad+' de atestado'],
-    pk?['Saldo de diárias · '+String(pacP.nome).split(' ')[0],pacSaldoTxt(pk.saldo),'','meses fechados, pacote de '+pk.pac+' por mês']:null,
-    ['Movimentações',mv.length]],
+    ['Faltas e atestados no período',(fd+ad)+' dia(s)',fd+ad?'warn':'',fd+' de falta · '+ad+' de atestado'],
+    ],
     ['Grupo','Registro','Detalhe','Data'],
     fr.concat(mv.filter(m=>m.tipo!=='Outro'&&m.tipo!=='Registro inicial').map(m=>['Movimentação no período',refName('equipe',m.pessoa)+' · '+(m.tipo||'Movimentação'),String(m.descricao||m.obs||'').split('\n')[0].slice(0,90),brD(m.data)+(m.dataFim?' a '+brD(m.dataFim):'')])).concat(ocr.map(r=>['Faltas e atestados',refName('equipe',r.pid),[r.fd?r.fd+' dia(s) de falta':'',r.ad?r.ad+' dia(s) de atestado':''].filter(Boolean).join(' · '),brD(r.last)])).concat(oc.filter(o=>o.tipo!=='Falta'&&o.tipo!=='Atestado').length?[['Outras ocorrências','',cnt(oc.filter(o=>o.tipo!=='Falta'&&o.tipo!=='Atestado'),'tipo'),'']]:[]),
-    'Pela frente: 13º, férias, reajustes, dissídio e outras movimentações com data nos próximos 90 dias. Registros do eSocial sem tipo definido ficam de fora.');}
+    'Pela frente: 13º, férias, reajustes, dissídio e outras movimentações com data nos próximos 90 dias. Registros do eSocial sem tipo definido ficam de fora.').go='dp';}
   // Facilities
   const aOk=id=>{const x=ativoById(id);return !x||ownerOk(x.executivo);};
   const ch=recs('fac-ch').filter(c=>aOk(c.ativo));const svc=ch.filter(c=>inR(c.concluidoEm,a,b));
   const fset=descendants('p-fac');const ft=[...S.tasks.values()].filter(t=>fset.has(t.categoryId)&&taskExec(t));const facItem=t=>{const pth=t.categoryId?catPath(t.categoryId):[];return pth.length>1?pth[pth.length-1].name:'';};
   const chAb=ft.filter(t=>inR(t.createdAt,a,b));const chCon=ft.filter(t=>!isOpen(t)&&inR(t.completedAt,a,b));const chOpen=ft.filter(isOpen);
-  const venc=recs('fac-rec').filter(r=>aOk(r.ativo)&&!r.encerrada&&r.proxima&&r.proxima<=addDays(ref,30));
-  sec('Facilities',[['Chamados abertos no período',chAb.length],['Concluídos no período',chCon.length],['Em aberto hoje',chOpen.length,chOpen.length?'warn':''],['Custo de serviços registrados',fmtMoney(sum(svc,'custo'))],['Vencimentos (30 dias)',venc.length,venc.some(r=>r.proxima<t0)?'neg':'']],
+  const venc=recs('fac-rec').filter(r=>aOk(r.ativo)&&!r.encerrada&&r.proxima&&r.proxima<=addDays(ref,30));const vLate=venc.filter(r=>r.proxima<t0).length;
+  sec('Facilities',[['Chamados concluídos no período',chCon.length],['Em aberto agora',chOpen.length,chOpen.length?'warn':'',chOpen.length?chOpen.slice(0,2).map(t=>t.title).join(', ')+(chOpen.length>2?'…':''):'nenhum chamado aberto'],['Custo de serviços no período',fmtMoney(sum(svc,'custo')),'',svc.length+' serviço(s) concluído(s)'],['Manutenções e contratos a vencer',venc.length,vLate?'neg':venc.length?'warn':'',vLate?vLate+' vencido(s) · '+(venc.length-vLate)+' em 30 dias':'próximos 30 dias']],
     ['Item','Situação','Data'],
     chCon.map(t=>[t.title+(facItem(t)?' · '+facItem(t):''),'Concluído',brD(String(t.completedAt||'').slice(0,10))])
       .concat(chOpen.map(t=>[t.title+(facItem(t)?' · '+facItem(t):''),ST[t.status]||'Aberto',t.due?'prazo '+brD(t.due):'']))
-      .concat(venc.sort((x,y)=>x.proxima.localeCompare(y.proxima)).map(r=>[r.titulo+(ativoById(r.ativo)?' · '+ativoById(r.ativo).nome:''),(r.proxima<t0?'Vencido':'Vence')+(r.categoria?' · '+r.categoria:''),brD(r.proxima)])));
+      .concat(venc.sort((x,y)=>x.proxima.localeCompare(y.proxima)).map(r=>[r.titulo+(ativoById(r.ativo)?' · '+ativoById(r.ativo).nome:''),(r.proxima<t0?'Vencido':'Vence')+(r.categoria?' · '+r.categoria:''),brD(r.proxima)]))).go='fac';
   // Saúde: só agenda e reembolsos
   const sv=recs('sau-ev').filter(e=>pOk(e.pessoa));const svR=sv.filter(e=>inR(e.data,a,b));const svP=sv.filter(e=>e.data&&e.data>t0&&e.data<=addDays(t0,30)&&e.status!=='Cancelado');
   const fn=pid=>{const p=personById(pid);return p?p.nome.split(' ')[0]:'';};
-  sec('Saúde',[['Agenda no período',svR.length],['Próximos 30 dias',svP.length],['Reembolsos médicos em aberto',fmtMoney(sum(rm,'valor')),'',rm.length+' item(ns)']],
+  sec('Saúde',[['Consultas e exames no período',svR.length],['Agendados nos próximos 30 dias',svP.length],['Reembolsos médicos em aberto',fmtMoney(sum(rm,'valor')),'',rm.length+' item(ns)']],
     ['Pessoa','Tipo','Data'],
     svR.sort((x,y)=>x.data.localeCompare(y.data)).map(e=>[fn(e.pessoa),(e.tipo||'Consulta')+' · realizado no período',brD(e.data)]).concat(svP.sort((x,y)=>x.data.localeCompare(y.data)).map(e=>[fn(e.pessoa),(e.tipo||'Consulta')+' · agendado',brD(e.data)])),
-    'Somente agenda e reembolsos; sem detalhes clínicos.');
+    'Somente agenda e reembolsos; sem detalhes clínicos.').go='sau';
   // Negócios
   const eOk=id=>{const e=empById(id);return !e||ownerOk(e.executivo);};
   const ob=obrList().filter(o=>eOk(o.empresa)&&!o.encerrada&&o.proxima);const obAt=ob.filter(o=>o.proxima<t0);const obPx=ob.filter(o=>o.proxima>=t0&&o.proxima<=addDays(t0,30));
   const dc=recs('neg-doc').filter(d=>eOk(d.empresa)&&d.status!=='Encerrado'&&d.vencimento&&d.vencimento<=addDays(t0,60));
   const en=id=>{const e=empById(id);return e?' · '+e.nome:'';};
-  sec('Negócios',[['Obrigações atrasadas',obAt.length,obAt.length?'neg':''],['Obrigações em 30 dias',obPx.length],['Contratos vencidos ou em 60 dias',dc.length,dc.length?'warn':'']],
+  const KO=k=>tk.filter(t=>t.kind===k&&isOpen(t));const nAss=KO('assinatura').length;
+  const ce=empresasPessoais().filter(e=>ownerOk(e.executivo)&&e.certVenc&&e.certVenc<=addDays(t0,30));const ceLate=ce.filter(e=>e.certVenc<t0).length;
+  sec('Negócios',[['Obrigações atrasadas',obAt.length,obAt.length?'neg':''],['Obrigações em 30 dias',obPx.length],['Contratos vencidos ou em 60 dias',dc.length,dc.length?'warn':''],['Documentos aguardando assinatura',nAss,nAss?'warn':''],['Certificados digitais em 30 dias',ce.length,ceLate?'neg':ce.length?'warn':'',ceLate?ceLate+' vencido(s)':'']],
     ['Item','Situação','Data'],
-    obAt.map(o=>[o.titulo+en(o.empresa),'Atrasada',brD(o.proxima)]).concat(obPx.map(o=>[o.titulo+en(o.empresa),'Próxima'+(o.categoria?' · '+o.categoria:''),brD(o.proxima)])).concat(dc.map(d=>[d.titulo+en(d.empresa),d.vencimento<t0?'Contrato vencido':'Contrato vence',brD(d.vencimento)])));
+    obAt.map(o=>[o.titulo+en(o.empresa),'Atrasada',brD(o.proxima)]).concat(obPx.map(o=>[o.titulo+en(o.empresa),'Próxima'+(o.categoria?' · '+o.categoria:''),brD(o.proxima)])).concat(dc.map(d=>[d.titulo+en(d.empresa),d.vencimento<t0?'Contrato vencido':'Contrato vence',brD(d.vencimento)])).concat(ce.map(e=>['Certificado digital · '+e.nome,e.certVenc<t0?'Vencido':'Vence',brD(e.certVenc)]))).go='neg';
   // Boards
   const rr=recs('brd-reun').filter(r=>brdOwnerOk(r.board));const bn=id=>{const x=boardById(id);return x?' · '+x.nome:'';};
   const rrP=rr.filter(r=>inR(r.data,a,b)&&r.status!=='Cancelada');const rrN=rr.filter(r=>reunUp(r)&&r.data<=addDays(t0,30));
   const ev=brdEvs();const evP=ev.filter(e=>inR(e.data,a,b));const evN=ev.filter(e=>e.data>t0&&e.data<=addDays(t0,30));
-  sec('Conselhos e Programas',[['Reuniões no período',rrP.length],['Reuniões nos próximos 7 dias',rr.filter(r=>reunUp(r)&&r.data<=addDays(t0,7)).length],['Eventos no período',evP.length],['Eventos nos próximos 30 dias',evN.length]],
+  sec('Conselhos e Programas',[['Reuniões no período',rrP.length],['Reuniões nos próximos 30 dias',rrN.length],['Eventos nos próximos 30 dias',evN.length]],
     ['Reunião ou evento','Situação','Data'],
-    rrP.map(r=>[(r.titulo||'Reunião')+bn(r.board),'Reunião · '+(r.status||'Agendada'),brD(r.data)]).concat(rrN.filter(r=>!rrP.includes(r)).map(r=>[(r.titulo||'Reunião')+bn(r.board),'Reunião · próxima',brD(r.data)])).concat(evP.map(e=>[(e.titulo||'Evento')+bn(e.board),'Evento · no período',brD(e.data)])).concat(evN.filter(e=>!evP.includes(e)).map(e=>[(e.titulo||'Evento')+bn(e.board),'Evento · próximo',brD(e.data)])));
+    rrP.map(r=>[(r.titulo||'Reunião')+bn(r.board),'Reunião · '+(r.status||'Agendada'),brD(r.data)]).concat(rrN.filter(r=>!rrP.includes(r)).map(r=>[(r.titulo||'Reunião')+bn(r.board),'Reunião · próxima',brD(r.data)])).concat(evP.map(e=>[(e.titulo||'Evento')+bn(e.board),'Evento · no período',brD(e.data)])).concat(evN.filter(e=>!evP.includes(e)).map(e=>[(e.titulo||'Evento')+bn(e.board),'Evento · próximo',brD(e.data)]))).go='brd';
   // Família e Viagens
   const fe=recs('fam-ev').filter(e=>!e.pessoa||pOk(e.pessoa)).map(e=>({e,n:nextOcc(e)})).filter(x=>x.n&&x.n>=t0&&x.n<=addDays(t0,30));
   const fd=recs('fam-doc').filter(d=>d.validade&&pOk(d.pessoa)&&(docLate(d)||docSoon(d)));
   const vs=recs('via').filter(v=>ownerOk(v.executivo)&&v.status!=='Cancelada'&&v.inicio);const vP=vs.filter(v=>v.inicio<=b&&(v.fim||v.inicio)>=a);const vN=vs.filter(v=>v.inicio>t0&&v.inicio<=addDays(t0,30));
   const vg=recs('via-gasto').filter(g=>{const v=viaById(g.viagem);return v&&vs.includes(v)&&g.reembolsavel==='Sim'&&!g.reembLancado;});
-  sec('Família, Rotina e Viagens',[['Viagens no período',vP.length],['Viagens em 30 dias',vN.length],['Gastos a reembolsar',fmtMoney(sum(vg,'valor')),vg.length?'warn':'',vg.length+' gasto(s)'],['Eventos em 30 dias',fe.length],['Documentos a vencer',fd.length,fd.some(docLate)?'neg':fd.length?'warn':'']],
+  const vNow=vs.filter(v=>v.inicio<=t0&&(v.fim||v.inicio)>=t0);
+  sec('Família e Viagens',[['Viagens no período',vP.length],['Viagens nos próximos 30 dias',vN.length+vNow.length,'',vNow.length?vNow.length+' em andamento':''],['Gastos de viagem a reembolsar',fmtMoney(sum(vg,'valor')),vg.length?'warn':'',vg.length+' gasto(s) ainda não lançado(s)'],['Eventos da família em 30 dias',fe.length],['Documentos a vencer',fd.length,fd.some(docLate)?'neg':fd.length?'warn':'',fd.some(docLate)?fd.filter(docLate).length+' vencido(s)':'']],
     ['Item','Situação','Data'],
-    vP.map(v=>[v.titulo,'Viagem no período',brD(v.inicio)+(v.fim&&v.fim!==v.inicio?' a '+brD(v.fim):'')]).concat(vN.map(v=>[v.titulo,'Próxima viagem',brD(v.inicio)])).concat(fe.map(x=>[x.e.titulo,x.e.tipo||'Evento',brD(x.n)])).concat(fd.map(d=>[(d.tipo||'Documento')+' · '+fn(d.pessoa),docLate(d)?'Vencido':'A vencer',brD(d.validade)])));
+    vP.map(v=>[v.titulo,'Viagem no período',brD(v.inicio)+(v.fim&&v.fim!==v.inicio?' a '+brD(v.fim):'')]).concat(vN.map(v=>[v.titulo,'Próxima viagem',brD(v.inicio)])).concat(fe.sort((x,y)=>x.n.localeCompare(y.n)).map(x=>[x.e.titulo,x.e.tipo||'Evento',brD(x.n)])).concat(fd.map(d=>[(d.tipo||'Documento')+' · '+fn(d.pessoa),docLate(d)?'Vencido':'A vencer',brD(d.validade)]))).go='fam';
+  {const ORD=['Operação','Financeiro','DP','Facilities','Saúde','Família e Viagens','Negócios','Conselhos e Programas'];secs.sort((x,y)=>ORD.indexOf(x.t)-ORD.indexOf(y.t));}
   // destaques
   const hl=[];if(atras.length)hl.push(atras.length+' demanda(s) atrasada(s) na Operação');if(vencI.length)hl.push(vencI.length+' pagamento(s) recorrente(s) vencido(s) e não pago(s)');if(sol.some(r=>r.venc&&r.venc<t0))hl.push('Pagamento(s) extraordinário(s) vencido(s)');
   if(obAt.length)hl.push(obAt.length+' obrigação(ões) de empresa atrasada(s)');if(fd.some(docLate))hl.push('Documento(s) da família vencido(s)');
@@ -146,7 +150,7 @@ function relBuild(){
   if(pago>0)feito.push([fmtMoney(pago),'pagos no cronograma (recorrentes)']);
   const dpg=kv('DP','Pagamentos no período');if(nz(dpg))feito.push([String(dpg),'pagamentos da equipe']);
   const reu=kv('Conselhos e Programas','Reuniões no período');if(nz(reu))feito.push([String(reu),+reu>1?'reuniões de conselho e comitês':'reunião de conselho ou comitê']);
-  const vgp=kv('Família, Rotina e Viagens','Viagens no período');if(nz(vgp))feito.push([String(vgp),+vgp>1?'viagens no período':'viagem no período']);
+  const vgp=kv('Família e Viagens','Viagens no período');if(nz(vgp))feito.push([String(vgp),+vgp>1?'viagens no período':'viagem no período']);
   const entregas=done.filter(t=>t.reportRel).sort((x,y)=>String(x.completedAt).localeCompare(String(y.completedAt))).map(t=>[t.title||'',catN(t),brD(t.completedAt)]);
   const precisa=tk.filter(t=>isOpen(t)&&t.needsExec).sort((x,y)=>(x.due||'9999').localeCompare(y.due||'9999')).map(t=>[t.title||'',catN(t),t.due?'até '+brD(t.due):'sem prazo']);
   const t30=addDays(t0,30);const EXK=new Set(['Reunião','Conselho/Programa','Viagem','Visitante','Evento','Família','Contrato','Agendamento']);
@@ -283,47 +287,29 @@ function relBuild(){
 }
 function relHtmlTable(s){if(!s.rows.length)return '<ul class="list"><li><div class="empty">Nada a listar neste período.</div></li></ul>';
   return '<div class="rel-tbl'+(s.cls?' '+s.cls:'')+'"><table><thead><tr>'+s.head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+s.rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i===0?' class="nm"':'')+'>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
-/* Indicadores de hoje de cada módulo (antes ficavam na Capa como "Pulso das categorias") */
-function relPulseHtml(){const c=compute();let h='';
-  {const OPC={nova:'#7FB8A5',andamento:'#E58FAE',aguardando:'#C2588A',concluido:'#3F7A5F'};
-   const segs=[['nova','A fazer',c.by.nova],['andamento','Em andamento',c.by.andamento],['aguardando','Aguardando',c.by.aguardando],['concluido','Concluídas no mês',c.doneMonth]];
-   const stot=segs.reduce((a,x)=>a+x[2],0)||1;
-   const late=[...S.tasks.values()].filter(t=>taskExec(t)&&isOpen(t)&&t.due&&t.due<c.t0).length;
-   h+='<button class="card" data-go="sec"><div class="card-h"><span class="chip">'+IC.sec+'</span><h4>Operação</h4></div>'+
-     '<div class="bar-st op-bar" title="Demandas em aberto por etapa e concluídas no mês">'+segs.map(([k,l,v])=>v?'<i style="width:'+(v/stot*100)+'%;background:'+OPC[k]+'" title="'+l+': '+v+'"></i>':'').join('')+'</div>'+
-     '<div class="kv op-kv">'+segs.map(([k,l,v])=>'<div><span><i style="background:'+OPC[k]+'"></i>'+l+'</span><b>'+v+'</b></div>').join('')+'</div>'+
-     '<div class="foot"><span>'+(c.by.nova+c.by.andamento+c.by.aguardando)+' em aberto'+(late?' · <b class="neg">'+late+' atrasada'+(late>1?'s':'')+'</b>':' · nenhuma atrasada')+'</span></div></button>';}
-  {const fm=finMetrics({ym:c.ym}),mes=MESES[+c.ym.slice(5)-1],cr=fm.crono;
-   const fv=(v,cls,tip)=>v==null?'<b class="na" title="'+esc(tip)+'">—</b>':'<b class="'+(cls||'')+'">'+fmtMoney(v)+'</b>';
-   h+='<button class="card" data-go="fin"><div class="card-h"><span class="chip">'+IC.fin+'</span><h4>Financeiro</h4></div>'+
-     '<div class="kv"><div><span>Gasto em '+mes+'</span>'+fv(fm.desp.total,'','Sem lançamentos de '+mes+' na prestação de contas')+'</div>'+
-     '<div><span>Reembolsos a receber</span>'+fv(fm.reemb.aReceber,'','Nenhum reembolso registrado')+'</div>'+
-     '<div><span>Empréstimos</span>'+(fm.emp.has?'<b class="small">A receber '+fmtMoney(fm.emp.receber.v)+'</b><b class="small">A pagar '+fmtMoney(fm.emp.pagar.v)+'</b>':fv(null,'','Nenhum empréstimo registrado'))+'</div>'+
-     '<div><span>Recorrentes de '+mes+'</span>'+fv(cr.previsto,'','Nenhum pagamento recorrente cadastrado')+'</div></div>'+
-     '<div class="foot"><span>Competência '+mes+'/'+c.ym.slice(2,4)+' · saldos de hoje'+(cr.prevSemValor?' · '+cr.prevSemValor+' recorrente'+(cr.prevSemValor>1?'s':'')+' sem valor definido':'')+'</span></div></button>';}
-  h+=phase2Pulse();
-  {const p3=phase3Pulse();
-   h+=p3.sau;       /* Saúde */
-   h+=phase5Pulse();/* Rotina e Família */
-   h+=viaPulse();   /* Viagens */
-   h+=agePulse();   /* Agenda */
-   h+=p3.neg;       /* Negócios */
-   h+=phase4Pulse();/* Conselhos e Programas */}
-  return '<div class="sec-h"><h3>Indicadores de hoje</h3></div><div class="pulse rel-pulse">'+h+'</div>';}
+/* Barra da Operação (formato que vinha da Capa): demandas em aberto por etapa e concluídas no período */
+const REL_OPC={nova:'#7FB8A5',andamento:'#E58FAE',aguardando:'#C2588A',concluido:'#3F7A5F'};
+function relOpBar(B){const tot=B.segs.reduce((x,s)=>x+s[2],0)||1;
+  return '<div class="card rel-opc"><div class="bar-st op-bar" title="Demandas em aberto por etapa e concluídas no período">'+B.segs.map(([k,l,v])=>v?'<i style="width:'+(v/tot*100)+'%;background:'+REL_OPC[k]+'" title="'+esc(l)+': '+v+'"></i>':'').join('')+'</div>'+
+    '<div class="kv op-kv">'+B.segs.map(([k,l,v])=>'<div><span><i style="background:'+REL_OPC[k]+'"></i>'+esc(l)+'</span><b>'+v+'</b></div>').join('')+'</div>'+
+    '<div class="foot"><span>'+B.open+' em aberto agora'+(B.late?' · <b class="neg">'+B.late+' atrasada'+(B.late>1?'s':'')+'</b>':' · nenhuma atrasada')+'</span></div></div>';}
 function renderRel(){
   const el=$('#v-rel');if(!el)return;const R=relBuild();
   let h='<div class="wrap"><div class="hello"><div><h2>Relatórios</h2><p>'+esc(relScopeLabel())+' · '+brD(R.a)+' a '+brD(R.b)+'</p></div></div>';
   h+='<div class="rel-bar"><div class="seg" role="group" aria-label="Período">'+REL_PERS.map(([k,l])=>'<button data-rel-per="'+k+'" class="'+(S.rel.per===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+
     (S.rel.per==='custom'?'<label class="sr" for="rel-a">De</label><input class="sel" type="date" id="rel-a" value="'+esc(R.a)+'"><span class="hint">até</span><label class="sr" for="rel-b">Até</label><input class="sel" type="date" id="rel-b" value="'+esc(R.b)+'">':'')+
     '<span class="grow"></span><div class="rx-wrap"><button class="rx-btn" data-rx-toggle aria-haspopup="true" aria-expanded="false" title="Exportar" aria-label="Exportar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button><div class="rx-menu" hidden><button data-rel-x="pdf" data-model="slides"><b>PDF · apresentação</b><small>Slides, para mostrar numa tela ou reunião</small></button><button data-rel-x="pdf" data-model="resumo"><b>PDF · resumo</b><small>Uma página A4 com o essencial</small></button><button data-rel-x="pdf" data-model="completo"><b>PDF · completo</b><small>A4, com o que foi feito em cada área</small></button><button data-rel-x="xlsx"><b>Excel</b><small>Todos os dados, para conferir e filtrar</small></button><button data-rel-x="drive"><b>Salvar no Drive</b><small>Na pasta 11 Relatórios</small></button></div></div><a class="rx-ico" href="https://drive.google.com/drive/folders/'+REL_FOLDER+'" target="_blank" rel="noopener" title="Relatórios mensais no Drive" aria-label="Relatórios mensais no Drive"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></a></div>';
-  h+=relPulseHtml();
   {const Hh=R.hero;const li=(r)=>'<li><span class="t">'+esc(r[0])+'</span><span class="m">'+esc([r[1],r[2]].filter(Boolean).join(' · '))+'</span></li>';
    h+='<div class="sec-h"><h3>Destaques</h3></div><div class="hero3">'+
     '<div class="h3c"><h4>O que foi feito</h4>'+(Hh.feito.length?'<div class="h3n">'+Hh.feito.map(f=>'<div><b>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>').join('')+'</div>':'<p class="hint">Sem registros no período.</p>')+
       (Hh.entregas.length?'<h5>Entregas em destaque</h5><ul>'+Hh.entregas.slice(0,6).map(li).join('')+'</ul>'+(Hh.entregas.length>6?'<p class="hint">+ '+(Hh.entregas.length-6)+'</p>':''):'<p class="hint h3tip">Marque “Relevante para o executivo” nas demandas para que as entregas apareçam aqui.</p>')+'</div>'+
     '<div class="h3c"><h4>'+esc(Hh.pT)+'</h4>'+(Hh.precisa.length?'<ul>'+Hh.precisa.slice(0,8).map(li).join('')+'</ul>':'<p class="h3ok">'+esc(Hh.pNo)+'</p>')+'</div>'+
     '<div class="h3c"><h4>Próximos 30 dias</h4>'+(Hh.prox.length?'<ul>'+Hh.prox.slice(0,8).map(li).join('')+'</ul>'+(Hh.prox.length>8?'<p class="hint">+ '+(Hh.prox.length-8)+' na agenda</p>':''):'<p class="hint">Nada agendado.</p>')+'</div></div>';}
-  R.secs.forEach(s=>{h+='<section><div class="sec-h"><h3>'+esc(s.t)+'</h3>'+(s.cls?'':'<span class="cnt">'+s.rows.length+'</span>')+(s.cls==='op'?'<button class="sec-link" data-op-rep>Ver relatório detalhado ›</button>':'')+'</div><div class="kpis">'+s.kpis.map(k=>kpi(k[0],esc(String(k[1])),k[2]||'',k[3]?esc(k[3]):'')).join('')+'</div>'+(s.note?'<p class="hint" style="margin:6px 2px 8px">'+esc(s.note)+'</p>':'<div style="height:8px"></div>')+relHtmlTable(s)+'</section>';});
+  h+='<div class="sec-h rel-grp"><h3>Por área</h3><span class="hint">Entradas e conclusões contam no período escolhido; “agora” e “próximos dias” mostram a situação de hoje.</span></div>';
+  R.secs.forEach(s=>{const ks=s.bar?s.kpis.filter(k=>k[0]!=='Concluídas no período'&&k[0]!=='Em aberto agora'):s.kpis;
+    h+='<section class="rel-area"><div class="sec-h"><h3>'+esc(s.t)+'</h3>'+(s.rows.length&&!s.bar?'<span class="cnt">'+s.rows.length+'</span>':'')+'<span class="rel-lk">'+(s.bar?'<button class="sec-link" data-op-rep>Relatório detalhado ›</button>':'')+(s.go?'<button class="sec-link" data-go="'+s.go+'">Abrir '+esc(s.t)+' ›</button>':'')+'</span></div>'+
+      '<div class="kpis'+(s.bar?' rel-op':'')+'">'+(s.bar?relOpBar(s.bar):'')+ks.map(k=>kpi(k[0],esc(String(k[1])),k[2]||'',k[3]?esc(k[3]):'')).join('')+'</div>'+
+      (s.note?'<p class="hint rel-note">'+esc(s.note)+'</p>':'')+relHtmlTable(s)+'</section>';});
   h+='<p class="hint">Todo dia 1º, às 7h54, um relatório do mês anterior (Fernando, Leticia e os dois) é salvo automaticamente na pasta 11 Relatórios do Drive.</p></div>';
   el.innerHTML=h;
 }
