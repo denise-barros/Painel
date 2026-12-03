@@ -29,12 +29,12 @@ BU (empresa), classificação e valor final são definidos pela Denise, Daniel o
 
 - Pegue as linhas **A solicitar** da pessoa com o `ref` do reembolso (confirme com a Denise quais entram).
 - Planilha oficial do sócio: Fernando → **Reembolsos | Shayer** `1S7y0fKPuMFt6bi7G1N-Pw-q6q9pJcbuqrpbJc6oPdCc`; Leticia → **Reembolsos | Leticia** `1wLIT4EwtX28UUVc8nGwKhuYTJIM5rGsHH8tHLcMqYHk`.
-- Preencha **direto na planilha oficial**: crie uma aba nova no **fim**, com o mesmo layout das abas de reembolso (copie a aba `Solicitação` da **Base para reembolsos** `1t58x-alGZcLDutbojaWQgkhWSOAbkBWxlxGWvcbeqUs` com `copy_sheet_to_another_spreadsheet`, ou duplique a última aba de reembolso e limpe os itens) e renomeie (`update_spreadsheet`) para `[Em apuração] <nome do reembolso>` (padrão das abas existentes, ex.: `[Em pagamento] Europa - Setembro/2026`).
+- Preencha **direto na planilha oficial**: crie uma aba nova no **fim**, com o mesmo layout das abas de reembolso (copie a aba `Solicitação` da **Base para reembolsos** `1t58x-alGZcLDutbojaWQgkhWSOAbkBWxlxGWvcbeqUs` com `copy_sheet_to_another_spreadsheet`, ou duplique a última aba de reembolso e limpe os itens) e renomeie (`update_spreadsheet`) para `[Em criação] <nome do reembolso>` (padrão das abas existentes, ex.: `[Em pagamento] Europa - Setembro/2026`).
 - A Base para reembolsos é só a versão limpa do mesmo layout, para quando a Denise quiser a solicitação em Excel. Não escreva nela; só gere uma cópia/Excel a partir dela se a Denise pedir.
 - Cabeçalho: SOLICITAÇÃO DE REEMBOLSO / título (nome do reembolso) / Nome do colaborador (Fernando Shayer → Departamento CGE, Cargo CEO; Leticia → copie de uma aba anterior dela) / Período.
 - Itens em ordem cronológica: Categoria, Descrição, Data de Emissão, Valor em <moeda>, Cotação, Valor em BRL, Comentários, Forma de Pagamento, Comprovante. Na coluna **Comprovante**, coloque o **link** do arquivo na pasta de Negócios (seção 3): `=HYPERLINK("https://drive.google.com/file/d/<fileId>/view";"<nome do arquivo>")` (ou `update_formulas`; confira se a planilha usa `;` ou `,` como separador). Mais de um arquivo para o mesmo gasto: um link por linha ou o da pasta. `update_values` é USER_ENTERED: datas `dd/mm/aaaa`, números sem "R$", números longos com apóstrofo. Leia de volta e confira o total com o Painel.
 - Cuidado no `update_values`: linha vazia `[]` **não** ocupa lugar (as linhas seguintes sobem). Para pular linha, mande `["","",…]` ou escreva cada bloco no seu intervalo exato. Testado em 03/12/2026: duplicar a última aba de viagem (`duplicateSheet` no fim), apagar as linhas de itens que sobram (`deleteDimension`, o "Total Geral" `=SUM(F12:F…)` se ajusta sozinho), limpar e escrever. Moeda diferente de USD: troque o título "Valor em USD" e o formato da coluna D (ex.: `[$€-x-euro2] #,##0.00`).
-- Gastos ainda sem comprovante ou sem valor em BRL entram na aba com "FALTA …" em Comentários; a linha da Guia leva "(parcial: …)" na descrição até completar.
+- Gastos ainda sem comprovante ou sem valor em BRL (ex.: compra em euro esperando a fatura do Itaú) entram na aba com o valor na moeda e o BRL/cotação **em branco**, com "FALTA …" em Comentários; a linha da Guia leva "(parcial: …)" na descrição até completar.
 - Aba `Guia`: uma linha por contrato (Ano, Data, BU, Tipo, Nº do contrato, COMENTÁRIO SHAYER, Descrição, Contrato, Mês de apuração, Valor, Status, Data do pagamento). Leia as últimas linhas e escreva logo abaixo, sem linha em branco. BU/classificação em branco até a Denise definir.
 
 ## 3. Comprovantes na pasta de Negócios (fase 2)
@@ -56,7 +56,8 @@ Negócios › Todas as Empresas › Reembolsos e empréstimos (`1rAhbA-Wipjh8GL-
 
 | Momento | Gastos no Painel | Contrato no Painel | Aba / Guia |
 |---|---|---|---|
-| Solicitação montada | A solicitar | criado | `[Em apuração]` |
+| Montando a solicitação (aba e pasta) | A solicitar | – | `[Em criação]` |
+| Apuração: Daniel diz as categorias e o que será ou não reembolsado | A solicitar (Negado no que ficar de fora) | criado com o valor final | `[Em apuração]` |
 | Contrato assinado (Lexio) | **Solicitado** | – | `[Em pagamento]` |
 | Pagamento recebido | **Pago** + `datareemb` | quitado (`quit`, `quitOk: true`) | `[Quitado]` + data do pagamento |
 | Recusado | Negado | `obs` | `[Recusado]` |
