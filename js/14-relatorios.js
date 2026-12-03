@@ -36,9 +36,15 @@ function relBuild(){
   sec('Operação',[['Entradas no período',novas.length],['Concluídas no período',done.length],['Em aberto agora',abertas.length],['Atrasadas agora',atras.length,atras.length?'neg':''],['Ciclo médio',cicloM==null?'—':(cicloM===0?'mesmo dia':String(cicloM).replace('.',',')+(cicloM===1?' dia útil':' dias úteis'))]],
     ['Categoria','Entradas','Concluídas','Em aberto','Atrasadas','Aguardando'],oRows.map(r=>r.map(String)),
     'Por categoria. Entradas e conclusões contam dentro do período; em aberto, atrasadas e aguardando mostram a situação de agora. Responsáveis, prioridades e SLA ficam no relatório detalhado.');
-  Object.assign(secs[secs.length-1],{cls:'op',go:'sec',bar:{segs:[['nova','A fazer',abertas.filter(t=>t.status!=='andamento'&&t.status!=='aguardando').length],['andamento','Em andamento',abertas.filter(t=>t.status==='andamento').length],['aguardando','Aguardando',aguard.length],['concluido','Concluídas',done.length]],open:abertas.length,late:atras.length}});
-  secs[secs.length-1].viz=[{k:'rank',t:'Concluídas por categoria',none:'Nenhuma demanda concluída no período.',rows:oRows.filter(r=>r[0]!=='Total'&&r[2]).sort((x,y)=>y[2]-x[2]).map(r=>({l:r[0],v:r[2],txt:String(r[2]),sub:r[1]?r[1]+' entrada'+(r[1]>1?'s':''):''}))},
-    {k:'tl',t:'Prazos das próximas duas semanas',none:'Nenhum prazo nas próximas duas semanas.',items:abertas.filter(t=>t.due&&t.due<=addDays(t0,14)).map(t=>({d:t.due,t:t.title||'',m:(rootOfT(t)||{name:'Sem categoria'}).name+' · '+(ST[t.status]||'A fazer')}))}];
+  /* Operação (refeito em 03/12/2026): faixa de resumo com a barra por etapa, ritmo de entradas x conclusões e quadro por área */
+  {const dOf=x=>String(x||'').slice(0,10);const span=dayBetween(a,b)+1;const daily=span<=10;const bk=[];
+   if(daily){for(let d=a;d<=b;d=addDays(d,1))bk.push({d0:d,d1:d,l:REL_SEM[new Date(d+'T12:00:00').getDay()]+' '+d.slice(8,10)});}
+   else{let d=addDays(a,-((new Date(a+'T12:00:00').getDay()+6)%7));while(d<=b){const d1=addDays(d,6);bk.push({d0:d<a?a:d,d1:d1>b?b:d1,l:(d<a?a:d).slice(8,10)+'/'+(d<a?a:d).slice(5,7)});d=addDays(d,7);}}
+   bk.forEach(x=>{x.e=novas.filter(t=>dOf(t.createdAt)>=x.d0&&dOf(t.createdAt)<=x.d1).length;x.c=done.filter(t=>dOf(t.completedAt)>=x.d0&&dOf(t.completedAt)<=x.d1).length;x.fut=x.d0>t0;});
+   const cats=roots.concat([null]).map(r=>{const id=r?r.id:null;const on=t=>{const q=rootOfT(t);return id?q&&q.id===id:!q;};const ab=abertas.filter(on);
+     return {l:r?r.name:'Sem categoria',nova:ab.filter(t=>t.status!=='andamento'&&t.status!=='aguardando').length,andamento:ab.filter(t=>t.status==='andamento').length,aguardando:ab.filter(t=>t.status==='aguardando').length,c:done.filter(on).length,late:atras.filter(on).length};}).filter(x=>x.nova+x.andamento+x.aguardando+x.c).sort((x,y)=>(y.nova+y.andamento+y.aguardando)-(x.nova+x.andamento+x.aguardando)||y.c-x.c);
+   Object.assign(secs[secs.length-1],{cls:'op',go:'sec',op:{e:novas.length,c:done.length,open:abertas.length,late:atras.length,ciclo:cicloM,daily,
+     st:[['nova','A fazer',abertas.filter(t=>t.status!=='andamento'&&t.status!=='aguardando').length],['andamento','Em andamento',abertas.filter(t=>t.status==='andamento').length],['aguardando','Aguardando',aguard.length]],bk,cats}});}
   // Financeiro: métricas de 14b-financas.js (mesma fonte da Capa e do módulo Financeiro)
   const sum=(l,k)=>l.reduce((s,r)=>s+(+r[k]||0),0);
   const yms=relYms(a,b);const nM=yms.length;const FMs=yms.map(ym=>finMetrics({ym,t0}));const FL=FMs[FMs.length-1];const mesL=ym=>fmtYm(ym);
@@ -133,17 +139,28 @@ function relBuild(){
     {k:'tl',t:'Agendados · próximos 30 dias',none:'Nada agendado para os próximos 30 dias.',items:svP.map(e=>({d:e.data,t:(e.tipo||'Consulta')+' · '+fn(e.pessoa),m:''}))}];
   // Negócios
   const eOk=id=>{const e=empById(id);return !e||ownerOk(e.executivo);};
-  const ob=obrList().filter(o=>eOk(o.empresa)&&!o.encerrada&&o.proxima);const obAt=ob.filter(o=>o.proxima<t0);const obPx=ob.filter(o=>o.proxima>=t0&&o.proxima<=addDays(t0,30));
+  /* Negócios: só o que é da secretaria (assinaturas, famílias, follow-ups, impressões, certificados e contratos); obrigações das empresas não entram (definido em 03/12/2026) */
   const dc=recs('neg-doc').filter(d=>eOk(d.empresa)&&d.status!=='Encerrado'&&d.vencimento&&d.vencimento<=addDays(t0,60));
   const en=id=>{const e=empById(id);return e?' · '+e.nome:'';};
-  const KO=k=>tk.filter(t=>t.kind===k&&isOpen(t));const nAss=KO('assinatura').length;
+  const tEmp=t=>{const v=taskEmp(t);return v==='todas'?'Todas as empresas':((empById(v)||{}).nome||'');};
+  const corpT=t=>rootOf(t.categoryId)!=='p-brd'&&sphereOf(t)!=='pessoal';
+  const NG={ass:tk.filter(t=>t.kind==='assinatura'),fam:tk.filter(t=>t.kind==='familia'),em:tk.filter(t=>t.kind==='email'&&corpT(t)),imp:tk.filter(t=>t.kind==='impressao')};
+  const ngD=x=>x.filter(t=>t.status==='concluido'&&inR(t.completedAt,a,b)),ngO=x=>x.filter(isOpen);
+  const famBase=t=>(t.fields||{}).contatoEm||localDayOf(t.createdAt)||t0;
+  const assO=ngO(NG.ass),famO=ngO(NG.fam),emO=ngO(NG.em);const assLate=assO.filter(t=>t.due&&t.due<t0),famLate=famO.filter(t=>dayBetween(famBase(t),t0)>=3),emLate=emO.filter(t=>t.due&&t.due<t0);
+  const impD=ngD(NG.imp);const copias=impD.reduce((x,t)=>x+(+((t.fields||{}).qtd)||0),0);
   const ce=empresasPessoais().filter(e=>ownerOk(e.executivo)&&e.certVenc&&e.certVenc<=addDays(t0,30));const ceLate=ce.filter(e=>e.certVenc<t0).length;
-  sec('Negócios',[['Obrigações atrasadas',obAt.length,obAt.length?'neg':''],['Obrigações em 30 dias',obPx.length],['Contratos vencidos ou em 60 dias',dc.length,dc.length?'warn':''],['Documentos aguardando assinatura',nAss,nAss?'warn':''],['Certificados digitais em 30 dias',ce.length,ceLate?'neg':ce.length?'warn':'',ceLate?ceLate+' vencido(s)':'']],
+  const ngKinds=new Set(['assinatura','familia','email','impressao','certificado']);const ngOutras=ngD(negTasks().filter(t=>taskExec(t)&&!ngKinds.has(t.kind)));
+  const ngPend=(o,l,lab)=>o.length?o.length+' '+lab+(l.length?' · '+l.length+' atrasada'+(l.length>1?'s':''):''):'nada pendente';
+  sec('Negócios',[['Assinaturas concluídas no período',ngD(NG.ass).length,'',ngPend(assO,assLate,assO.length>1?'pendentes':'pendente')],
+    ['Famílias atendidas no período',ngD(NG.fam).length,'',famO.length?famO.length+' aguardando retorno'+(famLate.length?' · '+famLate.length+' há 3 dias ou mais':''):'nenhuma aguardando'],
+    ['Follow-ups respondidos no período',ngD(NG.em).length,'',ngPend(emO,emLate,emO.length>1?'pendentes':'pendente')],
+    ['Impressões no período',impD.length,'',copias?copias+' cópias':''],
+    ['Certificados digitais em 30 dias',ce.length,ceLate?'neg':ce.length?'warn':'',ceLate?ceLate+' vencido(s)':'']],
     ['Item','Situação','Data'],
-    obAt.map(o=>[o.titulo+en(o.empresa),'Atrasada',brD(o.proxima)]).concat(obPx.map(o=>[o.titulo+en(o.empresa),'Próxima'+(o.categoria?' · '+o.categoria:''),brD(o.proxima)])).concat(dc.map(d=>[d.titulo+en(d.empresa),d.vencimento<t0?'Contrato vencido':'Contrato vence',brD(d.vencimento)])).concat(ce.map(e=>['Certificado digital · '+e.nome,e.certVenc<t0?'Vencido':'Vence',brD(e.certVenc)]))).go='neg';
-  {const pe={};obAt.concat(obPx).forEach(o=>{const k=(empById(o.empresa)||{}).nome||'Sem empresa';pe[k]=(pe[k]||0)+1;});dc.forEach(d=>{const k=(empById(d.empresa)||{}).nome||'Sem empresa';pe[k]=(pe[k]||0)+1;});
-   secs[secs.length-1].viz=[{k:'rank',t:'Obrigações e contratos por empresa',none:'Nenhuma pendência nas empresas.',rows:Object.entries(pe).sort((x,y)=>y[1]-x[1]).map(([l,v])=>({l,v,txt:String(v)}))},
-     {k:'tl',t:'Vencimentos · próximos 30 dias',none:'Nada vencendo nos próximos 30 dias.',items:obAt.concat(obPx).map(o=>({d:o.proxima,t:o.titulo,m:[(empById(o.empresa)||{}).nome,o.categoria].filter(Boolean).join(' · ')})).concat(dc.filter(d=>d.vencimento<=addDays(t0,30)).map(d=>({d:d.vencimento,t:d.titulo,m:'Contrato · '+((empById(d.empresa)||{}).nome||'')}))).concat(ce.map(e=>({d:e.certVenc,t:'Certificado digital',m:e.nome})))}];}
+    assO.map(t=>[(t.title||'')+(tEmp(t)?' · '+tEmp(t):''),'Assinatura · '+((t.fields||{}).etapa||'pendente'),t.due?'prazo '+brD(t.due):'']).concat(famO.map(t=>[(t.title||'')+(tEmp(t)?' · '+tEmp(t):''),'Família aguardando retorno','desde '+brD(famBase(t))])).concat(emO.map(t=>[(t.title||'')+(tEmp(t)?' · '+tEmp(t):''),'Follow-up de e-mail',t.due?'prazo '+brD(t.due):''])).concat(ce.map(e=>['Certificado digital · '+e.nome,e.certVenc<t0?'Vencido':'Vence',brD(e.certVenc)])).concat(dc.map(d=>[d.titulo+en(d.empresa),d.vencimento<t0?'Contrato vencido':'Contrato vence',brD(d.vencimento)]))).go='neg';
+  secs[secs.length-1].viz=[{k:'rank',t:'Concluído no período, por tipo',none:'Nada concluído em Negócios no período.',rows:[['Assinaturas',ngD(NG.ass).length],['Famílias atendidas',ngD(NG.fam).length],['Follow-ups de e-mail',ngD(NG.em).length],['Impressões',impD.length],['Outras demandas',ngOutras.length]].filter(r=>r[1]).sort((x,y)=>y[1]-x[1]).map(r=>({l:r[0],v:r[1],txt:String(r[1])}))},
+    {k:'tl',t:'Prazos e vencimentos · próximos 30 dias',none:'Nenhum prazo nos próximos 30 dias.',items:assO.filter(t=>t.due&&t.due<=addDays(t0,30)).map(t=>({d:t.due,t:t.title||'Assinatura',m:['Assinatura',tEmp(t)].filter(Boolean).join(' · ')})).concat(emO.filter(t=>t.due&&t.due<=addDays(t0,30)).map(t=>({d:t.due,t:t.title||'Follow-up',m:['Follow-up de e-mail',tEmp(t)].filter(Boolean).join(' · ')}))).concat(ce.map(e=>({d:e.certVenc,t:'Certificado digital',m:e.nome}))).concat(dc.filter(d=>d.vencimento<=addDays(t0,30)).map(d=>({d:d.vencimento,t:d.titulo,m:'Contrato · '+((empById(d.empresa)||{}).nome||'')})))}];
   // Boards
   const rr=recs('brd-reun').filter(r=>brdOwnerOk(r.board));const bn=id=>{const x=boardById(id);return x?' · '+x.nome:'';};
   const rrP=rr.filter(r=>inR(r.data,a,b)&&r.status!=='Cancelada');const rrN=rr.filter(r=>reunUp(r)&&r.data<=addDays(t0,30));
@@ -168,7 +185,7 @@ function relBuild(){
   {const ORD=['Operação','Financeiro','DP','Facilities','Saúde','Família e Viagens','Negócios','Conselhos e Programas'];secs.sort((x,y)=>ORD.indexOf(x.t)-ORD.indexOf(y.t));}
   // destaques
   const hl=[];if(atras.length)hl.push(atras.length+' demanda(s) atrasada(s) na Operação');if(vencI.length)hl.push(vencI.length+' pagamento(s) recorrente(s) vencido(s) e não pago(s)');if(sol.some(r=>r.venc&&r.venc<t0))hl.push('Pagamento(s) extraordinário(s) vencido(s)');
-  if(obAt.length)hl.push(obAt.length+' obrigação(ões) de empresa atrasada(s)');if(fd.some(docLate))hl.push('Documento(s) da família vencido(s)');
+  if(assLate.length)hl.push(assLate.length+' assinatura(s) atrasada(s)');if(famLate.length)hl.push(famLate.length+' família(s) aguardando retorno há 3 dias ou mais');if(fd.some(docLate))hl.push('Documento(s) da família vencido(s)');
   if(chOpen.length)hl.push(chOpen.length+' chamado(s) de Facilities em aberto');if(vg.length)hl.push(fmtMoney(sum(vg,'valor'))+' em gastos de viagem a reembolsar');
   // abertura do report: o que foi feito, precisa de você, próximos 30 dias
   const kv=(st,lb)=>{const x=secs.find(q=>q.t===st);const k=x&&x.kpis.find(q=>q[0]===lb);return k?k[1]:null;};
@@ -259,10 +276,15 @@ function relBuild(){
       [{t:'Agenda',head:['Pessoa','Tipo','Situação','Data'],w:[0.3,0.3,0.2,0.2],rows:svR.map(e=>[fn(e.pessoa),e.tipo||'Consulta','Realizado',brD(e.data)]).concat(svP.map(e=>[fn(e.pessoa),e.tipo||'Consulta','Agendado',brD(e.data)]))}]);
     /* Negócios */
     const enm=id=>{const e=empById(id);return e?e.nome:'–';};
-    area('Negócios',obAt.length+obPx.length+dc.length?[].concat(obAt.length?[R2(pl(obAt.length,'obrigação atrasada','obrigações atrasadas')),N('; ')]:[]).concat([B1(String(obPx.length)),N(' prevista(s) para os próximos 30 dias. ')]).concat(dc.length?[B1(pl(dc.length,'contrato vencido ou a vencer','contratos vencidos ou a vencer')),N(' em 60 dias.')]:[]):[N('Nada registrado no período.')],
-      obAt.length+obPx.length+dc.length?[obAt.length?pl(obAt.length,'obrigação atrasada','obrigações atrasadas'):'',obPx.length+' em 30 dias'].filter(Boolean).join(' · '):'Nada no período',
-      [{t:'Obrigações',head:['Obrigação','Empresa','Situação','Data'],w:[0.4,0.24,0.18,0.18],rows:obAt.map(o=>[o.titulo||'',enm(o.empresa),'Atrasada',brD(o.proxima)]).concat(obPx.map(o=>[o.titulo||'',enm(o.empresa),'Próxima',brD(o.proxima)]))},
-       {t:'Contratos',head:['Contrato','Empresa','Situação','Vencimento'],w:[0.4,0.24,0.18,0.18],rows:dc.map(d=>[d.titulo||'',enm(d.empresa),d.vencimento<t0?'Vencido':'A vencer',brD(d.vencimento)])}]);
+    {const nA=ngD(NG.ass).length,nF=ngD(NG.fam).length,nE=ngD(NG.em).length;const fz=[];if(nA)fz.push([B1(pl(nA,'assinatura concluída','assinaturas concluídas'))]);if(nF)fz.push([B1(pl(nF,'família atendida','famílias atendidas'))]);if(nE)fz.push([B1(pl(nE,'follow-up respondido','follow-ups respondidos'))]);if(impD.length)fz.push([B1(pl(impD.length,'impressão','impressões'))]);
+     const fr=fz.length?[N('Foram ')].concat(jseg(fz)).concat([N('. ')]):[];
+     if(assO.length||famO.length)fr.push(N('Seguem '),...jseg([assO.length?[B1(pl(assO.length,'assinatura pendente','assinaturas pendentes'))]:null,famO.length?[B1(pl(famO.length,'família aguardando retorno','famílias aguardando retorno'))]:null].filter(Boolean)),N('. '));
+     if(assLate.length)fr.push(R2(pl(assLate.length,'assinatura atrasada','assinaturas atrasadas')),N('. '));
+     if(ce.length)fr.push(B1(pl(ce.length,'certificado digital vence','certificados digitais vencem')),N(' em até 30 dias.'));
+     if(!fr.length)fr.push(N('Nada registrado no período.'));
+     area('Negócios',fr,[nA+nF+nE?(nA+nF+nE)+' concluído(s)':'',assO.length?pl(assO.length,'assinatura pendente','assinaturas pendentes'):''].filter(Boolean).join(' · ')||'Nada no período',
+      [{t:'Em aberto',head:['Item','Empresa','Situação','Data'],w:[0.4,0.24,0.18,0.18],rows:assO.map(t=>[t.title||'',tEmp(t)||'–','Assinatura',t.due?brD(t.due):'–']).concat(famO.map(t=>[t.title||'',tEmp(t)||'–','Família aguardando',brD(famBase(t))])).concat(emO.map(t=>[t.title||'',tEmp(t)||'–','Follow-up',t.due?brD(t.due):'–']))},
+       {t:'Certificados e contratos',head:['Item','Empresa','Situação','Data'],w:[0.4,0.24,0.18,0.18],rows:ce.map(e=>['Certificado digital',e.nome,e.certVenc<t0?'Vencido':'A vencer',brD(e.certVenc)]).concat(dc.map(d=>[d.titulo||'',(empById(d.empresa)||{}).nome||'–',d.vencimento<t0?'Vencido':'A vencer',brD(d.vencimento)]))}]);}
     /* Conselhos e Programas */
     const bnm=id=>{const x=boardById(id);return x?x.nome:'–';};
     area('Conselhos e Programas',rrP.length+rrN.length+evP.length+evN.length?[B1(pl(rrP.length,'reunião','reuniões')),N(' no período'),N(evP.length?' e ':'. '),...(evP.length?[B1(pl(evP.length,'evento','eventos')),N('. ')]:[]),N('Nos próximos 30 dias: '),B1(pl(rrN.length,'reunião','reuniões')),N(evN.length?' e '+pl(evN.length,'evento','eventos')+'.':'.')]:[N('Nada registrado no período.')],
@@ -284,8 +306,8 @@ function relBuild(){
     RB.pagar.items.filter(r=>r.venc&&r.venc<t0).forEach(r=>A((r.descr||'Reembolso')+(r.pessoa?', '+r.pessoa:''),'Financeiro','Reembolso a pagar vencido',r.venc,mv0(r.valor)));
     EM.items.filter(x=>x.r.prevista&&x.r.prevista<t0).forEach(x=>A((x.r.razao||'Empréstimo')+', '+(x.r.titular||'Leticia'),'Financeiro','Empréstimo vencido',x.r.prevista,fmtMoney(x.v)));
     CA.cards.filter(cc=>cc.status==='Vencida').forEach(cc=>A('Fatura '+cc.cartao+(cc.titular?', '+cc.titular:''),'Financeiro','Fatura vencida',cc.venc,cc.total==null?'Sem valor':fmtMoney(cc.total)));
-    obAt.forEach(o=>A((o.titulo||'')+', '+enm(o.empresa),'Negócios','Obrigação atrasada',o.proxima,null));
-    dc.filter(d=>d.vencimento<t0).forEach(d=>A((d.titulo||'')+', '+enm(d.empresa),'Negócios','Contrato vencido',d.vencimento,null));
+    assLate.forEach(t=>A((t.title||'')+(tEmp(t)?', '+tEmp(t):''),'Negócios','Assinatura atrasada',t.due,null));
+    dc.filter(d=>d.vencimento<t0).forEach(d=>A((d.titulo||'')+', '+((empById(d.empresa)||{}).nome||''),'Negócios','Contrato vencido',d.vencimento,null));
     venc.filter(r=>r.proxima<t0).forEach(r=>A(r.titulo||'','Facilities','Vencimento em atraso',r.proxima,null));
     chOpen.filter(t=>t.due&&t.due<t0).forEach(t=>A(t.title||'','Facilities','Chamado atrasado',t.due,null));
     fd.filter(docLate).forEach(d=>A((d.tipo||'Documento')+', '+(fn(d.pessoa)||''),'Família','Documento vencido',d.validade,null));
@@ -332,12 +354,27 @@ function relViz(v){const t0=todayISO();const MAX=8;let b='';
     b=v.items.length?'<div class="gt">'+v.items.map(x=>{const l=pos(x.d0),r=pos(x.d1);return '<div class="gt-row" title="'+esc(x.t+': '+brD(x.d0)+(x.d1!==x.d0?' a '+brD(x.d1):''))+'"><span class="gt-l">'+esc(x.t)+'<small>'+brD(x.d0).slice(0,5)+(x.d1!==x.d0?' a '+brD(x.d1).slice(0,5):'')+'</small></span><span class="gt-track">'+ticks.map(d=>'<i class="gt-tk" style="left:'+pos(d)+'%"></i>').join('')+tod+'<i class="gt-bar'+(x.d1<t0?' past':'')+'" style="left:'+l+'%;width:'+Math.max(1.5,r-l)+'%"></i></span></div>';}).join('')+
       '<div class="gt-row gt-ax"><span></span><span class="gt-track ax">'+(pos(t0)>12?'<span style="left:0">'+brD(v.g0).slice(0,5)+'</span>':'')+ticks.map(d=>'<span style="left:'+pos(d)+'%">'+REL_MES[+d.slice(5,7)-1]+'</span>').join('')+'<span class="gt-hj" style="left:'+pos(t0)+'%">hoje</span></span></div></div>':'';}
   return '<div class="rv"><h4>'+esc(v.t)+'</h4>'+(b||'<p class="hint">'+esc(v.none||'Nada a mostrar.')+'</p>')+'</div>';}
-/* Barra da Operação (formato que vinha da Capa): demandas em aberto por etapa e concluídas no período */
-const REL_OPC={nova:'#7FB8A5',andamento:'#E58FAE',aguardando:'#C2588A',concluido:'#3F7A5F'};
-function relOpBar(B){const tot=B.segs.reduce((x,s)=>x+s[2],0)||1;
-  return '<div class="card rel-opc"><div class="bar-st op-bar" title="Demandas em aberto por etapa e concluídas no período">'+B.segs.map(([k,l,v])=>v?'<i style="width:'+(v/tot*100)+'%;background:'+REL_OPC[k]+'" title="'+esc(l)+': '+v+'"></i>':'').join('')+'</div>'+
-    '<div class="kv op-kv">'+B.segs.map(([k,l,v])=>'<div><span><i style="background:'+REL_OPC[k]+'"></i>'+esc(l)+'</span><b>'+v+'</b></div>').join('')+'</div>'+
-    '<div class="foot"><span>'+B.open+' em aberto agora'+(B.late?' · <b class="neg">'+B.late+' atrasada'+(B.late>1?'s':'')+'</b>':' · nenhuma atrasada')+'</span></div></div>';}
+/* Operação: faixa de resumo, ritmo e quadro por área */
+const REL_OPC={nova:'#7FB8A5',andamento:'#E58FAE',aguardando:'#C2588A'};
+function relOpStack(o,mx){return ['nova','andamento','aguardando'].map(k=>o[k]?'<i style="width:'+(o[k]/mx*100)+'%;background:'+REL_OPC[k]+'" title="'+esc(ST[k]+': '+o[k])+'"></i>':'').join('');}
+function relOp(O){
+  const cic=O.ciclo==null?'—':O.ciclo===0?'mesmo dia':String(O.ciclo).replace('.',',');
+  const st={};O.st.forEach(x=>st[x[0]]=x[2]);
+  let h='<div class="rv op-sum"><div class="os-n">'+
+    '<div><span>Entraram</span><b>'+O.e+'</b><small>no período</small></div>'+
+    '<div><span>Concluídas</span><b>'+O.c+'</b><small>no período</small></div>'+
+    '<div><span>Em aberto</span><b>'+O.open+'</b><small>agora</small></div>'+
+    '<div><span>Atrasadas</span><b class="'+(O.late?'neg':'')+'">'+O.late+'</b><small>agora</small></div>'+
+    '<div><span>Ciclo médio</span><b>'+cic+'</b><small>'+(O.ciclo==null||O.ciclo===0?'para concluir':O.ciclo===1?'dia útil para concluir':'dias úteis para concluir')+'</small></div></div>'+
+    '<div class="os-bar"><div class="bar-st op-bar">'+relOpStack(st,O.open||1)+'</div><div class="os-lg">'+O.st.map(([k,l,v])=>'<span><i style="background:'+REL_OPC[k]+'"></i>'+esc(l)+' <b>'+v+'</b></span>').join('')+'</div></div></div>';
+  /* ritmo */
+  const mx=Math.max(1,...O.bk.map(x=>Math.max(x.e,x.c)));
+  const cols=O.bk.map(x=>'<div class="rc-c'+(x.fut?' fut':'')+'" title="'+esc((O.daily?'Dia ':'Semana de ')+brD(x.d0)+(x.d1!==x.d0?' a '+brD(x.d1):'')+': '+x.e+' entrada(s), '+x.c+' concluída(s)')+'"><div class="rc-b"><i class="e" style="height:'+(x.e/mx*100)+'%"><em>'+(x.e||'')+'</em></i><i class="c" style="height:'+(x.c/mx*100)+'%"><em>'+(x.c||'')+'</em></i></div><span>'+esc(x.l)+'</span></div>').join('');
+  h+='<div class="rel-viz"><div class="rv"><div class="rv-h"><h4>Ritmo '+(O.daily?'por dia':'por semana')+'</h4><span class="rc-lg"><span><i class="e"></i>Entraram</span><span><i class="c"></i>Concluídas</span></span></div>'+(O.e+O.c?'<div class="rc">'+cols+'</div>':'<p class="hint">Nenhuma demanda entrou ou foi concluída no período.</p>')+'</div>';
+  /* por área */
+  const mo=Math.max(1,...O.cats.map(x=>x.nova+x.andamento+x.aguardando));
+  h+='<div class="rv"><h4>Por área</h4>'+(O.cats.length?'<div class="oc oc-h"><span>Categoria</span><span>Em aberto por etapa</span><span>Concluídas</span><span>Atrasadas</span></div>'+O.cats.map(x=>{const n=x.nova+x.andamento+x.aguardando;return '<div class="oc"><span class="oc-l">'+esc(x.l)+'</span><span class="oc-b"><span class="bar-st op-bar">'+relOpStack(x,mo)+'</span><b>'+n+'</b></span><span class="oc-v">'+x.c+'</span><span class="oc-v'+(x.late?' neg':' nil')+'">'+(x.late||'–')+'</span></div>';}).join(''):'<p class="hint">Nenhuma demanda em aberto ou concluída.</p>')+'</div></div>';
+  return h;}
 function renderRel(){
   const el=$('#v-rel');if(!el)return;const R=relBuild();
   let h='<div class="wrap"><div class="hello"><div><h2>Relatórios</h2><p>'+esc(relScopeLabel())+' · '+brD(R.a)+' a '+brD(R.b)+'</p></div></div>';
@@ -351,9 +388,9 @@ function renderRel(){
     '<div class="h3c"><h4>'+esc(Hh.pT)+'</h4>'+(Hh.precisa.length?'<ul>'+Hh.precisa.slice(0,8).map(li).join('')+'</ul>':'<p class="h3ok">'+esc(Hh.pNo)+'</p>')+'</div>'+
     '<div class="h3c"><h4>Próximos 30 dias</h4>'+(Hh.prox.length?'<ul>'+Hh.prox.slice(0,8).map(li).join('')+'</ul>'+(Hh.prox.length>8?'<p class="hint">+ '+(Hh.prox.length-8)+' na agenda</p>':''):'<p class="hint">Nada agendado.</p>')+'</div></div>';}
   h+='<div class="sec-h rel-grp"><h3>Por área</h3><span class="hint">Entradas e conclusões contam no período escolhido; “agora” e “próximos dias” mostram a situação de hoje.</span></div>';
-  R.secs.forEach(s=>{const ks=s.bar?s.kpis.filter(k=>k[0]!=='Concluídas no período'&&k[0]!=='Em aberto agora'):s.kpis;
-    h+='<section class="rel-area"><div class="sec-h"><h3>'+esc(s.t)+'</h3>'+'<span class="rel-lk">'+(s.bar?'<button class="sec-link" data-op-rep>Relatório detalhado ›</button>':'')+(s.go?'<button class="sec-link" data-go="'+s.go+'">Abrir '+esc(s.t)+' ›</button>':'')+'</span></div>'+
-      '<div class="kpis'+(s.bar?' rel-op':'')+'">'+(s.bar?relOpBar(s.bar):'')+ks.map(k=>kpi(k[0],esc(String(k[1])),k[2]||'',k[3]?esc(k[3]):'')).join('')+'</div>'+
+  R.secs.forEach(s=>{const ks=s.kpis;
+    h+='<section class="rel-area"><div class="sec-h"><h3>'+esc(s.t)+'</h3>'+'<span class="rel-lk">'+(s.op?'<button class="sec-link" data-op-rep>Relatório detalhado ›</button>':'')+(s.go?'<button class="sec-link" data-go="'+s.go+'">Abrir '+esc(s.t)+' ›</button>':'')+'</span></div>'+
+      (s.op?relOp(s.op):'<div class="kpis">'+ks.map(k=>kpi(k[0],esc(String(k[1])),k[2]||'',k[3]?esc(k[3]):'')).join('')+'</div>')+
       (s.viz?'<div class="rel-viz">'+s.viz.map(relViz).join('')+'</div>':'')+
       '<details class="rel-det"><summary>Lista completa'+(s.rows.length?' ('+s.rows.length+')':'')+'</summary>'+(s.note?'<p class="hint rel-note">'+esc(s.note)+'</p>':'')+relHtmlTable(s)+'</details></section>';});
   h+='<p class="hint">Todo dia 1º, às 7h54, um relatório do mês anterior (Fernando, Leticia e os dois) é salvo automaticamente na pasta 11 Relatórios do Drive.</p></div>';
