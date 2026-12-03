@@ -934,7 +934,3 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 #v-capa .capa2>div:first-child .sec-h .cnt{background:#FBE3E5;color:#B3262F}
 #v-capa .capa2>div:last-child .sec-h .cnt{background:var(--accent-soft);color:var(--accent)}
 #v-capa .list li.day-sep.today .d{color:var(--accent)}
-/* Capa: tipo com a cor da área, sem fundo (03/12/2026) — mesma área, mesma cor nas duas colunas */
-#v-capa .item.cl .ck{font-weight:500}
-#v-capa .item.cl .ck.m-fin{color:#2E7F8F}#v-capa .item.cl .ck.m-sec{color:#5A62A8}#v-capa .item.cl .ck.m-sau{color:#B4567A}#v-capa .item.cl .ck.m-dp{color:#B0563F}#v-capa .item.cl .ck.m-fam{color:#A8722A}
-#v-capa .item.cl .ck.m-via{color:#5F8A3A}#v-capa .item.cl .ck.m-fac{color:#4F8A6A}#v-capa .item.cl .ck.m-brd{color:#8A4E7E}#v-capa .item.cl .ck.m-age{color:#7A5FB0}#v-capa .item.cl .ck.m-neg{color:#9A7A1E}
