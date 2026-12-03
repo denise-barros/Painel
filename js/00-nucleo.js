@@ -250,7 +250,7 @@ function compute(hz){
   open.forEach(t=>{
     if(t.kind==='certificado')return; // o certificado já avisa sozinho (Negócios), sem repetir a demanda de renovação
     if(t.due&&t.due<t0)attention.push({sev:'bad',kind:'Demanda',title:t.title||'(sem título)',meta:[t.executive?['',EXEC[t.executive]]:null,sphereTag(t),['bad','Atrasada desde '+fmtDate(t.due)]],right:'#'+(t.num||''),go:'sec',sort:t.due});
-    else if(t.status==='aguardando'&&!t.due&&t.waitingSince&&daysBetween(t.waitingSince,new Date())>=S.staleDays)attention.push({sev:'warn',kind:'Demanda',title:t.title||'(sem título)',meta:[t.executive?['',EXEC[t.executive]]:null,sphereTag(t),['warn','Aguardando há '+daysBetween(t.waitingSince,new Date())+' dias'],t.waitingFor?['', 'De: '+t.waitingFor]:null],right:'#'+(t.num||''),go:'sec',sort:'1'});
+    else if(t.status==='aguardando'&&(t.priority==='alta'||t.priority==='critica')&&t.due&&t.due<=addDays(t0,3))attention.push({sev:'warn',kind:'Demanda',title:t.title||'(sem título)',meta:[t.executive?['',EXEC[t.executive]]:null,sphereTag(t),['warn','Aguardando · prioridade '+(t.priority==='critica'?'crítica':'alta')],t.waitingFor?['', 'De: '+t.waitingFor]:null],right:'#'+(t.num||''),go:'sec',sort:t.due}); // aguardando só pede atenção se for prioridade alta/crítica e o prazo estiver perto (3 dias)
     /* Próximos 3 dias: só o módulo e o primeiro nome do executivo (sem "Demanda" e sem o caminho inteiro da categoria) */
     if(t.due&&t.due>=t0&&t.due<=horizon)upcoming.push({date:t.due,kind:String(catLabel(t)||'Demanda').split(' › ')[0],title:t.title||'(sem título)',meta:[t.executive&&!S.exec?['',EXEC[t.executive].split(' ')[0]]:null],right:'',go:'sec',sev:(t.priority==='alta'||t.priority==='critica')?'bad':'info'});
   });
