@@ -871,22 +871,15 @@ table th,table td{text-align:center!important}
 .qh:hover,.qh:focus{color:var(--ink);border-color:var(--muted);outline:none}
 .qh-tip{position:fixed;z-index:9999;max-width:300px;padding:9px 12px;border-radius:10px;background:var(--ink);color:var(--surface);font-size:12px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.18);pointer-events:none;white-space:normal;text-align:left}
 .rel-pulse{margin-bottom:28px}
-/* Capa: duas colunas de mesma largura e altura; embaixo, o Pulso da Operação em faixa */
-#v-capa .op-band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 28px;align-items:center;margin:0}
-#v-capa .op-band .op-bar{grid-column:1/-1}
-#v-capa .op-band .op-kv{grid-template-columns:repeat(4,minmax(0,1fr));grid-column:2;grid-row:2;margin:0}
-#v-capa .op-band .foot{grid-column:1;grid-row:2;margin:0;border:0;padding:0}
-@media (max-width:760px){#v-capa .op-band{grid-template-columns:minmax(0,1fr)}#v-capa .op-band .op-kv{grid-column:1;grid-row:auto;grid-template-columns:repeat(2,minmax(0,1fr))}#v-capa .op-band .foot{grid-row:auto}}
+/* Capa: duas colunas de mesma largura e altura */
 #v-capa .grid2.capa2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
 @media (max-width:900px){#v-capa .grid2.capa2{grid-template-columns:minmax(0,1fr)}}
 #v-capa .capa2>div{display:flex;flex-direction:column;min-width:0}
-#v-capa .capa-box{height:min(520px,calc(100vh - 360px));min-height:300px;max-height:none;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow-y:auto;scrollbar-gutter:auto}
+#v-capa .capa-box{height:min(640px,calc(100vh - 230px));min-height:300px;max-height:none;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow-y:auto;scrollbar-gutter:auto}
 #v-capa .capa-box>.list{border:0;border-radius:0;background:transparent}
 @media (max-width:900px){#v-capa .capa-box{height:auto;max-height:520px;min-height:0}}
 #v-capa .list li.day-sep{display:flex;gap:8px;padding:9px 14px 7px;background:var(--sunk);font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}
 #v-capa .list li.day-sep .d{color:var(--ink)}
-#v-capa .op-card{width:100%;text-align:left}
-#v-capa .op-card .op-kv{margin-top:4px}
 /* Conselhos e Programas: abas e Ritmo das reuniões */
 #v-brd .brd-tabs{margin:-4px 0 4px}
 .rt-wrap{padding:0;overflow-x:auto}
