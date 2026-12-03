@@ -897,3 +897,26 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 .rt-dot:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rt-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);padding:10px 14px;border-top:1px solid var(--line)}
 .rt-leg span{display:inline-flex;gap:6px;align-items:center}.rt-leg .rt-dot{cursor:default}
+
+/* Capa: uma linha por item (03/12/2026) */
+#v-capa .item.cl{padding:9px 14px 9px 0;gap:12px}
+#v-capa .item.cl .ln{display:flex;align-items:baseline;gap:12px;min-width:0}
+#v-capa .item.cl .ck{flex:none;width:92px;display:inline-flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-capa .item.cl .ck i{width:7px;height:7px;border-radius:50%;flex:none;background:var(--faint)}
+#v-capa .item.cl .tx{min-width:0;display:flex;align-items:baseline;gap:8px;overflow:hidden}
+#v-capa .item.cl .tt{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 0 auto;max-width:100%}
+#v-capa .item.cl .why{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 0}
+#v-capa .item.cl .rr{flex-direction:row;align-items:baseline;gap:14px}
+#v-capa .item.cl .rr b{font-weight:500}
+#v-capa .item.cl .rr small{min-width:46px;text-align:right;font-size:11px}
+#v-capa .item.cl .rr small.late{color:var(--neg);font-weight:600}
+#v-capa .item.cl:hover .tt{text-decoration:underline}
+#v-capa .item.cl .ck.m-fin i{background:#3E968A}#v-capa .item.cl .ck.m-dp i{background:#E0789E}#v-capa .item.cl .ck.m-fac i{background:#7FB89C}#v-capa .item.cl .ck.m-neg i{background:#C9A24A}#v-capa .item.cl .ck.m-sau i{background:#EFA0B4}
+#v-capa .item.cl .ck.m-sec i{background:#6F9FB8}#v-capa .item.cl .ck.m-age i{background:#9C8AC7}#v-capa .item.cl .ck.m-brd i{background:#C2588A}#v-capa .item.cl .ck.m-fam i{background:#E8A87C}#v-capa .item.cl .ck.m-via i{background:#8AAE5C}
+#v-capa .list li.day-sep.today{background:var(--ink);color:var(--surface)}
+#v-capa .list li.day-sep.today .d{color:var(--surface)}
+#v-capa .att-li .item.cl{padding-right:84px}
+.att-acts{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:6px}
+.att-acts .att-ok{position:static;transform:none}
+.att-ok.snz:hover{background:var(--sunk);color:var(--ink);border-color:var(--muted)}
+@media (max-width:600px){#v-capa .item.cl .ck{width:auto;font-size:0;gap:0}#v-capa .item.cl .why{display:none}}
