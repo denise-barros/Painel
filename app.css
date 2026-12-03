@@ -875,10 +875,8 @@ table th,table td{text-align:center!important}
 .rel-area{margin-top:20px}
 .rel-area .sec-h .rel-lk{margin-left:auto;display:flex;gap:16px}.rel-area .sec-h .rel-lk .sec-link{margin-left:0}
 .rel-area .kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:8px}
-.rel-area .kpis.rel-op{grid-template-columns:minmax(0,2.4fr) repeat(3,minmax(0,1fr))}
-.rel-opc{padding:12px 14px;gap:9px;border-radius:14px}.rel-opc .op-kv{grid-template-columns:repeat(4,minmax(0,1fr))}
 .rel-note{margin:0 2px 8px}
-@media (max-width:760px){.rel-area .kpis.rel-op{grid-template-columns:repeat(3,minmax(0,1fr))}.rel-opc{grid-column:1/-1}.rel-opc .op-kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* Capa: duas colunas de mesma largura e altura */
 #v-capa .grid2.capa2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
 @media (max-width:900px){#v-capa .grid2.capa2{grid-template-columns:minmax(0,1fr)}}
@@ -1023,3 +1021,29 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 .gt-ax .ax span:first-child{transform:none}.gt-ax .ax .gt-hj{color:#DB4479;font-weight:600}
 .rel-det{margin-top:2px}.rel-det summary{cursor:pointer;font-size:11px;font-weight:600;color:#3F7A62;padding:4px 2px;width:max-content}
 .rel-det[open] summary{margin-bottom:6px}
+/* Relatórios · Operação: faixa de resumo, ritmo e por área (03/12/2026) */
+.op-sum{margin-bottom:12px;display:flex;flex-direction:column;gap:14px}
+.os-n{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.os-n>div{padding:0 16px;border-left:1px solid var(--line);min-width:0}.os-n>div:first-child{border-left:0;padding-left:0}
+.os-n span{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.os-n b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0 1px}.os-n b.neg{color:#DB4479}
+.os-n small{display:block;font-size:10.5px;color:var(--muted)}
+.os-bar{display:flex;flex-direction:column;gap:7px}.os-bar .op-bar{height:10px}
+.os-lg{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.os-lg b{color:var(--ink);font-weight:700;margin-left:2px}
+.os-lg i,.rc-lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.rv-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}.rv-h h4{margin:0;flex:1}
+.rc-lg{display:flex;gap:12px;font-size:10.5px;color:var(--muted)}.rc-lg i.e{background:#B9D8CA}.rc-lg i.c{background:#3F7A5F}
+.rc{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:14px}
+.rc-c{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:stretch;gap:5px;cursor:default}
+.rc-b{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;border-bottom:1px solid var(--line-strong)}
+.rc-b i{position:relative;flex:1;max-width:18px;border-radius:4px 4px 0 0;min-height:0}.rc-b i.e{background:#B9D8CA}.rc-b i.c{background:#3F7A5F}
+.rc-b i em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums;padding-bottom:1px}
+.rc-c span{font-size:9.5px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-c.fut{opacity:.4}.rc-c:hover .rc-b{background:var(--sunk)}
+.oc{display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr) 72px 64px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:11.5px}.oc:last-child{border-bottom:0}
+.oc-h{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:0}
+.oc-h span:nth-child(n+3),.oc-v{text-align:center}
+.oc-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oc-b{display:flex;align-items:center;gap:8px}.oc-b .op-bar{flex:1;height:8px;background:var(--sunk)}.oc-b b{font-weight:600;font-variant-numeric:tabular-nums;min-width:18px;text-align:right}
+.oc-v{font-variant-numeric:tabular-nums;font-weight:600}.oc-v.neg{color:#DB4479}.oc-v.nil{color:var(--faint);font-weight:400}
+@media (max-width:760px){.os-n{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}.os-n>div:nth-child(4){border-left:0;padding-left:0}}
