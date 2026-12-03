@@ -26,8 +26,9 @@ Object.assign(REC,{
     {k:'situacao',l:'Situação',opts:['Em uso','Suspenso']},
     {k:'proximaCompra',l:'Próxima compra',t:'date',req:true,def:()=>todayISO()},
     {k:'intervaloDias',l:'Comprar a cada (dias)',t:'num',def:()=>30},
-    {k:'receitaData',l:'Data da receita',t:'date'},
-    {k:'receitaValidade',l:'Receita válida até',t:'date'},
+    {k:'precisaReceita',l:'Precisa de receita?',opts:['Sim','Não']},
+    {k:'receitaValidade',l:'Receita válida até',t:'date',hint:'O Painel cria a demanda “Pedir receita” 10 dias antes de vencer.'},
+    {k:'medico',l:'Médico que receita',ref:'medicos'},
     {k:'farmacia',l:'Onde comprar'},
     {k:'obs',l:'Observações',long:true},
     {k:'anexos',l:'Receitas',t:'files'}]},
@@ -76,6 +77,8 @@ const evUpcoming=e=>e.status==='Agendado'&&e.data&&e.data>=todayISO();
 const evPastPending=e=>e.status==='Agendado'&&e.data&&e.data<todayISO();
 const retornoDue=e=>e.status==='Realizado'&&e.retornoEm&&!e.retornoAgendado;
 const medActive=m=>(m.situacao||'Em uso')==='Em uso';
+const medPedeRec=m=>medActive(m)&&m.precisaReceita!=='Não';
+const MED_REC_AVISO=10; // dias de antecedência para pedir a receita
 const medRepor=m=>medActive(m)&&m.proximaCompra&&m.proximaCompra<=addDays(todayISO(),5);
 function finReembFor(p){const n=String(p.nome||'').toLowerCase();if(!n)return [];return S.fin['reemb-med'].filter(r=>String(r.paciente||'').toLowerCase().includes(n.split(' ')[0])||(p.grupo==='Executivo'&&String(r.titular||'').toLowerCase()===n.split(' ')[0]&&!r.paciente));}
 
@@ -139,9 +142,13 @@ function sauHist(ev){
 }
 function sauMed(meds){
   const t0=todayISO();const rows=meds.slice().sort((a,b)=>(medActive(a)?0:1)-(medActive(b)?0:1)||String(a.proximaCompra||'9').localeCompare(String(b.proximaCompra||'9')));
-  if(!rows.length)return '<ul class="list"><li><div class="empty"><b>Nenhum medicamento de uso contínuo</b>Cadastre para receber o aviso de reposição na Capa.</div></li></ul>';
-  return '<ul class="list">'+rows.map(m=>{const p=personById(m.pessoa);const act=medActive(m);const late=act&&m.proximaCompra&&m.proximaCompra<t0;const soon=medRepor(m);const recAte=medRecAte(m);const recV=recAte&&recAte<=addDays(t0,15);
-    return '<li><div class="item '+(!act?'':late?'bad':soon?'warn':'ok')+'"><span class="sev"></span><button class="item-main" data-rec="sau-med:'+esc(m.id)+'"><span class="tt">'+esc(m.nome)+(S.sauP?'':' · '+esc(p?p.nome.split(' ')[0]:'—'))+'</span><span class="mm">'+(m.posologia?'<span class="tag">'+esc(m.posologia)+'</span>':'')+(act?'<span class="tag '+(late?'bad':soon?'warn':'')+'">Comprar '+esc(fmtDate(m.proximaCompra))+'</span>':'<span class="tag">Suspenso</span>')+(recAte?'<span class="tag '+(recV?'warn':'')+'">'+(m.receitaData?'Receita de '+esc(fmtDateFull(m.receitaData))+' · ':'')+(recAte<t0?'venceu ':'vale até ')+esc(fmtDateFull(recAte))+'</span>':'')+(m.farmacia?'<span class="tag">'+esc(m.farmacia)+'</span>':'')+filesHtml(m.anexos)+'</span></button><span class="rr">'+(act?'<button class="btn sm" data-comprou="'+esc(m.id)+'">Comprei</button>':'')+'</span></div></li>';}).join('')+'</ul>';
+  if(!rows.length)return '<ul class="list"><li><div class="empty"><b>Nenhum medicamento de uso contínuo</b>Use o botão “Medicamento” no topo para cadastrar o primeiro e receber os avisos de compra e de receita.</div></li></ul>';
+  const tone=(d,warnAte)=>!d?'':d<t0?'bad':d<=warnAte?'warn':'';
+  return '<div class="tbl-wrap med-tbl"><table><thead><tr><th>Medicamento</th>'+(S.sauP?'':'<th>Pessoa</th>')+'<th>Próxima compra</th><th>Receita válida até</th><th>Médico que receita</th><th>Ações</th></tr></thead><tbody>'+rows.map(m=>{const p=personById(m.pessoa);const act=medActive(m);const ate=medRecAte(m);
+    const cmp=!act?'<span class="mt-off">Suspenso</span>':m.proximaCompra?'<span class="mt-d '+tone(m.proximaCompra,addDays(t0,3))+'">'+esc(fmtDateFull(m.proximaCompra))+'</span>':'–';
+    const rec=!act?'–':m.precisaReceita==='Não'?'<span class="mt-off">Não precisa</span>':ate?'<span class="mt-d '+tone(ate,addDays(t0,MED_REC_AVISO))+'">'+esc(fmtDateFull(ate))+'</span>':'<span class="mt-off">Não informada</span>';
+    return '<tr data-rec="sau-med:'+esc(m.id)+'" tabindex="0" class="'+(act?'':'mt-susp')+'"><td class="nm">'+esc(m.nome)+(m.posologia?'<small class="mt-sub">'+esc(m.posologia)+'</small>':'')+'</td>'+(S.sauP?'':'<td>'+esc(p?p.nome.split(' ')[0]:'—')+'</td>')+'<td>'+cmp+'</td><td>'+rec+'</td><td>'+esc(m.medico?refName('medicos',m.medico):'')+'</td>'+
+      '<td class="mt-act">'+(act?'<button class="btn sm" data-comprou="'+esc(m.id)+'">Comprei</button>'+(medPedeRec(m)?'<button class="btn sm" data-receita-nova="'+esc(m.id)+'">Receita nova</button>':''):'')+'</td></tr>';}).join('')+'</tbody></table></div>';
 }
 function sauMedicos(){
   const t0=todayISO();const list=S.cad.medicos.filter(m=>!S.sauP||(Array.isArray(m.pacientes)&&m.pacientes.includes(S.sauP)));
@@ -173,9 +180,48 @@ async function lancarReemb(id){
   try{const ref=S.db.collection('abas/reemb-med/linhas').doc();await ref.set(row);await S.db.collection('sau-ev').doc(id).update({reembolso:'Lançado no Financeiro',finReembId:ref.id,atualizadoEm:new Date().toISOString()});toast('Reembolso lançado no Financeiro como Pendente'+(tit?'':'. Escolha o titular lá.'));}
   catch(err){toast('Não foi possível lançar agora. Tente de novo em instantes.');}
 }
-async function comprou(id){
-  const m=recs('sau-med').find(x=>x.id===id);if(!m||!S.db)return;const n=Math.max(1,+m.intervaloDias||30);const t0=todayISO();
-  const prox=addDays(t0,n);const hist=(Array.isArray(m.compras)?m.compras:[]).concat([t0]).slice(-24);
+/* Comprei: pergunta a data (hoje por padrão) e calcula a próxima compra */
+function comprouForm(id){const m=recs('sau-med').find(x=>x.id===id);if(!m)return;const n=Math.max(1,+m.intervaloDias||30);
+  drawerShell('Registrar compra · '+m.nome,'<div class="fld"><label for="cmp-d">Data da compra</label><input id="cmp-d" type="date" value="'+todayISO()+'" max="'+todayISO()+'"><span class="hint">A próxima compra fica para '+n+' dias depois desta data.</span></div>',
+    '<span class="grow"></span><button class="btn" data-close>Cancelar</button><button class="btn primary" data-comprou-ok="'+esc(id)+'">Registrar compra</button>');}
+/* Recebi receita nova: registra a nova validade (a receita em si vai no campo Receitas da ficha, que salva no Drive) */
+function receitaForm(id){const m=recs('sau-med').find(x=>x.id===id);if(!m)return;const cur=medRecAte(m);
+  drawerShell('Receita nova · '+m.nome,'<div class="fld"><label for="rec-v">Receita válida até</label><input id="rec-v" type="date" value="'+esc(cur&&cur>todayISO()?cur:addDays(todayISO(),Math.max(30,+m.intervaloDias||30)))+'"></div><p class="hint">Para guardar a receita, abra a ficha do remédio e anexe no campo Receitas (vai para a pasta Receitas no Drive).</p>',
+    '<button class="btn" data-rec="sau-med:'+esc(id)+'">Abrir a ficha</button><span class="grow"></span><button class="btn" data-close>Cancelar</button><button class="btn primary" data-receita-ok="'+esc(id)+'">Salvar</button>');}
+async function receitaNova(id,val){const m=recs('sau-med').find(x=>x.id===id);if(!m||!S.db||!val)return;
+  try{await S.db.collection('sau-med').doc(id).update({receitaValidade:val,receitaData:'',atualizadoEm:new Date().toISOString()});toast('Receita registrada. Vale até '+fmtDateFull(val));}catch(e){toast('Não foi possível salvar agora.');}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-comprou-ok],[data-receita-ok],[data-receita-nova]');if(!a)return;e.preventDefault();e.stopPropagation();
+  if(a.dataset.receitaNova!=null)return receitaForm(a.dataset.receitaNova);
+  if(a.dataset.comprouOk!=null){const d=($('#cmp-d')||{}).value||todayISO();closeDrawer();return comprou(a.dataset.comprouOk,d);}
+  if(a.dataset.receitaOk!=null){const v=($('#rec-v')||{}).value;if(!v){toast('Informe até quando a receita vale.');return;}closeDrawer();return receitaNova(a.dataset.receitaOk,v);}},true);
+/* Pedir receita: demanda na Operação criada 10 dias antes de a receita vencer, concluída sozinha quando a receita nova é registrada */
+const medRecId=m=>'rec-'+m.id;
+const medRecMade=new Set();
+function medRecAuto(){
+  if(!S.db||!S.loaded)return;const t0=todayISO(),lim=addDays(t0,MED_REC_AVISO),now=new Date().toISOString();
+  recs('sau-med').forEach(m=>{const id=medRecId(m),t=S.tasks.get(id),ate=medRecAte(m);
+    const precisa=medPedeRec(m)&&ate&&ate<=lim;
+    if(precisa&&!t&&!medRecMade.has(id)){medRecMade.add(id);const p=personById(m.pessoa);const num=Math.max(0,...[...S.tasks.values()].map(x=>+x.num||0))+1;const med=m.medico?refName('medicos',m.medico):'';
+      S.db.collection('tasks').doc(id).set({num,title:'Pedir receita · '+m.nome+(p?' · '+p.nome.split(' ')[0]:''),kind:'receita',status:'nova',sphere:'pessoal',categoryId:catById('p-sau')?'p-sau':null,executive:(p&&p.executivo)||'ambos',priority:null,due:ate,assignees:[],attachments:[],checklist:[],
+        fields:{medicamento:m.id},notes:'Criada automaticamente: a receita '+(ate<t0?'venceu':'vence')+' em '+fmtDateFull(ate)+'.'+(med?' Médico: '+med+'.':'')+' Conclui sozinha quando a receita nova for registrada em Saúde › Medicamentos.',
+        history:[{at:now,text:'Demanda criada automaticamente · receita a '+MED_REC_AVISO+' dias do vencimento'}],statusLog:[{s:'nova',at:now}],createdAt:now,updatedAt:now,delegatedAt:null,completedAt:null,needsExec:false,reportRel:false,sessions:[],timerStart:null,waitingFor:'',waitingSince:null}).catch(()=>{medRecMade.delete(id);});
+      return;}
+    if(!precisa&&t&&isOpen(t)&&!medRecMade.has(id+':ok')){medRecMade.add(id+':ok');const n=JSON.parse(JSON.stringify(t));
+      n.status='concluido';n.completedAt=now;n.waitingSince=null;n.updatedAt=now;n.statusLog=(t.statusLog||[]).concat([{s:'concluido',at:now}]).slice(-200);
+      if(n.timerStart){n.sessions=(n.sessions||[]).concat([{start:n.timerStart,end:now}]);n.timerStart=null;}
+      n.history=(t.history||[]).concat([{at:now,text:'Concluída automaticamente · receita nova registrada'}]).slice(-150);
+      S.db.doc('tasks/'+id).set(n).catch(()=>{medRecMade.delete(id+':ok');});}
+    // receita venceu de novo depois de concluída: reabre a mesma demanda com o novo prazo
+    if(precisa&&t&&!isOpen(t)&&t.due!==ate&&!medRecMade.has(id+':re'+ate)){medRecMade.add(id+':re'+ate);const n=JSON.parse(JSON.stringify(t));
+      n.status='nova';n.completedAt=null;n.due=ate;n.updatedAt=now;n.statusLog=(t.statusLog||[]).concat([{s:'nova',at:now}]).slice(-200);
+      n.history=(t.history||[]).concat([{at:now,text:'Reaberta automaticamente · receita vence em '+fmtDateFull(ate)}]).slice(-150);
+      S.db.doc('tasks/'+id).set(n).catch(()=>{medRecMade.delete(id+':re'+ate);});}
+  });
+}
+setInterval(medRecAuto,5000);
+async function comprou(id,dia){
+  const m=recs('sau-med').find(x=>x.id===id);if(!m||!S.db)return;const n=Math.max(1,+m.intervaloDias||30);const t0=dia||todayISO();
+  const prox=addDays(t0,n);const hist=(Array.isArray(m.compras)?m.compras:[]).concat([t0]).sort().slice(-24);
   try{await S.db.collection('sau-med').doc(id).update({proximaCompra:prox,compras:hist,atualizadoEm:new Date().toISOString()});toast('Compra registrada. Próxima: '+fmtDateFull(prox));}catch(e){toast('Não foi possível registrar agora.');}
 }
 function agendarRetorno(id){
@@ -355,9 +401,11 @@ function phase3Capa(attention,upcoming,t0,horizon){
     if(retornoDue(e)){if(e.retornoEm<t0)attention.push({sev:'warn',kind:'Saúde',title:nm,meta:[['warn','Agendar retorno (previsto '+fmtDate(e.retornoEm)+')']],right:'',go:'sau',sort:e.retornoEm});
       else if(e.retornoEm<=horizon)upcoming.push({date:e.retornoEm,kind:'Saúde',title:'Agendar retorno · '+nm,meta:[profOf(e)?['',profOf(e)]:null],right:'',go:'sau',sev:'warn'});}});
   recs('sau-med').forEach(m=>{if(!famOk(m.pessoa)||!medActive(m))return;const p=personById(m.pessoa);const nm=m.nome+(p?' · '+p.nome.split(' ')[0]:'');
-    if(m.proximaCompra&&m.proximaCompra<=addDays(t0,3))attention.push({sev:m.proximaCompra<t0?'bad':'warn',kind:'Remédio',title:nm,meta:[[m.proximaCompra<t0?'bad':'warn','Repor '+(m.proximaCompra<t0?'desde ':'')+fmtDate(m.proximaCompra)]],right:'',go:'sau',sort:m.proximaCompra});
-    else if(m.proximaCompra&&m.proximaCompra<=horizon)upcoming.push({date:m.proximaCompra,kind:'Remédio',title:'Repor '+nm,meta:[],right:'',go:'sau',sev:'info'});
-    const recAte=medRecAte(m);if(recAte&&recAte<t0)attention.push({sev:'warn',kind:'Remédio',title:nm,meta:[['warn','Receita venceu '+fmtDate(recAte)]],right:'',go:'sau',sort:recAte});else if(recAte&&recAte<=horizon)upcoming.push({date:recAte,kind:'Remédio',title:'Receita vence · '+nm,meta:[],right:'',go:'sau',sev:'warn'});});
+    // comprar: atrasado vai para Precisa de atenção; perto da data, para Próximos 3 dias
+    if(m.proximaCompra&&m.proximaCompra<t0)attention.push({sev:'bad',kind:'Remédio',title:'Comprar · '+nm,meta:[],right:'',go:'sau',sort:m.proximaCompra});
+    else if(m.proximaCompra&&m.proximaCompra<=horizon)upcoming.push({date:m.proximaCompra,kind:'Remédio',title:'Comprar · '+nm,meta:[],right:'',go:'sau',sev:'info'});
+    // pedir receita: vira demanda na Operação (medRecAuto); o aviso aparece só se a demanda ainda não existir
+    const recAte=medRecAte(m);if(medPedeRec(m)&&recAte&&recAte<=addDays(t0,MED_REC_AVISO)&&!S.tasks.has(medRecId(m)))attention.push({sev:recAte<t0?'bad':'warn',kind:'Remédio',title:'Pedir receita · '+nm,meta:[[recAte<t0?'bad':'warn',(recAte<t0?'Receita venceu ':'Receita vence ')+fmtDate(recAte)],m.medico?['',refName('medicos',m.medico)]:null],right:'',go:'sau',sort:recAte});});
   const empOk=id=>{const e=empById(id);return !e||ownerOk(e.executivo);};
   obrList().forEach(o=>{if(o.encerrada||!o.proxima||!empOk(o.empresa))return;const e=empById(o.empresa);const nm=o.titulo+(e?' · '+e.nome:'');
     if(o.proxima<t0)attention.push({sev:'bad',kind:'Negócios',title:nm,meta:[['bad','Venceu '+fmtDate(o.proxima)],o.categoria?['',o.categoria]:null],right:+o.valor?fmtMoney(o.valor):'',go:'neg',sort:o.proxima});

@@ -803,7 +803,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.negNew){openNewTask('p-neg',{kind:t.dataset.negNew});return;}
   if(t.dataset.negE!=null){S.negE=t.dataset.negE;S.negPg='';if(t.dataset.negTabGo){S.negTab=t.dataset.negTabGo;saveUi();}return renderNeg();}
   if(t.dataset.retorno!=null){const id=t.dataset.retorno;if(dr)closeDrawer();return agendarRetorno(id);}
-  if(t.dataset.comprou!=null){const id=t.dataset.comprou;if(dr)closeDrawer();return comprou(id);}
+  if(t.dataset.comprou!=null){const id=t.dataset.comprou;if(dr)closeDrawer();return comprouForm(id);}
   if(t.dataset.lancarReemb!=null){const id=t.dataset.lancarReemb;if(dr)closeDrawer();return lancarReemb(id);}
   if(t.dataset.obrDone!=null){const id=t.dataset.obrDone;if(dr)closeDrawer();return obrFeita(id);}
   if(t.dataset.finReemb!=null)return window.CE.openFin({tid:'reemb-med',tab:'reemb-med',id:t.dataset.finReemb});

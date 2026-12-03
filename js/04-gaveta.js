@@ -38,6 +38,7 @@ function openRec(type,id,pre){
   if(type==='sau-ev'&&r&&retornoDue(r))extra+='<button class="btn" data-retorno="'+esc(r.id)+'">Agendar retorno</button>';
   if(type==='sau-ev'&&r&&r.reembolso==='Com reembolso')extra+='<button class="btn" data-lancar-reemb="'+esc(r.id)+'">Lançar reembolso</button>';
   if(type==='sau-med'&&r&&medActive(r))extra+='<button class="btn" data-comprou="'+esc(r.id)+'">Comprei</button>';
+  if(type==='sau-med'&&r&&medPedeRec(r))extra+='<button class="btn" data-receita-nova="'+esc(r.id)+'">Receita nova</button>';
   if(type==='neg-obr'&&r&&!r.encerrada)extra+='<button class="btn" data-obr-done="'+esc(r.id)+'">Registrar como feita</button>';
   const cut=t=>{t=String(t||'').split('\n')[0];return t.length>70?t.slice(0,68).trim()+'…':t;};
   const title=r?(r.titulo||r.nome||(r.pessoa?refName('equipe',r.pessoa)+' · '+(r.tipo||R.one)+(r.data?' · '+fmtDateFull(r.data):''):'')||cut(r.descricao)||r.emissor||R.one):(R.fem?'Nova ':'Novo ')+R.one;
