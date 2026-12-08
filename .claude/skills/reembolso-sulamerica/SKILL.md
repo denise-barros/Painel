@@ -5,6 +5,8 @@ description: Fluxo completo de reembolso médico da SulAmérica da família Shay
 
 # Reembolso SulAmérica
 
+Leia antes a skill `painel-dados` (acesso ao banco, anexos no Drive, regras gerais). Esta skill faz parte do agente `financeiro`.
+
 Como funciona o reembolso (definido pela Denise em 03/12/2026):
 1. **Assim que os documentos chegam** (cartão do Painel), o Claude organiza os anexos e lança cada reembolso no Painel como **Pendente**. Assim fica registrado que há reembolso a solicitar.
 2. Quando for a hora, a Denise pede um **protocolo** na central da SulAmérica (telefone/WhatsApp).

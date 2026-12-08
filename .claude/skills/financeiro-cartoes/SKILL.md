@@ -1,0 +1,42 @@
+---
+name: financeiro-cartoes
+description: Cartões de crédito, faturas, parcelas, assinaturas e programas de pontos do Financeiro do Painel. Use quando chegar uma fatura de cartão (Itaú The One, Itaú LATAM, Itaú Personnalité, Santander Black, C6 Bank) para lançar o resumo, conferir parcelas e novas compras parceladas, separar gastos reembolsáveis e assinaturas da companhia; também para cadastrar ou cancelar assinaturas e para a atualização mensal dos programas de pontos.
+---
+
+# Cartões, assinaturas e pontos
+
+Leia antes a skill `painel-dados`. Abas no site: Financeiro › Cartões e assinaturas › **Cartões de crédito** e **Assinaturas**; Financeiro › Solicitações › **Programas de pontos**.
+
+Cartões: Itaú The One, Itaú LATAM, Itaú Personnalité e Santander Black (Leticia); C6 Bank (Fernando). Confira o titular na fatura: os subcartões aparecem como "Final NNNN".
+
+## 1. Fatura nova
+
+Faturas ficam em 02 Financeiro › Cartão de crédito (`17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323`), numa subpasta por mês (ex.: `outubro de 2026`), com a planilha de parcelas. Se a pasta do mês não existir, crie e avise que `CC_MESES` em `modulos/financeiro.html` precisa ganhar o mês novo (é o que faz o site apontar para ela).
+
+1. **Ler a fatura** (`get_file_metadata`/`download_file_content`; PDF com senha: peça a senha à Denise ou o PDF já aberto).
+2. **Resumo da fatura** em `abas/faturas/linhas/<AAAA-MM>_<Cartão-com-hifens>` (ex.: `2026-11_Santander-Black`): `mes`, `cartao`, `titular`, `vencimento` (`AAAA-MM-DD`), `total`, `parcelas` (soma das parcelas desta fatura), `qtdParcelas`, `encerram` (quantas parcelas terminam nesta fatura), `aVencer` (saldo de parcelas futuras que a fatura informa), `fonte` (nome do arquivo + produto), `atualizadoEm` (ms).
+3. **Parcelas** (`abas/parcelas/linhas`, ids `pNN`): campos `cartao`, `titular`, `sub` ("Final NNNN"), `descr` (como na fatura), `data` (da compra), `total`, `atual` (parcela atual), `vparc`, `reemb` (Sim | Não | Talvez), `dequem` (Shayer, Leticia, N/A…), `solic` (Sim | Não | N/A), `ref` (referência legível, ex.: "Camarote Vila Belmiro"), `obs`.
+   - A virada do mês é feita pelo botão **Avançar** da aba no site (remove as que encerraram e soma 1 em `atual`; grava `config/painel.parcelasRef`). Não repita isso por SQL. Se a Denise pedir para o Claude fazer, confira antes `parcelasRef` para não avançar duas vezes.
+   - Depois da virada, compare a fatura com as parcelas cadastradas: inclua as **compras parceladas novas** (parcela 1/N ou a que aparecer) e aponte divergências de valor ou parcela.
+   - `reemb`, `dequem` e `ref`: preencha só o que for óbvio pelo histórico (mesmo estabelecimento já classificado); o resto deixe em branco e liste para a Denise.
+4. **Gastos reembolsáveis**: compras de viagem/trabalho de Leticia ou Fernando que sejam da empresa vão para Reembolsos corporativos (skill `reembolso-corporativo`, seção 1). Gastos que o Fernando deve à Leticia (ou o contrário) vão para Repasses (skill `financeiro-socios`). Na dúvida, liste e pergunte.
+5. **Assinaturas** (seção 2): toda cobrança recorrente de software nos cartões de Fernando ou Leticia.
+6. **Pagamento da fatura**: a fatura é uma conta do tipo "Fatura de cartão" no Cadastro de contas; o valor do mês é lançado em Contas a pagar (skill `financeiro-pagamentos`) com o `total`.
+7. Resumo para a Denise: total por cartão, vencimento, parcelas novas, divergências, itens a classificar.
+
+## 2. Assinaturas
+
+`abas/assinaturas/linhas`: uma linha por cobrança. Campos: `data`, `descr` (nome do serviço), `moeda` (BRL | USD | EUR), `vme`, `brl`, `cc` (centro de custo), `gestor`, `rec` (Mensal | Anual | Pagamento único), `cartao` (titular: Fernando | Leticia), `final` (final do cartão), `sit` (Ativa | Reduzir | Cancelada), `reemb` (Sim | Não: reembolso da companhia), `bu` (CS, KIND, CLOE, Seeds, Associação, Chase Growth, Mindset, Mistaria), `obs`.
+
+- Antes de criar, procure a mesma assinatura no mesmo mês. Copie `cc`, `gestor`, `bu`, `reemb` da cobrança anterior do mesmo serviço.
+- **Efeito automático do site**: as assinaturas com `reemb` ≠ "Não" viram, por mês e BU, uma linha em Reembolsos corporativos com id `asnbu-<mês>-<pessoa>-<bu>` ("Assinaturas <BU> · <mês>"). Não crie essas linhas à mão: elas aparecem quando alguém abre a aba no site.
+- BU nova ou desconhecida: deixe em branco e pergunte (vira "Business Unit a definir").
+- Cancelamento: `sit: "Cancelada"` + data em `obs`; não exclua o histórico.
+
+## 3. Programas de pontos
+
+`abas/pontos/linhas`: `prog`, `titular`, `codigo`, `login`, `cofre` (onde está a senha: nunca grave senha), `pts`, `venc` (próximo vencimento de pontos), `atual` (data da última atualização), `parc` (parcerias), `obs`.
+
+- A atualização mensal é uma demanda da Operação com prazo no dia 1. A Denise traz saldos (prints/e-mails dos programas); o Claude atualiza `pts`, `venc`, `atual` (e `parc`, guardando a anterior em `parcAnterior` se mudar).
+- Avise pontos que vencem nos próximos 60 dias.
+- O Claude não entra nos sites dos programas.
