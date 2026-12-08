@@ -43,6 +43,8 @@ Pasta: Cronograma de pagamentos › **Boletos** (`1Fa8Hkj3ssut0JyX1fwPKCKeyEP4ot
   - Ambas vencem dia 20 e antecipam quando o dia 20 cai em fim de semana ou feriado (a data da guia vale). DAE do 13º vem em guia própria, com vencimento em janeiro.
 - **Clube Pinheiros** são três contas: `cr038` Leticia (débito automático; o boleto que chega por e-mail no nome dela é só aviso, a Tatiana não paga), `cr040` Luciano (boleto pelo Portal ECP; anuidade de 2026 antecipada, nada a pagar este ano) e `cr039` Fernando (Pix mensal para a Cristiana/Kiki, referente ao clube dele).
 
+- **Camino School** (Omie, "Cobrança de Adiantamento", todos no CPF da Leticia): o boleto não diz o aluno — abra a **NFS-e que chega junto** (mesmo valor) e veja "Nome do aluno". Anna Carolina → `cr028` (Leticia paga); Spike Archer → **Andrew paga** (não entra na pasta da Tatiana; a Denise encaminha); Bryan → `cr029` (Leticia paga; dez/2026 é o último). Boletos da 1ª quinzena (venc. 10) são mensalidade; os da 2ª quinzena são rematrícula. Nome: `AAAA-MM-DD - Camino mensalidade <Aluno> - R$ <valor>.pdf`.
+
 ## 4. Comprovantes e conferência (marcar pago)
 
 Pasta: Cronograma de pagamentos › **Comprovantes de pagamento** (`1UhhhWb53DWXtg2PT5Y8tA6zbfGRBsNHU`) › `<Centro>` › `<AAAA-MM Mês>`. Centros: Leticia `1rP27Lq_P62G-pxb7pMMJff1IvqjfYEzG`, Fernando `1Kif3Y3bpXzzHx40-tKGiGGT5eco4RzNT`, Luciano `1w9PQrLPiwkTzgM3RWhOl4Z4LUJpvcfEr`, Camburi `1X1T_rZNpdlKSr9mb9xY0CvnXw0qhgrOv`, Mindset `1fbjDEi7cdJ69Q5nv6IIzmrb4KJ3_Z3zA`. Pastas de dez/2026 e jan/2027 criadas em 08/12/2026.
