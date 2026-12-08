@@ -5,6 +5,8 @@ description: Solicitação de reembolso corporativo dos sócios (Leticia e Ferna
 
 # Reembolso corporativo
 
+Leia antes a skill `painel-dados` (acesso ao banco, anexos no Drive, regras gerais). Esta skill faz parte do agente `financeiro`.
+
 Como funciona (definido pela Denise em 03/12/2026). São duas fases:
 
 **Fase 1, acúmulo (sem a skill):** ao longo do mês a Denise adiciona ou envia anexos de despesas. Cada despesa vira uma linha **A solicitar** na aba Financeiro › Reembolsos corporativos › Gastos, com o anexo na pasta **Reembolsos corporativos do Financeiro** (seção 1). Isso continua até a Denise dizer que já dá para solicitar.
