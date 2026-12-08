@@ -5,12 +5,11 @@
    com esta conta como Editor. Dali o Claude lê cada boleto, copia para Boletos/<centro de custo>/<mês do
    vencimento> e lança o valor no Painel (skill financeiro-pagamentos, seção 3).
 
-   - Não apaga, não move e não responde e-mails. Marca a conversa com "Painel/Boleto salvo" quando salva algo
+   - Não apaga, não move e não responde e-mails. Marca a conversa com "Boleto salvo" quando salva algo
      (só para você ver no Gmail); o que evita salvar duas vezes é o nome do arquivo, que já existe na pasta.
    - E-mail de cobrança sem PDF anexo (boleto só no corpo ou com link): salva o próprio e-mail em PDF.
    - Cada arquivo leva na descrição o remetente, o assunto, a data e o link do e-mail.
-   - Limpeza: arquivos desta conta com mais de DIAS_LIMPEZA dias em "00 Recebidos" vão para a lixeira
-     (o Claude já terá copiado para a pasta organizada). Use 0 para desligar.
+   - Nunca apaga nada: nem e-mails, nem arquivos da pasta. A limpeza da entrada é manual.
 
    Como instalar (uma vez, logado como administrativo@leticialyle.com):
      1. script.google.com › Novo projeto › cole este código › salve com o nome "Painel - Boletos".
@@ -22,10 +21,9 @@
    Cópia de referência: o código que roda é o que está colado no script.google.com. */
 
 var PASTA_ENTRADA = '13LOo-ORJZBhz66O_SzbsuM-2T63KjXiL';   // Boletos › 00 Recebidos (a organizar)
-var MARCADOR = 'Painel/Boleto salvo';
+var MARCADOR = 'Boleto salvo';
 var DIAS_BUSCA = 2;         // a cada execução, olha os e-mails dos últimos N dias
 var DIAS_ATRASO = 60;       // salvarAtrasados: olha os últimos N dias
-var DIAS_LIMPEZA = 90;      // 0 = não limpa
 
 /* palavras que indicam cobrança, no assunto, no corpo ou no nome do arquivo */
 var SINAIS = ['boleto', 'fatura', 'cobrança', 'cobranca', 'vencimento', 'linha digitável', 'linha digitavel',
@@ -104,22 +102,9 @@ function processa_(dias) {
       });
       if (algum) { th.addLabel(mk); Logger.log('Salvo: %s', th.getFirstMessageSubject()); }
     });
-    if (DIAS_LIMPEZA > 0) limpar_(pasta);
     Logger.log('%s arquivo(s) salvo(s) de %s conversa(s) lidas.', salvos, threads.length);
   } finally {
     lock.releaseLock();
-  }
-}
-
-function limpar_(pasta) {
-  var limite = new Date(Date.now() - DIAS_LIMPEZA * 864e5);
-  var eu = Session.getEffectiveUser().getEmail();
-  var it = pasta.getFiles();
-  while (it.hasNext()) {
-    var f = it.next();
-    try {
-      if (f.getDateCreated() < limite && f.getOwner() && f.getOwner().getEmail() === eu) f.setTrashed(true);
-    } catch (e) { /* arquivo de outra pessoa: deixa */ }
   }
 }
 
