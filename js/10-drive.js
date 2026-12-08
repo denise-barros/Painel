@@ -10,6 +10,9 @@ const DRIVE_FIN={cronograma:'1CtbDX37o3QFYYv7obfev-dn2BcMfVwWk',solicitacoes:'1W
   assinaturas:'1qxpkSGGgohQDQSyqPlzJY-Z2EoBbWcuy','reemb-corp':'11qQwQzb5RAfJ5WelZeC856h7ISjW5rEc','reemb-med':'14Im_DxVWwbyafptASawDXxSsifDx3ArF',
   'reemb-pagar':'1b__DiuuTbggzohC3BMTxaM1wwPQIR4eb','reemb-contratos':'11qQwQzb5RAfJ5WelZeC856h7ISjW5rEc','emp-contratos':'1Ssfy4z49tWtKFDBBHlYhstRtbo6luWGp',pontos:'1RWOZKn4tN9RB25y-5PX-iQmKg2JfxM5r',
   emprestimos:'1Ssfy4z49tWtKFDBBHlYhstRtbo6luWGp',repasses:'12oYGfdMGbnOFf7FSKNNPVDSvhmoCVDNa',parcelas:'17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323'};
+/* boletos do Contas a pagar: Cronograma de pagamentos › Boletos/<centro de custo>/<AAAA-MM Mês> */
+const DRIVE_BOLETOS='1Fa8Hkj3ssut0JyX1fwPKCKeyEP4otdQS';
+const DRIVE_BOL_CENTRO={Leticia:'1V9n5Vv1fpyMyeO_f7cpXh9z_k-hoGqH7',Fernando:'1VzZe-pniV7-VsYEfEO8nOYmRwXAPZtTd',Luciano:'1LB_2nyGFDncLLpiWqDXN6o9yaH26Rao2',Camburi:'1pjGMLlkgtFBcZmnzrZ8GrTRvqtAI_Odx',Mindset:'1_I99jlA5r93HBMTNUxG4BJdNg9hrxFpz'};
 const FAC_GRP={'c-fac-casas':'casas','c-fac-carros':'carros','c-fac-escritorios':'escritorios','c-fac-servicos':'servicos'};
 const TASK_ROOT=()=>({'p-fin':DRIVE.fin,'p-dp':DRIVE.dp,'p-fac':DRIVE.fac,'p-fam':DRIVE.fam,'p-neg':DRIVE.neg,'p-sau':DRIVE.sau,'p-brd':DRIVE.brd,'k-via':DRIVE.via,'p-age':DRIVE.age});
 function taskCatPath(t){const path=[];let n=catById(t&&t.categoryId),g=0;while(n&&g++<20){path.unshift(n);n=catById(n.parentId);}return path;}
@@ -77,6 +80,7 @@ async function driveFolderFor(ctx){
     for(let i=path.length-1;i>0;i--){const g=FAC_GRP[path[i].id];if(g)return DRIVE_SUB[g];}
     return TASK_ROOT()[path[0].id]||DRIVE.sec;
   }
+  if(ctx.boleto)return DRIVE_BOL_CENTRO[ctx.boleto.quem]||DRIVE_BOLETOS;
   if(ctx.fin)return DRIVE_FIN[ctx.tid]||(String(ctx.tid||'').indexOf('rep-')===0?DRIVE_FIN.repasses:DRIVE.fin);
   const rt=ctx.rt||'',v=ctx.vals||{};
   if(rt.indexOf('dp-')===0)return via('pessoas',pes(v.pessoa),'dp',DRIVE.dp);
@@ -96,6 +100,7 @@ async function driveFolderFor(ctx){
    de registro. O Apps Script usa a subpasta que já existir com esse nome (sem diferenciar
    maiúsculas e acentos) ou cria uma nova. */
 function driveSubfolder(ctx){
+  if(ctx&&ctx.boleto)return DRIVE_BOL_CENTRO[ctx.boleto.quem]?ctx.boleto.mes:(ctx.boleto.quem||'Outros');
   if(ctx&&ctx.task)return taskSubfolder(ctx.task);
   const rt=(ctx&&ctx.rt)||'',v=(ctx&&ctx.vals)||{};
   const rec=ctx&&ctx.id&&rt&&S.rec[rt]?(S.rec[rt]||[]).find(x=>x.id===ctx.id):null;
