@@ -199,3 +199,48 @@ window.CEFIN={despGroups:id=>FDC_DESP[id]||[],metrics:finMetrics,crono:finCrono,
   watch:fn=>{finWatch.add(fn);return ()=>finWatch.delete(fn);},
   dpEmp:()=>dpEmpFin(),openDpEmp:id=>openRec('dp-emp',id),
   updDpEmp:(id,p)=>{if(!S.db)return Promise.reject(new Error('sem banco'));const r=(S.rec['dp-emp']||[]).find(x=>x.id===id);if(!r)return Promise.reject(new Error('não encontrado'));const o=Object.assign({},r,JSON.parse(JSON.stringify(p)),{atualizadoEm:new Date().toISOString()});delete o.id;return S.db.doc('dp-emp/'+id).set(o);}};
+
+/* =================== Valores do mês de funcionários e prestadores ===================
+   No 1º dia útil de cada mês vira uma demanda na Operação (Financeiro › Pagamentos) com as contas marcadas
+   "Pedir o valor no 1º dia útil" no Cadastro de contas; conclui sozinha quando todas tiverem o valor do mês
+   lançado em Contas a pagar (pedido da Denise, 08/12/2026: não perguntar o valor no dia do pagamento). */
+function finFeriados(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+    mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1,pas=new Date(y,mo-1,da);
+  const rel=n=>{const x=new Date(pas);x.setDate(pas.getDate()+n);return iso(x);};
+  return new Set(['01-01','01-25','04-21','05-01','07-09','09-07','10-12','11-02','11-15','11-20','12-25'].map(s=>y+'-'+s).concat([rel(-48),rel(-47),rel(-2),rel(60)]));}
+function finDiaUtil(dt){const x=new Date(dt+'T12:00:00'),w=x.getDay();return w!==0&&w!==6&&!finFeriados(x.getFullYear()).has(dt);}
+function finPrimeiroDiaUtil(ym){const x=new Date(ym+'-01T12:00:00');while(!finDiaUtil(iso(x)))x.setDate(x.getDate()+1);return iso(x);}
+const finValMade=new Set();
+function finValAuto(){
+  if(!S.db||!S.loaded||!S.finOk.cronograma||!S.finOk.contas)return;
+  const t0=todayISO(),ym=t0.slice(0,7),due=finPrimeiroDiaUtil(ym);if(t0<due)return;
+  const id='valpes-'+ym,now=new Date().toISOString(),t=S.tasks.get(id);
+  const L=(S.fin.cronograma||[]).filter(r=>r.valdia1==='Sim'&&r.despesa&&cronoDue(r,ym)&&(r.tipo||'Fixa')!=='Só controle');if(!L.length)return;
+  const dias=r=>{if(r.period==='Semanal')return null;const v=parseInt(r.venc),last=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();return v?Math.min(v,last):0;};
+  const temValor=r=>(S.fin.contas||[]).some(k=>k.cr===r.id&&k.mes===ym&&k.valor!=null&&k.valor!==''&&(dias(r)==null||+k.dia===dias(r)));
+  const falta=L.filter(r=>!temValor(r));
+  const mes=MES_N[+ym.slice(5,7)-1];
+  if(falta.length&&!t&&!finValMade.has(id)&&t0<=ym+'-10'){ /* depois do dia 10 o pagamento já passou: não cria fora de hora */
+    finValMade.add(id);
+    const num=Math.max(0,...[...S.tasks.values()].map(x=>+x.num||0))+1;
+    const exs=[...new Set(L.map(r=>finDono(r.quem)).filter(Boolean))],exec=exs.length===1?exs[0]:'ambos';
+    S.db.collection('tasks').doc(id).set({num,title:'Lançar os valores do mês de funcionários e prestadores · '+mes.replace(/^./,c=>c.toUpperCase()),kind:'valores-mes',status:'nova',sphere:'pessoal',
+      categoryId:catById('c-fin-cron')?'c-fin-cron':'p-fin',executive:exec,priority:'alta',due,assignees:[],attachments:[],
+      checklist:L.map(r=>({id:'ck-'+r.id,text:r.despesa+(r.quem?' · '+r.quem:''),done:temValor(r),doneAt:null})),fields:{},
+      notes:'Criada automaticamente no 1º dia útil do mês. Lance o valor de '+mes+' de cada conta em Financeiro › Contas a pagar (salário, honorários, extras e descontos), para não precisar perguntar no dia do pagamento. Conclui sozinha quando todas tiverem valor. Quais contas entram: campo "Pedir o valor no 1º dia útil" do Cadastro de contas.',
+      history:[{at:now,text:'Demanda criada automaticamente · valores do mês de funcionários e prestadores'}],statusLog:[{s:'nova',at:now}],createdAt:now,updatedAt:now,delegatedAt:null,completedAt:null,needsExec:false,reportRel:false,sessions:[],timerStart:null,waitingFor:'',waitingSince:null}).catch(()=>{finValMade.delete(id);});
+    return;}
+  if(!t||!isOpen(t))return;
+  /* checklist acompanha os valores lançados; sem falta, conclui */
+  const ck=(t.checklist||[]).map(c=>{const r=L.find(x=>'ck-'+x.id===c.id);return r?Object.assign({},c,{done:temValor(r)}):c;});
+  const mudou=JSON.stringify(ck)!==JSON.stringify(t.checklist||[]);
+  if(!falta.length&&!finValMade.has(id+':ok')){finValMade.add(id+':ok');const n=JSON.parse(JSON.stringify(t));
+    n.checklist=ck;n.status='concluido';n.completedAt=now;n.waitingSince=null;n.updatedAt=now;n.statusLog=(t.statusLog||[]).concat([{s:'concluido',at:now}]).slice(-200);
+    if(n.timerStart){n.sessions=(n.sessions||[]).concat([{start:n.timerStart,end:now}]);n.timerStart=null;}
+    n.history=(t.history||[]).concat([{at:now,text:'Concluída automaticamente · todos os valores do mês lançados'}]).slice(-200);delete n.id;
+    S.db.collection('tasks').doc(id).set(n).catch(()=>finValMade.delete(id+':ok'));return;}
+  if(mudou&&falta.length){const k=id+':'+JSON.stringify(ck.map(c=>c.done));if(finValMade.has(k))return;finValMade.add(k);
+    S.db.collection('tasks').doc(id).update({checklist:ck,updatedAt:now}).catch(()=>finValMade.delete(k));}
+}
+setInterval(finValAuto,5000);
