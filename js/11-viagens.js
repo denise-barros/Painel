@@ -644,7 +644,7 @@ function openNewTask(preCat,o){o=o||{};
     '<div class="full" id="nt-newsub" hidden><div style="display:flex;gap:8px"><input id="nt-newsub-in" placeholder="Nome da nova subcategoria" autocomplete="off" style="flex:1"><button class="btn primary" type="button" id="nt-newsub-ok">Criar</button></div></div>'+
     (ppl.length?'<span class="lbl-like" id="lbl-nresp">Responsáveis</span><div class="people-pick" id="nt-resp" role="group" aria-labelledby="lbl-nresp">'+ppl.map(p=>'<button type="button" data-nt-resp="'+esc(p.id)+'" aria-pressed="false">'+esc(p.name)+'</button>').join('')+'</div>':'')+
     '<label for="nt-exec">Executivo</label><select id="nt-exec"><option value="">Sem executivo</option>'+Object.entries(EXEC).map(([k,v])=>'<option value="'+k+'"'+(S.exec===k?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select>'+
-    '<label for="nt-pri">Prioridade</label><select id="nt-pri"><option value="">Sem prioridade</option><option value="critica">Crítica</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select>'+
+    '<label for="nt-pri">Prioridade *</label><select id="nt-pri" required><option value="" disabled selected>Escolha a prioridade…</option><option value="critica">Crítica</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select>'+
     '<label for="nt-due">Prazo</label><input id="nt-due" type="date">'+
     '<label for="nt-wait">Aguardando</label><input id="nt-wait" placeholder="Pessoa, resposta ou condição" autocomplete="off">'+
     '<label for="nt-pessoa" id="nt-pessoa-l"'+(pesRoot(pr)?'':' hidden')+'>Pessoa</label><select id="nt-pessoa"'+(pesRoot(pr)?'':' hidden')+'>'+pesOpts(pr,pre)+'</select>'+
@@ -711,6 +711,7 @@ async function saveNewTask(){
   const bsel=$('#nt-board')&&$('#nt-board').value;
   if((!cat||cat==='__new'||cat===root)&&bsel&&catById('c-'+bsel))cat='c-'+bsel;
   if(!cat||cat==='__new'||!catById(cat)||rootOf(cat)!==root||cat===root){toast('Escolha a subcategoria da demanda.');$('#nt-sub').focus();return;}
+  if(!$('#nt-pri').value){toast('Escolha a prioridade da demanda.');$('#nt-pri').focus();return;}
   const boardFromCat=(!bsel&&cat.indexOf('c-')===0&&boardById(cat.slice(2)))?cat.slice(2):'';
   const sf=subFields(cat);const sph=catById(cat).sphere||'pessoal';
   let num=0;S.tasks.forEach(t=>{if((t.num||0)>num)num=t.num;});num++;
