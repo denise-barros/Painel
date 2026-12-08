@@ -41,7 +41,7 @@ Pasta: Cronograma de pagamentos › **Boletos** (`1Fa8Hkj3ssut0JyX1fwPKCKeyEP4ot
   - **DAE do eSocial** no CPF da Leticia (Leticia Albernaz Guimarães Lyle) = funcionárias domésticas, pessoa física → `cr019` (quem Leticia, pasta Boletos/Leticia).
   - **DARF da DCTFWeb** no CNPJ 22.367.976/0001-30 (Leticia A. G. Lyle Treinamento) = Mindset, INSS do pró-labore → `cr022` (pasta Boletos/Mindset).
   - Ambas vencem dia 20 e antecipam quando o dia 20 cai em fim de semana ou feriado (a data da guia vale). DAE do 13º vem em guia própria, com vencimento em janeiro.
-- **Clube Pinheiros** são três contas: `cr038` Leticia (débito automático; o boleto que chega por e-mail no nome dela é só aviso, a Tatiana não paga), `cr040` Luciano (boleto pelo Portal ECP; anuidade de 2026 antecipada, nada a pagar este ano) e `cr039` Fernando (a Cristiana/Kiki paga e nós reembolsamos por Pix).
+- **Clube Pinheiros** são três contas: `cr038` Leticia (débito automático; o boleto que chega por e-mail no nome dela é só aviso, a Tatiana não paga), `cr040` Luciano (boleto pelo Portal ECP; anuidade de 2026 antecipada, nada a pagar este ano) e `cr039` Fernando (Pix mensal para a Cristiana/Kiki, referente ao clube dele).
 
 ## 4. Comprovantes e conferência (marcar pago)
 
