@@ -101,7 +101,6 @@ function relBuild(){
   const cnt=(l,k)=>{const o={};l.forEach(x=>{const v=x[k]||'Outro';o[v]=(o[v]||0)+1;});return Object.entries(o).map(([k,v])=>k+': '+v).join(' · ');};
   {const yy=+ref.slice(0,4);const dc=decimo(yy).filter(r=>ownerOk(r.p.executivo));
   const ocr=ocResumo(a,b).filter(r=>pOk(r.pid));const fd=ocr.reduce((x,r)=>x+r.fd,0),ad=ocr.reduce((x,r)=>x+r.ad,0);
-  const pacP=equipe().find(p=>+p.pacoteDiarias&&isActive(p.id)&&ownerOk(p.executivo));const pk=pacP&&pacoteOf(pacP);
   const fr=dpEventos().filter(e=>(!e.p||ownerOk(e.p.executivo))&&e.d>=ref&&e.d<=addDays(ref,90)).map(e=>['Pela frente',e.t,String(e.s||'').slice(0,90),brD(e.d)]);
   const fp=feriasProx().filter(x=>ownerOk(x.p.executivo)&&x.m.data>=ref&&x.m.data<=addDays(ref,60));
   sec('DP',[

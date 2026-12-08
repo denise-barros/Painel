@@ -337,7 +337,6 @@ tfoot td{border-top:1px solid var(--line-strong);font-weight:700;background:var(
 .dp-ind .sec-h{margin-bottom:8px}
 .dp-ind .desc-line{white-space:normal}
 .dp-ind table.pac th,.dp-ind table.pac td{padding-left:8px;padding-right:8px}.dp-ind .panel{overflow-x:auto}
-.dp-col{display:flex;flex-direction:column;gap:16px;min-width:0}
 .dp-ind .dp-sc .list{margin:0}
 .dp-ind .dp-sc{max-height:460px;overflow:auto}
 table.pac{min-width:0;font-size:12px}table.pac td.c,table.pac th.c{text-align:center}table.pac b.pos{color:var(--pos)}table.pac b.warn,.dp-ind b.warn{color:var(--warn)}
