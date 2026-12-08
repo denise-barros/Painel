@@ -7,40 +7,79 @@ description: Contas a pagar, Cadastro de contas e Solicitações de pagamento do
 
 Leia antes a skill `painel-dados` (acesso ao banco, anexos, regras). Abas no site: Financeiro › Pagamentos › **Contas a pagar** e **Solicitações de pagamento**; o cadastro fica em **Cadastro de contas**.
 
+## 0. Como o processo funciona (definido pela Denise em 08/12/2026)
+
+- **Quem paga é a Tatiana**, a partir de uma lista. Ela **não usa o Painel** por enquanto: a Denise repassa os dados. Hoje a Tatiana não marca o que pagou; o Painel existe para fechar esse ciclo: **boleto/valor chega → pronto para pagar → Tatiana paga → comprovante volta → Claude marca pago**.
+- **Contas a pagar começou a ser usado agora** (dez/2026). Os "atrasados" de antes não são atraso real: não cobre nem liste como pendência o que é anterior ao início do uso, a não ser que a Denise peça.
+- A Denise **não** anexa comprovantes em Contas a pagar. Quem marca pago é o Claude, a partir da pasta de comprovantes (seção 4).
+- **Rotina semanal** (Denise e Claude, depois a Tatiana sozinha): **segunda** — lista do que vence na semana (seção 2), para conferir com a Tatiana; **sexta** — conferência dos comprovantes da semana (seção 4): tudo foi pago?
+
 ## 1. Como as três abas se ligam
 
-- **Cadastro de contas** (`abas/cronograma/linhas`, ids `crNNN-<slug>`): tudo o que existe. Campos: `despesa`, `quem` (centro de custo: Leticia, Fernando, Luciano, Camburi, Crianças, Mindset, Mistaria, Serengetti, Camino School, Mauá, Todos), `endereco`, `venc` (dia), `period` (Mensal, Semanal, Bimestral, Trimestral, Semestral, Anual, Única), `tipo` (Fixa, Sob demanda, Parcelado, Só controle, Fatura de cartão), `forma` (Pix, Boleto, Débito automático, Cartão de crédito, Transferência), `medio` (valor médio), `fdc` (linha da prestação de contas, ex.: "Luciano · Terapeuta (Artur)"), `reemb` ("Sim" = entra em reembolsos médicos) + `titplano`, `paciente`, `esp`, `criancas`, `acesso`, `chave` (dados bancários/Pix), `obs`, `encerra` (último mês, `AAAA-MM`).
-- **Contas a pagar** (`abas/contas/linhas`): o check do mês, a partir de nov/2026. Uma linha por conta × mês × dia, id `<id da conta>_<AAAA-MM>_<dia>` (ex.: `cr046-condominio_2026-11_5`). Campos: `cr`, `mes`, `dia`, `valor`, `pago` (true/false), `pagoEm` (ISO), `comp` (true = comprovante conferido). As contas Fixas/Parceladas/Fatura entram sozinhas no mês (o site calcula pelo cadastro); a linha no banco só existe depois que alguém lança valor ou marca pago. **Sob demanda** só aparece quando lançada: linha com `extra: true`, `quem`, `desc`, `forma`, `valor`. Só controle não entra.
-- **Solicitações de pagamento** (`abas/solicitacoes/linhas`): pagamentos fora do cadastro. Também aparecem em Contas a pagar no mês do vencimento (ou do pedido).
+- **Cadastro de contas** (`abas/cronograma/linhas`, ids `crNNN-<slug>`): tudo o que existe. Campos: `despesa`, `quem` (centro de custo: Leticia, Fernando, Luciano, Camburi, Crianças, Mindset, Mistaria, Serengetti, Camino School, Mauá, Todos), `endereco`, `venc` (dia), `period` (Mensal, Semanal, Bimestral, Trimestral, Semestral, Anual, Única), `mesref`, `tipo` (Fixa, Sob demanda, Parcelado, Só controle, Fatura de cartão), `forma` (Pix, Boleto, Débito automático, Cartão de crédito, Transferência), `medio` (valor médio), `valdia1` ("Sim" = pedir o valor no 1º dia útil, seção 6), `fdc` (linha da prestação de contas, ex.: "Luciano · Terapeuta (Artur)"), `reemb` ("Sim" = entra em reembolsos médicos) + `titplano`, `paciente`, `esp`, `criancas`, `acesso`, `chave` (dados bancários/Pix), `obs`, `encerra` (último mês, `AAAA-MM`).
+- **Contas a pagar** (`abas/contas/linhas`): o check do mês. Uma linha por conta × mês × dia, id `<id da conta>_<AAAA-MM>_<dia>` (ex.: `cr046-condominio_2026-11_5`). Campos: `cr`, `mes`, `dia`, `valor`, `pago` (true/false), `pagoEm` (ISO), `comp` (true = comprovante conferido). As contas Fixas/Parceladas/Fatura entram sozinhas no mês (o site calcula pelo cadastro); a linha no banco só existe depois que alguém lança valor ou marca pago. **Sob demanda** só aparece quando lançada: linha com `extra: true`, `quem`, `desc`, `forma`, `valor`. Só controle não entra.
+- **Solicitações de pagamento** (`abas/solicitacoes/linhas`): pagamentos fora do cadastro (seção 5). Também aparecem em Contas a pagar no mês do vencimento (ou do pedido).
 
-## 2. "O que vence?"
+## 2. "O que vence?" e a lista da semana
 
 1. Leia o cadastro, as linhas de `contas` do mês e as solicitações não canceladas.
 2. Contas do mês = cadastro com `despesa`, tipo diferente de Só controle e Sob demanda, ainda não encerrado (`encerra` ≥ mês) e devido no mês pela periodicidade (Mensal ou sem `mesref`: todo mês; Única: só no `mesref`; Bimestral/Trimestral/Semestral/Anual: a cada 2/3/6/12 meses contando do `mesref`; regra `cronoDue` em `js/14b-financas.js`); dia = `venc` (limitado ao último dia do mês; Semanal = toda terça, ou o dia da semana em `semana`). Some as sob demanda (`extra`) e as solicitações.
-3. Para cada uma, diga: dia, descrição, centro de custo, forma, valor (o lançado, ou "≈ médio" se ainda não houver), pago ou não, e, se estiver pago, se falta o comprovante. Destaque vencidas não pagas.
-4. Em boleto/Pix, traga o que estiver em `chave`, `acesso` e `obs` (ex.: "envia valor por WhatsApp no dia 05").
+3. Para cada uma: dia, descrição, centro de custo, forma, valor (o lançado, ou "≈ médio" se ainda não houver), boleto (link, se houver), chave Pix/dados bancários (`chave`), `acesso`, `obs` relevantes. Separe **pronto para pagar** (tem valor e boleto ou chave) de **falta valor/boleto**.
+4. **Lista da segunda**: agrupe por dia e por centro de custo, com o total. É o que a Denise confere com a Tatiana (e, no futuro, o que substitui o Calendário de pagamentos).
 
-## 3. Marcar como paga
+## 3. Boletos
 
-- Grave na linha `contas` do mês (crie se não existir): `pago: true`, `pagoEm` (ISO de agora ou da data do comprovante), `valor` (o do comprovante; se não houver, o médio).
-- Comprovante: suba na pasta de Contas a pagar (`DRIVE_FIN.cronograma`), no padrão de nome dos arquivos de lá, e marque `comp: true` só depois de conferir valor e favorecido.
+Pasta: Cronograma de pagamentos › **Boletos** (`1Fa8Hkj3ssut0JyX1fwPKCKeyEP4otdQS`).
+- `00 Recebidos (a organizar)` (`13LOo-ORJZBhz66O_SzbsuM-2T63KjXiL`): entrada. É onde o script do e-mail administrativo@leticialyle.com vai salvar os anexos (a instalar), e onde a Denise pode soltar boletos.
+- Organizados, por centro de custo e **mês do vencimento**: `Boletos/<Centro>/<AAAA-MM Mês>` — Leticia `1V9n5Vv1fpyMyeO_f7cpXh9z_k-hoGqH7`, Fernando `1VzZe-pniV7-VsYEfEO8nOYmRwXAPZtTd`, Luciano `1LB_2nyGFDncLLpiWqDXN6o9yaH26Rao2`, Camburi `1pjGMLlkgtFBcZmnzrZ8GrTRvqtAI_Odx`, Mindset `1_I99jlA5r93HBMTNUxG4BJdNg9hrxFpz`. Crianças fica com a Leticia.
+- Para cada boleto recebido: leia (favorecido, valor, vencimento, linha digitável), ache a conta no cadastro (ou a solicitação), crie a pasta do mês se faltar e **copie** (`copy_file`) para `Boletos/<Centro>/<AAAA-MM Mês>` com o nome `AAAA-MM-DD - <Despesa como no cadastro> - R$ <valor>.pdf` (data = vencimento). O mês é o do **vencimento**, nunca o do recebimento: assim boletos de meses diferentes não se misturam. Lance `valor` na linha de Contas a pagar do mês. Boleto sem conta correspondente: liste para a Denise (conta nova ou solicitação).
+- O original fica em `00 Recebidos`; quem limpa a entrada é o script (arquivos dele) ou a Denise.
+- **A estudar** (não grave ainda): coluna "Boleto" com o link em Contas a pagar. Até ela existir na tela, informe os links na lista da semana.
+
+## 4. Comprovantes e conferência (marcar pago)
+
+Pasta: Cronograma de pagamentos › **Comprovantes de pagamento** (`1UhhhWb53DWXtg2PT5Y8tA6zbfGRBsNHU`) › `<Centro>` › `<AAAA-MM Mês>`. Centros: Leticia `1rP27Lq_P62G-pxb7pMMJff1IvqjfYEzG`, Fernando `1Kif3Y3bpXzzHx40-tKGiGGT5eco4RzNT`, Luciano `1w9PQrLPiwkTzgM3RWhOl4Z4LUJpvcfEr`, Camburi `1X1T_rZNpdlKSr9mb9xY0CvnXw0qhgrOv`, Mindset `1fbjDEi7cdJ69Q5nv6IIzmrb4KJ3_Z3zA`. Pastas de dez/2026 e jan/2027 criadas em 08/12/2026.
+
+- A Tatiana salva os comprovantes direto na pasta do centro e do mês, com qualquer nome, diária ou semanalmente. **Crie a pasta do mês seguinte** em todos os centros sempre que estiver no fim do mês (a partir do dia 20) e ela ainda não existir; padrão `AAAA-MM Mês` (ex.: `2027-02 Fevereiro`).
+- Arquivos que ela sobe **não podem ser movidos nem renomeados** pelo conector. Não copie: leia e registre no lugar.
+- Conferência: leia cada comprovante novo (valor, favorecido, data), ache a linha de Contas a pagar ou a solicitação correspondente e grave `pago: true`, `pagoEm` (data do comprovante), `valor` (o pago) e `comp: true`. Solicitação: `status: "Pago"`, `dtpg`, anexo.
+- Relatório da conferência: **pago e conferido**; **pago sem estar na lista**; **na lista e sem comprovante** (vencido); **valor diferente** do lançado. Comprovante na pasta de centro errado: avise, não mexa.
 - **Efeito que o site faz sozinho e você precisa repetir**: se a conta tem `reemb: "Sim"`, crie em Reembolsos médicos a linha `abas/reemb-med/linhas/cp-<id da linha de contas>` com `titular` = `titplano` (ou Leticia/Fernando pelo `quem`), `solicitante` = o mesmo, `paciente` (do cadastro ou `quem`), `cat: "Consultas"`, `descr` = `esp` ou a despesa, `data` = hoje, `valor`, `status: "Pendente"`, `coment: "Lançado pelo Contas a pagar: <despesa> (<mês>). Falta a nota fiscal."`, `origem: "contas:<id>"`. Depois o fluxo segue pela skill `reembolso-sulamerica`.
 - Se a conta tem `fdc`, o valor pago entra sozinho na prestação de contas (skill `financeiro-fechamento`): não lance de novo na matriz.
 
-## 4. Cadastrar, mudar ou encerrar uma conta
-
-- Nova conta: confirme com a Denise `despesa`, `quem`, `venc`, `period`, `tipo`, `forma` e, se houver, `medio`, `fdc`, `chave`. Id = próximo número `crNNN` + slug da despesa.
-- Mudança de valor fixo: atualize `medio` (e anote em `obs` a partir de quando).
-- Encerrar (fim de contrato, última parcela): grave `encerra` com o último mês. Não exclua a linha: ela vai para a subaba Encerradas.
-
 ## 5. Solicitações de pagamento
+
+**Tudo o que não está em Contas a pagar** entra aqui: pagamentos não recorrentes, pedidos de Leticia e Fernando, de funcionários pessoais e corporativos, com ou sem reembolso (escola ou SulAmérica). Muitos pedidos chegam pelo **WhatsApp da Denise**: ela cola o texto ou um print aqui e o Claude cria a solicitação. **Quem aprova é o pagador.** O objetivo é acompanhar aprovação, volume e fluxo de reembolso.
 
 Campos: `data` (pedido), `solic` (quem pediu), `cat` (Médicos, Terapeutas, Prestadores de serviços, Funcionários, Casa, Compras, Viagens, Escola, Devolução, Outros), `descr`, `fav` (favorecido), `valor`, `forma` (PIX, Boleto, Transferência, Cartão de crédito, Dinheiro), `nf` (documento de cobrança: NF, boleto ou chave Pix), `venc`, `pagador` (Leticia | Shayer), `aprovacao` (Aguardando | Aprovada), `status` (Pendente | Pago | Cancelado), `dtpg`, `comp`, `reemb` (N/A | SulAmérica | Camino School), `paciente`, `obs`, `anexos`, `hist`, `criado`. Ids: aleatórios de 16 letras/números minúsculos (padrão do site).
 
 Etapas que o site mostra:
 1. **Recebida (faltam dados)**: falta valor, favorecido, documento ou aprovação.
-2. **Pronta para pagar**: tudo preenchido e `aprovacao: "Aprovada"`. Nunca marque Aprovada sem a Denise dizer que o pagador aprovou.
-3. **Paga**: `status: "Pago"`, `dtpg`, comprovante (`comp`/anexo). Anexos na pasta `DRIVE_FIN.solicitacoes`.
+2. **Pronta para pagar**: tudo preenchido e `aprovacao: "Aprovada"`. Nunca marque Aprovada sem a Denise dizer que o pagador aprovou; registre em `obs` quem aprovou, quando e por onde.
+3. **Paga**: `status: "Pago"`, `dtpg`, comprovante (pasta da seção 4 ou `DRIVE_FIN.solicitacoes`).
 4. **Reembolso** (se `reemb` ≠ N/A): crie a linha em Reembolsos médicos (SulAmérica) ou corporativos (Camino School) e grave na solicitação `reembId` e `reembTab`. Siga a skill do reembolso.
 
-Ao receber um pedido por e-mail ou cartão da Operação, crie a solicitação com o que houver e diga o que falta para ficar pronta.
+**A implementar no site** (combinado em 08/12/2026): toda demanda da Operação marcada como solicitação de pagamento cria a solicitação aqui e as duas andam juntas (aguardando aprovação ↔ Aguardando; aprovada ↔ Em andamento; paga ↔ Concluída; cancelada ↔ Cancelada). Até lá, ao criar uma solicitação, pergunte se há demanda na Operação para ligar.
+
+## 6. Valores do mês de funcionários e prestadores
+
+- Contas com `valdia1: "Sim"` no cadastro (pagamentos, VT, vales, motorista, Artur, Margarete, Geilson, Nilza — marcadas em 08/12/2026; a Denise ajusta pela tela).
+- No **1º dia útil** do mês (feriados nacionais e de SP), o site cria sozinho a demanda "Lançar os valores do mês de funcionários e prestadores · <Mês>" (id `valpes-AAAA-MM`, Financeiro › Pagamentos, prioridade alta), com uma linha de checklist por conta. Ela se marca e se conclui sozinha conforme os valores são lançados em Contas a pagar. Só é criada até o dia 10.
+- Objetivo: no dia do pagamento (dia 5 ou próximo dia útil) não precisar perguntar honorários nem calcular CLT. Quando a Denise trouxer os valores, lance em `contas` (linha do mês, campo `valor`).
+
+## 7. Valores das contas sob demanda
+
+- **Boletos** (inclusive Fernando, Luciano e Leticia, que hoje a Denise só vê no fechamento): vêm da pasta de boletos (seção 3).
+- **Pix**: chegam pelo WhatsApp da Denise; ela cola a mensagem/print e o Claude lança o valor (ou cria a solicitação).
+
+## 8. Cadastrar, mudar ou encerrar uma conta
+
+- Nova conta: confirme com a Denise `despesa`, `quem`, `venc`, `period`, `tipo`, `forma` e, se houver, `medio`, `fdc`, `chave`, `valdia1`. Id = próximo número `crNNN` + slug da despesa.
+- Mudança de valor fixo: atualize `medio` (e anote em `obs` a partir de quando).
+- Encerrar (fim de contrato, última parcela): grave `encerra` com o último mês. Não exclua a linha: ela vai para a subaba Encerradas.
+
+## 9. Pendências deste processo
+
+- Acesso ao administrativo@leticialyle.com: script do Google na própria caixa que salva os anexos em `Boletos/00 Recebidos` (opção escolhida em 08/12/2026; falta instalar e autorizar).
+- Coluna "Boleto" em Contas a pagar (a estudar) e lista semanal da Tatiana gerada pelo Painel.
+- Ligação Solicitações ↔ Operação (seção 5).
