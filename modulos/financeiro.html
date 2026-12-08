@@ -1178,7 +1178,7 @@ function listHTML(tb,ctx,multi){
    o histórico anterior continua nos meses do cronograma. */
 const CP_QUEM=["Leticia","Fernando","Luciano","Camburi","Mauá","Mindset","Mistaria"];
 const CP_INI="2026-11";
-/* "Em aberto de meses anteriores" conta só a partir de dezembro/2026: novembro não foi marcado no Painel (pedido da Denise, 08/12/2026) */
+/* "Em aberto de meses anteriores" conta só a partir de dezembro/2026: novembro e o histórico antigo do cadastro não entram (pedido da Denise, 08/12/2026) */
 const CP_ABERTO_INI="2026-12";
 const cpKey=(cr,m,d)=>cr+"_"+m+"_"+d;
 function cpDays(m,r){const[y,mo]=m.split("-").map(Number),last=new Date(y,mo,0).getDate();
@@ -1323,7 +1323,7 @@ function cpActs(){const m=state.month,q=state.cpQuem||"",todos=!q;if(m<CP_INI)re
   const sob=(data.cronograma||[]).filter(r=>(r.tipo==="Sob demanda")&&cronoDue(r,m)&&qOk(r.quem)&&(!q||r.quem===q));
   return `${sob.length?`<details class="cp-add"><summary class="btn">+ Lançar sob demanda</summary><div class="cp-addf"><label class="sr" for="cpa-r">Conta</label><select class="sel" id="cpa-r">${sob.map(r=>`<option value="${r.id}">${esc(r.despesa)}${todos?" · "+esc(r.quem||""):""}</option>`).join("")}</select><label class="sr" for="cpa-d">Dia</label><input class="sel" id="cpa-d" type="number" min="1" max="31" placeholder="Dia" style="width:70px"><label class="sr" for="cpa-v">Valor</label><input class="sel" id="cpa-v" inputmode="decimal" placeholder="Valor" style="width:110px"><button class="btn sm primary" data-cpadd>Adicionar</button></div></details>`:""}<button class="btn primary" data-add="cronograma" title="Cadastra uma conta nova (fixa, parcelada, cartão, sob demanda ou só controle)">+ Cadastrar conta</button>`}
 /* contas em aberto de meses anteriores: histórico antigo (meses do cadastro marcados Pendente) e contas de meses anteriores do Contas a pagar ainda não pagas */
-function cpPrev(m){const out=[];(data.cronograma||[]).forEach(r=>{if(!r.despesa)return;Object.entries(r.meses||{}).forEach(([k,x])=>{if(k<m&&k<CP_INI&&x&&(x.s==="Pendente"||x.s==="Verificar"))out.push({old:1,ref:k,key:"old:"+r.id+"|"+k,cr:r,quem:r.quem||"",desc:r.despesa,forma:r.forma||"",valor:hasV(x.v)?+x.v:(hasV(r.medio)?+r.medio:null),est:!hasV(x.v)})})});
+function cpPrev(m){const out=[];
   for(let k=CP_ABERTO_INI;k<m;k=addMonths(k,1))cpLines(k).filter(x=>!x.pago&&!x.sol).forEach(x=>out.push(Object.assign({},x,{ref:k})));
   return out.sort((a,b)=>a.ref.localeCompare(b.ref)||String(a.desc).localeCompare(String(b.desc),"pt"))}
 function cpHTML(tb,h){const m=state.month,q=state.cpQuem||"",todos=!q;
