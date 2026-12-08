@@ -37,6 +37,12 @@ Pasta: Cronograma de pagamentos › **Boletos** (`1Fa8Hkj3ssut0JyX1fwPKCKeyEP4ot
 - O original fica em `00 Recebidos`. O script manda para a lixeira do Drive os arquivos dele com mais de 90 dias nessa pasta (e-mails nunca são tocados; decisão da Denise, 08/12/2026). Organize os boletos bem antes disso e, antes de copiar, confira se a cópia já existe em `Boletos/<Centro>/<mês>`.
 - **A estudar** (não grave ainda): coluna "Boleto" com o link em Contas a pagar. Até ela existir na tela, informe os links na lista da semana.
 
+- **Guias de tributos da folha (BHub/Efforts) — confira o CPF/CNPJ na guia, não o assunto do e-mail:**
+  - **DAE do eSocial** no CPF da Leticia (Leticia Albernaz Guimarães Lyle) = funcionárias domésticas, pessoa física → `cr019` (quem Leticia, pasta Boletos/Leticia).
+  - **DARF da DCTFWeb** no CNPJ 22.367.976/0001-30 (Leticia A. G. Lyle Treinamento) = Mindset, INSS do pró-labore → `cr022` (pasta Boletos/Mindset).
+  - Ambas vencem dia 20 e antecipam quando o dia 20 cai em fim de semana ou feriado (a data da guia vale). DAE do 13º vem em guia própria, com vencimento em janeiro.
+- **Clube Pinheiros** no nome da Leticia é `cr038` (débito automático); `cr040` é o do Luciano.
+
 ## 4. Comprovantes e conferência (marcar pago)
 
 Pasta: Cronograma de pagamentos › **Comprovantes de pagamento** (`1UhhhWb53DWXtg2PT5Y8tA6zbfGRBsNHU`) › `<Centro>` › `<AAAA-MM Mês>`. Centros: Leticia `1rP27Lq_P62G-pxb7pMMJff1IvqjfYEzG`, Fernando `1Kif3Y3bpXzzHx40-tKGiGGT5eco4RzNT`, Luciano `1w9PQrLPiwkTzgM3RWhOl4Z4LUJpvcfEr`, Camburi `1X1T_rZNpdlKSr9mb9xY0CvnXw0qhgrOv`, Mindset `1fbjDEi7cdJ69Q5nv6IIzmrb4KJ3_Z3zA`. Pastas de dez/2026 e jan/2027 criadas em 08/12/2026.
