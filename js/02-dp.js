@@ -312,8 +312,10 @@ function feriasInfo(p){
 }
 function ocResumo(a,b){const m={};recs('dp-oc').filter(o=>(o.tipo==='Falta'||o.tipo==='Atestado')&&o.data>=a&&o.data<=b).forEach(o=>{const r=m[o.pessoa]||(m[o.pessoa]={pid:o.pessoa,f:0,fd:0,at:0,ad:0,last:''});const d=+o.dias||1;if(o.tipo==='Falta'){r.f++;r.fd+=d;}else{r.at++;r.ad+=d;}if(o.data>r.last)r.last=o.data;});
   return Object.values(m).sort((x,y)=>(y.fd+y.ad)-(x.fd+x.ad));}
-function pacoteOf(p){const pac=+p.pacoteDiarias;if(!pac)return null;const t0=todayISO();const ini=p.pacoteInicio||ymOf(t0);const cur=ymOf(t0);const meses=[];
-  let ym=ini;while(ym<=cur){meses.push(ym);const [y,m]=ym.split('-').map(Number);ym=m===12?(y+1)+'-01':y+'-'+pad2(m+1);}
+function pacoteOf(p){const pac=+p.pacoteDiarias;if(!pac)return null;const t0=todayISO();const ini=p.pacoteInicio||ymOf(t0);let cur=ymOf(t0);const meses=[];
+  /* desligada: o pacote para no mês anterior ao desligamento (o mês da saída entra no acerto da rescisão) e todos os meses ficam fechados */
+  let fim=cur;if(!isActive(p.id)){const d=movsOf(p.id).filter(m=>m.tipo==='Desligamento'&&m.data<=t0).map(m=>m.data).sort().pop();if(d){cur=d.slice(0,7);const [y,m]=cur.split('-').map(Number);fim=m===1?(y-1)+'-12':y+'-'+pad2(m-1);}}
+  let ym=ini;while(ym<=fim){meses.push(ym);const [y,m]=ym.split('-').map(Number);ym=m===12?(y+1)+'-01':y+'-'+pad2(m+1);}
   const dm=p.diarias||{};let saldo=0,pend=0;const rows=meses.map(ym=>{const v=dm[ym];const has=v!==undefined&&v!==null&&v!=='';if(has&&ym<cur)saldo+=pac-(+v);else if(!has&&ym<cur)pend++;return {ym,v:has?+v:null,esc:presDias(p,ym).length,dif:has?pac-(+v):null};});
   const usos=(Array.isArray(p.diariasUsadas)?p.diariasUsadas:[]).filter(u=>u&&u.data&&+u.qtd>0).slice().sort((a,b)=>String(b.data).localeCompare(String(a.data)));
   const usadas=usos.reduce((a,u)=>a+(+u.qtd||0),0);const gerado=saldo;saldo-=usadas;
@@ -396,17 +398,16 @@ function dpIndKpis(active,foraL){const t0=todayISO();const y=t0.slice(0,4);
   const oc=ocResumo(y+'-01-01',t0);const fd=oc.reduce((a,r)=>a+r.fd,0),ad=oc.reduce((a,r)=>a+r.ad,0);
   const dc=decimo(+y);const d1=dc.reduce((a,r)=>a+r.p1,0),d2=dc.reduce((a,r)=>a+r.p2,0);
   const fp=feriasProx();const f60=fp.filter(x=>x.em<=60);const fn=fp[0];
-  const pacP=equipe().find(p=>+p.pacoteDiarias&&isActive(p.id));const pk=pacP&&pacoteOf(pacP);
   const nm=p=>String(p.nome).split(' ')[0];
   return '<div class="kpis">'+kpi('Ausentes hoje',String(foraL.length),foraL.length?'warn':'',foraL.length?foraL.map(x=>esc(nm(x.p))+' ('+esc(x.s.l.toLowerCase())+')').join(', '):'ninguém de férias, afastado ou de atestado')+
     (()=>{const o=dpObrig(30);return kpi('Obrigações em 30 dias',String(o.length),o.length?'warn':'',o.length?o.map(e=>esc(e.t.replace(' · ',' ')+' em '+fmtDateFull(e.d))).join(', '):'13º, dissídio e movimentações');})()+
     (()=>{const fv=feriasVencer(60);const n=f60.length+fv.length;const parts=f60.map(x=>esc(nm(x.p))+' sai em '+esc(fmtDateFull(x.m.data))).concat(fv.map(x=>esc(nm(x.p))+' vence em '+esc(fmtDateFull(x.lim))));
       return kpi('Férias em 60 dias',String(n),fv.length?'neg':n?'warn':'',n?(f60.length+' programada(s) · '+fv.length+' a vencer<br>'+parts.join(', ')):(fn?'próximas: '+esc(nm(fn.p))+' em '+esc(fmtDateFull(fn.m.data)):'nada programado nem a vencer'));})()+
     kpi('Faltas e atestados em '+y,String(fd+ad)+' dia(s)',fd+ad?'warn':'',fd+' de falta · '+ad+' de atestado').replace('<div class="kpi">','<div class="kpi click" role="button" tabindex="0" data-dp-tab="ind" data-dp-go="fa" title="Ver quem e quando">').replace('</small></div>','</small><small class="lnk-h">ver quais ›</small></div>')+
-    (pk?kpi(nm(pacP)+' em '+fmtYm(pk.cur?pk.cur.ym:ymOf(t0)),(pk.cur&&pk.cur.v!=null?pk.cur.v:'—')+' de '+pk.pac,'','saldo: '+pacSaldoTxt(pk.saldo)+(pk.pend?' · '+pk.pend+' mês(es) sem lançamento':'')):kpi('Equipe ativa',String(active.length)))+'</div>';}
+    kpi('Equipe ativa',String(active.length))+'</div>';}
 function dpInd(){const t0=todayISO();const ym=ymOf(t0);const y=+t0.slice(0,4);let h='';
-  const ev=dpFrente();const temPac=equipe().some(p=>+p.pacoteDiarias&&isActive(p.id));
-  h+='<div class="dp-ind"><div class="panel'+(temPac?'':' wide')+'"><div class="sec-h"><h3>Pela frente</h3><span class="cnt">'+ev.length+'</span><span class="act"><button class="btn sm ghost" data-dp-tab="fer">Ver férias ›</button></span></div>'+(ev.length?'<div class="dp-sc"><ul class="list">'+ev.map(e=>'<li>'+(e.mov?'<button class="item" data-rec="dp-mov:'+esc(e.mov)+'">':'<div class="item" style="cursor:default">')+'<span class="sev"></span><span style="min-width:0"><span class="tt">'+esc(e.t)+'</span><span class="mm"><span class="tag '+(e.bad?'bad':'')+'">'+esc(fmtDateFull(e.d))+'</span><span class="desc-line">'+esc(e.s)+(e.ym?' <button class="lnk" data-dp-month="'+esc(e.ym)+'">Ver pagamentos de '+esc(fmtYm(e.ym))+' ›</button>':'')+'</span></span></span><span class="rr"></span>'+(e.mov?'</button>':'</div>')+'</li>').join('')+'</ul></div>':'<ul class="list"><li><div class="empty">Nada previsto.</div></li></ul>')+'</div>';
+  const ev=dpFrente();
+  h+='<div class="dp-ind"><div class="panel wide"><div class="sec-h"><h3>Pela frente</h3><span class="cnt">'+ev.length+'</span><span class="act"><button class="btn sm ghost" data-dp-tab="fer">Ver férias ›</button></span></div>'+(ev.length?'<div class="dp-sc"><ul class="list">'+ev.map(e=>'<li>'+(e.mov?'<button class="item" data-rec="dp-mov:'+esc(e.mov)+'">':'<div class="item" style="cursor:default">')+'<span class="sev"></span><span style="min-width:0"><span class="tt">'+esc(e.t)+'</span><span class="mm"><span class="tag '+(e.bad?'bad':'')+'">'+esc(fmtDateFull(e.d))+'</span><span class="desc-line">'+esc(e.s)+(e.ym?' <button class="lnk" data-dp-month="'+esc(e.ym)+'">Ver pagamentos de '+esc(fmtYm(e.ym))+' ›</button>':'')+'</span></span></span><span class="rr"></span>'+(e.mov?'</button>':'</div>')+'</li>').join('')+'</ul></div>':'<ul class="list"><li><div class="empty">Nada previsto.</div></li></ul>')+'</div>';
   // faltas e atestados
   const a=y+'-01-01';const oc=ocResumo(a,t0);const oc12=ocResumo(addDays(t0,-365),t0);const m12={};oc12.forEach(r=>m12[r.pid]=r);
   const lista=recs('dp-oc').filter(o=>(o.tipo==='Falta'||o.tipo==='Atestado')&&String(o.data||'').startsWith(String(y))).sort((x,z)=>String(z.data).localeCompare(String(x.data)));
@@ -415,9 +416,7 @@ function dpInd(){const t0=todayISO();const ym=ymOf(t0);const y=+t0.slice(0,4);le
       [...new Set(oc.map(r=>r.pid).concat(oc12.map(r=>r.pid)))].map(pid=>{const r=oc.find(x=>x.pid===pid)||{f:0,fd:0,at:0,ad:0};const q=m12[pid]||{fd:0,ad:0};
         return '<tr><td><button class="lnk" data-person="'+esc(pid)+'">'+esc(refName('equipe',pid).split(' ')[0])+'</button></td><td class="c">'+(r.fd?r.fd+' dia(s)':'—')+'</td><td class="c">'+(r.ad?r.ad+' dia(s) <small class="sub">('+r.at+')</small>':'—')+'</td><td class="c">'+((q.fd+q.ad)||'—')+'</td></tr>';}).join('')+'</tbody></table></div>'+
       '<ul class="list">'+lista.slice(0,3).map(o=>rowBtn('dp-oc',o,'<span style="min-width:0"><span class="tt">'+esc(refName('equipe',o.pessoa))+' · '+esc(o.tipo)+'</span><span class="mm"><span class="tag">'+esc(fmtDateFull(o.data))+'</span>'+(+o.dias?'<span class="tag warn">'+esc(o.dias)+' dia'+(+o.dias>1?'s':'')+'</span>':'')+filesHtml(o.anexos)+'</span>'+(o.descricao?'<span class="desc-line">'+esc(String(o.descricao).split('\n')[0])+'</span>':'')+'</span><span class="rr"></span>',o.tipo==='Falta'?'bad':'warn')).join('')+'</ul></div>':'<p class="hint">Nenhuma falta ou atestado registrado em '+y+'.</p>')+'</div>';
-  // pacotes
-  let hpc='';equipe().filter(p=>+p.pacoteDiarias&&isActive(p.id)).forEach(p=>{hpc+=pacoteHtml(p,true);});
-  h+=(hpc?'<div class="dp-col">'+hpc+'</div>':'')+hfa+'</div>';return h;}
+  h+=hfa+'</div>';return h;}
 document.addEventListener('change',async e=>{const el=e.target.closest&&e.target.closest('[data-pac-ym]');if(!el||!S.db)return;
   const p=personById(el.dataset.pacP);if(!p)return;const ym=el.dataset.pacYm;const raw=el.value.trim();const v=raw===''?null:Math.max(0,Math.round(+raw));
   if(raw!==''&&isNaN(+raw)){toast('Número inválido.');return;}

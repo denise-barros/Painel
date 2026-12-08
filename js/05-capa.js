@@ -28,19 +28,16 @@ function phase2Pulse(){
   const t0=todayISO(),ym=ymOf(t0);
   const team=equipe().filter(p=>isActive(p.id)&&ownerOk(p.executivo));const ids=new Set(team.map(p=>p.id));
   const aus=team.map(p=>({p,s:dayStatus(p.id,t0)})).filter(x=>x.s&&(x.s.k==='ferias'||x.s.k==='afast'||x.s.k==='atest'));
-  const fn=p=>String(p.nome).split(' ')[0];
   const obrig=dpObrig(30).filter(e=>!e.p||ownerOk(e.p.executivo));
   const fprog=feriasProx().filter(x=>x.em<=60&&ownerOk(x.p.executivo)),fvenc=feriasVencer(60).filter(x=>ownerOk(x.p.executivo));
   const nFer=fprog.length+fvenc.length;
   const fa30=recs('dp-oc').filter(o=>(o.tipo==='Falta'||o.tipo==='Atestado')&&o.data>=addDays(t0,-30)&&o.data<=t0&&ids.has(o.pessoa));
   const faD=fa30.reduce((a,o)=>a+(+o.dias||1),0);
-  const pacP=team.find(p=>+p.pacoteDiarias);const pk=pacP&&pacoteOf(pacP);
   let h='<button class="card" data-go="dp"><div class="card-h"><span class="chip">'+IC.dp+'</span><h4>DP</h4></div>'+
     '<div class="kv"><div><span>Ausentes hoje</span><b class="'+(aus.length?'warn':'')+'">'+aus.length+'</b></div>'+
     '<div><span>Obrigações em 30 dias</span><b class="'+(obrig.length?'warn':'')+'">'+obrig.length+'</b></div>'+
     '<div><span>Férias em 60 dias</span><b class="'+(fvenc.length?'neg':nFer?'warn':'')+'">'+nFer+'</b></div>'+
-    '<div><span>Faltas e atestados, 30d</span><b class="'+(faD?'warn':'')+'">'+faD+(faD===1?' dia':' dias')+'</b></div></div>'+
-    (pk?'<div class="foot"><span>'+esc(fn(pacP))+': '+(pk.cur&&pk.cur.v!=null?pk.cur.v:0)+' de '+pk.pac+' diárias no mês</span></div>':'')+'</button>';
+    '<div><span>Faltas e atestados, 30d</span><b class="'+(faD?'warn':'')+'">'+faD+(faD===1?' dia':' dias')+'</b></div></div>'+'</button>';
   const ativos=S.cad.ativos.filter(a=>ownerOk(a.executivo));const aids=new Set(ativos.map(a=>a.id));const inScope=x=>!x.ativo||aids.has(x.ativo);
   const ch=recs('fac-ch').filter(inScope);const open=modTasks('p-fac').filter(isOpen);
   const vr=recs('fac-rec').filter(inScope);const late=vr.filter(recLate).length,soon=vr.filter(r=>!r.encerrada&&r.proxima&&r.proxima>=t0&&r.proxima<=addDays(t0,30)).length;
