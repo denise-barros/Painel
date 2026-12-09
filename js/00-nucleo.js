@@ -20,6 +20,11 @@ const iso=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
 const todayISO=()=>iso(new Date());
 const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d);};
 const ymOf=s=>s.slice(0,7);
+/* botão de status padrão do Painel: pílula colorida com seta (o mesmo do Financeiro e da Operação). opts: ['texto'] ou [['valor','texto']] */
+const ICO_QS='<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+function qsBox(id,attr,label,opts,cur,tone){const O=opts.map(o=>Array.isArray(o)?o:[o,o]);const c=O.find(o=>o[0]===cur)||O[0];
+  return '<span class="qsel qbox '+(tone||'')+'"><span class="qtxt">'+esc(c[1])+'</span>'+ICO_QS+'<label class="sr" for="'+id+'">'+esc(label)+'</label><select id="'+id+'" '+attr+'>'+O.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===c[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></span>';}
+const DEM_TONE={nova:'',andamento:'info',aguardando:'warn',concluido:'ok'};
 const dayIn=(ym,v)=>{const[y,m]=ym.split('-').map(Number);const last=new Date(y,m,0).getDate();return ym+'-'+pad2(Math.min(v,last));};
 const nextYm=ym=>{let[y,m]=ym.split('-').map(Number);m++;if(m>12){m=1;y++;}return y+'-'+pad2(m);};
 function fmtDate(s){if(!s)return '';const t=todayISO();if(s===t)return 'Hoje';if(s===addDays(t,1))return 'Amanhã';if(s===addDays(t,-1))return 'Ontem';const d=new Date(s+'T12:00:00');return d.getDate()+' '+MESES[d.getMonth()];}
@@ -47,8 +52,8 @@ const IC={
 const NAV=[
   {id:'capa',l:'Capa'},
   {sep:true},
-  {id:'sec',l:'Operação',mod:'modulos/secretariado.html?v=27'},
-  {id:'fin',l:'Financeiro',mod:'modulos/financeiro.html?v=524'},
+  {id:'sec',l:'Operação',mod:'modulos/secretariado.html?v=28'},
+  {id:'fin',l:'Financeiro',mod:'modulos/financeiro.html?v=525'},
   {id:'dp',l:'DP',native:true},
   {id:'fac',l:'Facilities',native:true},
   {id:'sau',l:'Saúde',native:true},

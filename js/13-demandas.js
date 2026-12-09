@@ -18,7 +18,7 @@ const pesCurto=p=>{const n=String(p.nome||'').split(' ');return n[0];};
 function pesTasks(root,pid){const set=descendants(root);return [...S.tasks.values()].filter(t=>set.has(t.categoryId)&&taskPes(t)===pid);}
 const DEM_HOOKS=window.DEM_HOOKS=window.DEM_HOOKS||{};
 const DEM_ST=[['nova','A fazer'],['andamento','Em andamento'],['aguardando','Aguardando'],['concluido','Concluído']];
-function demStSel(t){return '<select class="dem-st st-'+esc(t.status||'nova')+'" data-dem-st="'+esc(t.id)+'" aria-label="Etapa da demanda">'+DEM_ST.map(([k,l])=>'<option value="'+k+'"'+((t.status||'nova')===k?' selected':'')+'>'+l+'</option>').join('')+'</select>';}
+function demStSel(t){const st=t.status||'nova';return qsBox('dst-'+t.id,'data-dem-st="'+esc(t.id)+'"','Etapa da demanda',DEM_ST,st,DEM_TONE[st]);}
 async function setTaskStatus(id,st){const old=S.tasks.get(id);if(!old||old.status===st)return;
   try{const f=frames.sec;const w=f&&f.contentWindow;if(w&&typeof w.__setStatus==='function'&&w.__setStatus(id,st)){toast('Movida para '+ST[st]);return;}}catch(e){}
   const now=new Date().toISOString();const t=JSON.parse(JSON.stringify(old));const notes=['Status: '+(ST[old.status]||old.status)+' → '+ST[st]+' (pelo módulo)'];

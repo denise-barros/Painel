@@ -1046,3 +1046,16 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 .oc-b{display:flex;align-items:center;gap:8px}.oc-b .op-bar{flex:1;height:8px;background:var(--sunk)}.oc-b b{font-weight:600;font-variant-numeric:tabular-nums;min-width:18px;text-align:right}
 .oc-v{font-variant-numeric:tabular-nums;font-weight:600}.oc-v.neg{color:#DB4479}.oc-v.nil{color:var(--faint);font-weight:400}
 @media (max-width:760px){.os-n{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}.os-n>div:nth-child(4){border-left:0;padding-left:0}}
+
+/* botão de status padrão do Painel (pílula colorida com seta; a lista abre ao clicar) — o mesmo do Financeiro e da Operação */
+.qsel{height:24px;border-radius:var(--pill,999px);border:1px solid var(--line-strong);background:var(--sunk);color:var(--muted);font-size:9.5px;font-weight:700;padding:0 8px}
+.qsel.ok{background:var(--pos-soft);color:var(--pos);border-color:transparent}
+.qsel.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.qsel.info{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.qsel.bad{background:var(--neg-soft);color:var(--neg);border-color:transparent}
+.qbox{position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 18px;line-height:1;min-width:96px}
+.qbox .qtxt{white-space:nowrap}
+.qbox svg{position:absolute;right:8px;top:50%;margin-top:-4.5px}
+.qbox select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;font-size:12px;font-family:inherit}
+.qbox:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.qbox .sr,.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
