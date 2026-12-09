@@ -68,7 +68,7 @@ Para gravar um mês: leia a linha, troque só as chaves daquele mês em `m`, `it
   - outras devoluções pendentes, com o total;
   - pagamentos pendentes.
 
-  Os saldos, as devoluções e os pagamentos pendentes vêm da aba Repasses (skill `financeiro-socios`), para não digitar duas vezes.
+  Os saldos, as devoluções e os pagamentos pendentes vêm da aba Repasses (skill `financeiro-repasses`), para não digitar duas vezes.
 - Para Fernando e Luciano, o prazo é o dia **04**. Se cair num dia sem pagamento possível (ex.: sexta, com pagamento só na segunda), o envio pode ir no dia útil seguinte. Se for dia 01 a 04 e o mês anterior não estiver fechado, diga o que falta.
 - Depois que a Denise disser que enviou, marque o envio em `config/painel` → `fdcEnv["<aba>|<AAAA-MM>"] = "<AAAA-MM-DD>"` (o mesmo botão de envio da tela). Leia o documento inteiro e regrave com o campo novo, sem perder `parcelasRef`, `fdcCaixa` e `asnIgn`.
 - Anexos do fechamento (extratos, comprovantes) na pasta da aba (`DRIVE_FIN.<aba>`).
@@ -79,7 +79,7 @@ Para gravar um mês: leia a linha, troque só as chaves daquele mês em `m`, `it
 
 **Quando:** logo depois dos pagamentos do mês, **entre o dia 5 e o dia 10**. Exemplo: a competência novembro é feita no começo de dezembro.
 
-**Onde fica no Painel:** Repasses entre sócios › Fernando x Luciano.
+**Onde fica no Painel:** Repasses › Fernando x Luciano.
 - `abas/rep-luc/linhas/<id>`: uma linha por comprovante, com os campos:
   - `mes` (competência AAAA-MM);
   - `item`;
@@ -145,7 +145,7 @@ Extras e adiantamento ficam em linhas separadas porque os comprovantes são sepa
   4. "Considerando a metade destas despesas, o valor a ser reembolsado referente à competência <mês> é R$<metade>."
 - O PDF vai em anexo.
 
-**Histórico no Drive:** Repasses entre sócios › Fernando x Luciano › `<Mês AAAA>`, pasta `1iZ_tZu54PqFaERGX9Bt7p1sHkO8slg8j`. Lá ficam o PDF de comprovantes e o e-mail enviado, salvo em PDF com as respostas do Fernando e nomeado `E-mail - <assunto>.pdf`. Os levantamentos anteriores à regra estão na subpasta "Antes da regra da competência (25-09-2026)". Grave os dois arquivos como `anexos` da linha `rle-<AAMM>` e atualize `status`, `envio`, `aprov`, `transf` e `vtransf` conforme a Denise contar. Depois do ok, o Fernando costuma pedir para avisar a Leticia, que faz a transferência com o Luciano.
+**Histórico no Drive:** Repasses › Fernando x Luciano › `<Mês AAAA>`, pasta `1iZ_tZu54PqFaERGX9Bt7p1sHkO8slg8j`. Lá ficam o PDF de comprovantes e o e-mail enviado, salvo em PDF com as respostas do Fernando e nomeado `E-mail - <assunto>.pdf`. Os levantamentos anteriores à regra estão na subpasta "Antes da regra da competência (25-09-2026)". Grave os dois arquivos como `anexos` da linha `rle-<AAMM>` e atualize `status`, `envio`, `aprov`, `transf` e `vtransf` conforme a Denise contar. Depois do ok, o Fernando costuma pedir para avisar a Leticia, que faz a transferência com o Luciano.
 
 ## 5. A definir com a Denise
 

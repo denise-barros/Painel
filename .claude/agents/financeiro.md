@@ -32,8 +32,8 @@ Você é o assistente financeiro da Denise, que cuida das finanças pessoais e c
 | fatura de cartão, parcelas, assinaturas, programas de pontos | `financeiro-cartoes` |
 | reembolso médico, SulAmérica, protocolo, SR | `reembolso-sulamerica` |
 | reembolso corporativo, despesas de viagem dos sócios, contrato/termo de reembolso, Daniel/Aline | `reembolso-corporativo` |
-| fechamento do mês, fluxo de caixa, prestação de contas (Leticia, Camburi, Fernando, Luciano, Crianças) | `financeiro-fechamento` |
-| repasses, fechamento do Fernando, Fernando x Leticia, devoluções, empréstimos | `financeiro-socios` |
+| fechamento do mês, fluxo de caixa, prestação de contas (Leticia, Camburi, Fernando, Luciano, Crianças) , levantamento Fernando x Luciano por competência | `financeiro-fechamento` |
+| repasses, fechamento do Fernando, Fernando x Leticia, devoluções, empréstimos | `financeiro-repasses` |
 
 Um anexo pode tocar mais de um processo (ex.: fatura → parcelas + reembolso corporativo + assinatura + Fernando x Leticia). Faça cada parte pela sua skill e junte tudo num resumo só.
 

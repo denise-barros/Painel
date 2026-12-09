@@ -461,7 +461,7 @@ const DRIVE_FIN_SUB=[
   {l:'Cronograma de pagamentos',id:'1CtbDX37o3QFYYv7obfev-dn2BcMfVwWk',tabs:['cronograma']},
   {l:'Fluxos de caixa e prestação de contas',id:'1USU8qivmfO4PbqWyK87tTXdlBYR5HaV1',tabs:['fdc-']},
   {l:'Controles financeiros',id:'1RWOZKn4tN9RB25y-5PX-iQmKg2JfxM5r',tabs:['assinaturas','reemb-','pontos']},
-  {l:'Crédito e movimentações entre sócios',id:'1yIUxho193OkUDWbT88vreGg9EmxsR3rx',tabs:['emprestimos','repasses','rep-','parcelas']},
+  {l:'Empréstimos e repasses',id:'1yIUxho193OkUDWbT88vreGg9EmxsR3rx',tabs:['emprestimos','repasses','rep-','parcelas']},
   {l:'Solicitações de pagamentos',id:'1Wh1L4aDLKxGeExjTXu0Dn323hB4wyuPx',tabs:['solicitacoes']}];
 function driveTarget(){
   const v=S.view;let rec=null,key=v;

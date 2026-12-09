@@ -1,11 +1,11 @@
 ---
-name: financeiro-socios
-description: Repasses entre Fernando e Leticia e empréstimos no Financeiro do Painel. Use para registrar o fechamento mensal do Fernando e as transferências recebidas dele (ou da Serengetti/Savia), dizer quanto falta receber, lançar itens do Fernando x Leticia (o que um deve ao outro) e devoluções/abatimentos, e registrar, acompanhar ou quitar empréstimos pessoais e corporativos de Fernando e Leticia.
+name: financeiro-repasses
+description: Repasses entre Fernando e Leticia (aba Repasses) e empréstimos no Financeiro do Painel. Use para registrar o fechamento mensal do Fernando e as transferências recebidas dele (ou da Serengetti/Savia), dizer quanto falta receber, lançar itens do Fernando x Leticia (o que um deve ao outro) e devoluções/abatimentos, e registrar, acompanhar ou quitar empréstimos pessoais e corporativos de Fernando e Leticia. O levantamento Fernando x Luciano (aba Repasses) fica na skill financeiro-fechamento.
 ---
 
-# Sócios: repasses e empréstimos
+# Repasses e empréstimos
 
-Leia antes a skill `painel-dados`. Site: Financeiro › Sócios › **Repasses entre sócios** e **Empréstimos**. Anexos: pasta `DRIVE_FIN.repasses` (`12oYGfdMGbnOFf7FSKNNPVDSvhmoCVDNa`) e `DRIVE_FIN.emprestimos` (`1Ssfy4z49tWtKFDBBHlYhstRtbo6luWGp`).
+Leia antes a skill `painel-dados`. Site: Financeiro › Empréstimos e repasses › **Repasses** e **Empréstimos**. Anexos: pasta `DRIVE_FIN.repasses` (`12oYGfdMGbnOFf7FSKNNPVDSvhmoCVDNa`) e `DRIVE_FIN.emprestimos` (`1Ssfy4z49tWtKFDBBHlYhstRtbo6luWGp`).
 
 ## 1. Fechamentos do Fernando
 
