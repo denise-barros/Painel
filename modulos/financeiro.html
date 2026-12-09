@@ -825,7 +825,7 @@ function go(id){const nt=tabById(id);if(!state.tab||state.tab.id!==nt.id){delete
 function getVal(r,c,ctx){if(c.t==="calc")return c.calc(r,ctx);if(c.month){const x=(r.meses||{})[ctx.month]||{};return x[c.month]}return r[c.k]}
 function coerce(c,raw){if(c.t==="money"||c.t==="num")return parseNum(raw);if(c.t==="date")return parseDate(raw);if(c.t==="month")return parseMonth(raw);return raw==null?"":String(raw).trim()}
 function ctxFor(){return{month:state.month,ref:cfg.parcelasRef,year:state.year}}
-let gExec="";window.__setExec=v=>{gExec=v||"";try{render()}catch(e){}};
+let gExec="";window.__setExec=v=>{gExec=v||"";if(!PF){try{const P=window.parent;if(P&&P!==window&&P.CEFIN)PF=P.CEFIN}catch(e){}}try{render()}catch(e){}};
 const NOMES={fernando:["fernando","shayer"],leticia:["leticia","letícia","lyle"]};
 function execOk(r){if(!gExec||gExec==="ambos")return true;if(PF){if("razao" in r)return PF.empDono(r)===gExec;const c=[r.titular,r.quem,r.pessoa,r.pagador,r.cartao].filter(Boolean);if(!c.length)return true;return c.some(v=>PF.dono(v)===gExec)}if("vparc" in r&&r.titular)return gExec==="ambos"||(gExec==="fernando"?/fernando|shayer/i:/let[ií]cia/i).test(r.titular);const s=[r.pessoa,r.quem,r.titular,r.pagador,r.cartao,r.dequem,r.solic].filter(Boolean).join(" ").toLowerCase();if(!s)return true;const f=NOMES.fernando.some(n=>s.includes(n)),l=NOMES.leticia.some(n=>s.includes(n));if(!f&&!l)return true;return gExec==="fernando"?f:l}
 const cronoDue=(r,m)=>{if(r.encerra&&m>r.encerra)return false;try{return PF?PF.due(r,m):true}catch(e){return true}};
@@ -1279,6 +1279,8 @@ function ccHTML(v,rows,h){subscribe("faturas");
     const get=(c,m)=>F.find(f=>f.cartao===c&&f.mes===m),val=(c,m)=>{const f=get(c,m);return f&&hasV(f.total)?+f.total:null};
     const tit=c=>{const f=F.filter(x=>x.cartao===c&&x.titular).sort((a,b)=>b.mes.localeCompare(a.mes))[0];return f?f.titular:ccTit(c)};
     const venc=c=>{const f=F.filter(x=>x.cartao===c&&x.vencimento).sort((a,b)=>b.mes.localeCompare(a.mes))[0];return f?"dia "+String(+f.vencimento.slice(8,10)):"–"};
+    const okC=c=>{if(!gExec||gExec==="ambos")return true;const t=tit(c);if(!t)return true;return PF&&PF.dono?PF.dono(t)===gExec:(gExec==="fernando"?/fernando|shayer/i:/let[ií]cia/i).test(t)};
+    for(let i=cards.length-1;i>=0;i--)if(!okC(cards[i]))cards.splice(i,1);
     const tot=m=>cards.reduce((n,c)=>n+(val(c,m)||0),0),nLanc=m=>cards.filter(c=>val(c,m)!=null).length;
     const cel=(c,m)=>{const v=val(c,m),f=get(c,m),pdf=f&&f.pdf&&f.pdf.url;
       return `<td><button type="button" class="cc-v" data-fated="${esc(m+"|"+c)}" title="${v!=null?"Corrigir":"Informar"} o total da fatura de ${esc(fmtMonth(m))} · ${esc(c)}">${v!=null?fmtMoney(v):"–"}</button>${pdf?` <a class="cc-pdf" href="${esc(pdf)}" target="_blank" rel="noopener" title="Abrir a fatura em PDF">📄</a>`:""}</td>`};
