@@ -687,7 +687,7 @@ const TABS=[
   src:[["Cartão de crédito no Drive",CC_PASTA],["Planilha de parcelas",PARC_SHEET],["Parcelas de viagens - C6",DRIVE+"1ng6LipVuruC2SMdu_MYMGGgaRt6khrvImv_pj0HVIyo/edit"]],
   parcelas:true,
   tables:[{id:"parcelas",title:"Cartão de crédito",sort:"cartao",cols:[
-    SE("cartao","Cartão",["Itaú The One","Itaú LATAM","Itaú Personnalité","Santander Black","C6 Bank"]),SE("titular","Titular do cartão",["Leticia","Fernando"]),TX("sub","Subcartão",{f:true}),TX("descr","Descrição",{w:170}),DT("data","Data da compra"),
+    SE("cartao","Cartão",["Itaú The One","Itaú LATAM","Itaú Personnalité","Santander Black","C6 Bank"]),SE("titular","Titular do cartão",["Leticia","Fernando"],{f:false}),TX("sub","Subcartão",{f:true}),TX("descr","Descrição",{w:170}),DT("data","Data da compra"),
     {k:"total",l:"Total parcelas",t:"num",w:70},{k:"atual",l:"Parcela atual (nº)",t:"num",w:70},
     {k:"atualx",l:"Parcela atual",t:"calc",calc:r=>r.total?`${r.atual||0}/${r.total}`:""},
     M("vparc","Valor da parcela"),{k:"vtot",l:"Valor total da compra",t:"calc",ct:"money",sum:true,calc:r=>(+r.vparc||0)*(+r.total||0)},
