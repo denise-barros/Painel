@@ -2504,7 +2504,7 @@ function lucMail(m){const L=lucRows(m).filter(r=>hasV(r.valor)),t=lucTot(m),ml=M
   const tb=`<table style="border-collapse:collapse"><tr><th style="text-align:left;padding:2px 12px 2px 0">Descrição</th><th style="text-align:right;padding:2px 0">Valor</th></tr>${L.map(r=>`<tr><td style="padding:2px 12px 2px 0">${esc(r.item)}</td><td style="text-align:right;padding:2px 0">${brl(r.valor)}</td></tr>`).join("")}<tr><td style="padding:2px 12px 2px 0"><b>Total</b></td><td style="text-align:right;padding:2px 0"><b>${brl(t)}</b></td></tr></table>`;
   return{sub,html:`<p>Oi, Shayer!</p><p>Segue levantamento das despesas do Luciano referente a competência ${ml}:</p>${tb}<p>Considerando a metade destas despesas, o valor a ser reembolsado referente à competência ${ml} é R$${brl(lucHalf(t))}.</p>`}}
 /* Uma linha por competência (definido em 09/12/2026): total, metade, comprovantes e as etapas com ✓ clicável
-   (enviado, ok do Fernando, transferido). Clicar no mês abre as despesas embaixo; anos anteriores ficam recolhidos. */
+   (enviado, ok do Fernando, transferido). Todos os meses começam fechados (definido em 09/12/2026): clicar no mês abre as despesas embaixo; anos anteriores ficam recolhidos. */
 const lucMeses=()=>[...new Set([...(data["rep-luc"]||[]).map(r=>r.mes),...(data["rep-luc-env"]||[]).map(r=>r.mes)].filter(Boolean))].sort();
 const lucSt=m=>((lucEnv(m)||{}).status)||"Em preparação";
 const lucStI=m=>Math.max(0,LUC_ST.indexOf(lucSt(m)));
@@ -2512,7 +2512,7 @@ function lucDet(m){const L=lucRows(m),t=lucTot(m);
   return `<table class="grid atb luc-t"><colgroup><col style="width:46%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr><th>Descrição</th><th>Valor</th><th>Data do pagamento</th><th>Comprovante no PDF</th></tr></thead><tbody>${L.length?L.map(r=>`<tr class="atr" data-open="rep-luc|${r.id}" tabindex="0"><td class="a-t" title="${esc(r.obs||"")}">${esc(r.item||"Sem descrição")}</td><td>${hasV(r.valor)?fmtMoney(r.valor):`<span class="mutc">falta</span>`}</td><td>${r.pago?esc(fmtDate(r.pago)):"–"}</td><td><button type="button" class="luc-ck ${r.comp==="Sim"?"on":""}" data-luccomp="${esc(r.id)}" aria-pressed="${r.comp==="Sim"}" title="Clique para marcar se o boleto e o comprovante estão no PDF">${r.comp==="Sim"?"✓":"–"}</button></td></tr>`).join(""):`<tr><td colspan="4" class="mutc">Nenhuma despesa nesta competência. Use “+ Despesa”.</td></tr>`}</tbody><tfoot><tr class="cc-tot"><td class="a-t"><b>Total</b></td><td><b>${fmtMoney(t)}</b></td><td colspan="2"></td></tr><tr class="luc-half"><td class="a-t">Metade a reembolsar pelo Luciano</td><td><b>${fmtMoney(lucHalf(t))}</b></td><td colspan="2"></td></tr></tfoot></table>`}
 function lucHTML(){subscribe("rep-luc");subscribe("rep-luc-env");
   const all=lucMeses().slice().reverse(),y=String(state.year||new Date().getFullYear());
-  const open=state.lucOpen===undefined?(all.find(m=>m.slice(0,4)===y)||""):state.lucOpen;
+  const open=state.lucOpen||"";
   let ab=0,tr=0;all.forEach(m=>{const e=lucEnv(m)||{},h=lucHalf(lucTot(m));if(e.status==="Transferido")tr+=hasV(e.vtransf)?+e.vtransf:h;else if(e.status==="Enviado"||e.status==="Aprovado")ab+=h});
   let h=`<section class="tbl luc"><div class="luc-top"><p class="sumline"><span>Falta transferir <b class="${ab>0.004?"neg":""}">${fmtMoney(ab)}</b></span><span>Já transferido <b class="pos">${fmtMoney(tr)}</b></span></p><button class="btn sm primary" data-lucnew>+ Nova competência</button></div>`;
   if(!all.length)return h+`<div class="empty-big"><b>Nenhuma competência ainda</b>Clique em “+ Nova competência”: as linhas de sempre (Claro, Enel, salários, aluguel…) entram em branco para você preencher os valores.</div></section>`;
@@ -2541,7 +2541,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   if(d.lucnew!==undefined){lucNova();return}
   if(d.lucadd){try{const id=await addRow("rep-luc",{mes:d.lucadd,item:"Outros",comp:"Não",criado:new Date().toISOString()});setTimeout(()=>openFicha("rep-luc",id),200)}catch(err){toast("Não foi possível criar a despesa.")}return}
   if(d.luccomp){const r=(data["rep-luc"]||[]).find(x=>x.id===d.luccomp);if(!r)return;try{await updRow("rep-luc",r.id,{comp:r.comp==="Sim"?"Não":"Sim"})}catch(err){toast("Não foi possível salvar.")}return}
-  if(d.lucopen){const cur=state.lucOpen===undefined?lucMeses().slice(-1)[0]:state.lucOpen;state.lucOpen=cur===d.lucopen?"":d.lucopen;render();return}
+  if(d.lucopen){state.lucOpen=state.lucOpen===d.lucopen?"":d.lucopen;render();return}
   if(d.lucyear){state.lucYears=state.lucYears||{};state.lucYears[d.lucyear]=!state.lucYears[d.lucyear];render();return}
   if(d.lucmail){state.lucMail=state.lucMail===d.lucmail?"":d.lucmail;render();return}
   if(d.lucstep){const[m,i]=d.lucstep.split("|"),k=+i,r=lucEnv(m),cur=lucStI(m),nv=cur>=k?k-1:k,st=LUC_ST[nv],hj=new Date().toISOString().slice(0,10);
