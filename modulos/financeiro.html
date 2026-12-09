@@ -597,7 +597,8 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 /* ---------- tons de status ---------- */
 const TONE={"Pago":"ok","Emitido":"info","Em dia":"ok","Atualizado":"ok","Recebido":"ok","Quitado":"ok","Sim":"ok","Ativa":"ok",
   "Pendente":"warn","Verificar":"warn","Em análise":"warn","Aguardando transferência":"warn","Solicitado":"info","A solicitar":"warn","Talvez":"warn","Cobrança":"warn","Em aberto":"warn","Reduzir":"warn",
-  "Em débito":"bad","Negado":"bad","Vencido":"bad","Cancelado":"bad","Cancelada":"bad","Devolver":"info","Não":"","N/A":""};
+  "Em débito":"bad","Negado":"bad","Vencido":"bad","Cancelado":"bad","Cancelada":"bad","Devolver":"info","Não":"","N/A":"",
+  "A devolver":"info","Devolvido":"ok","Recusado":"bad","A solicitar reembolso":"warn","Reembolso solicitado":"info"};
 
 /* ---------- definição das abas ---------- */
 const M=(k,l,o={})=>Object.assign({k,l,t:"money",sum:true},o);
@@ -948,6 +949,9 @@ const LIST={
   tags:r=>[T(r.login),r.cofre?T("senha: "+r.cofre,"info"):null,r.venc?T("vence "+fmtDate(r.venc),"warn"):null,r.atual?T("atualizado "+dm(r.atual)):null],value:r=>r.pts,num:true}
 };
 const badgeTone=b=>TONE[b]!==undefined?TONE[b]:(b==="Última"?"warn":"");
+/* botão de status padrão das tabelas (pílula colorida com seta; a lista abre ao clicar) — usar em toda tabela nova */
+const ICO_QS=`<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+function qsBox(id,attr,label,opts,cur){return `<span class="qsel qbox ${badgeTone(cur)}"><span class="qtxt">${esc(cur)}</span>${ICO_QS}<label class="sr" for="${id}">${esc(label)}</label><select id="${id}" ${attr}>${opts.map(o=>`<option ${o===cur?"selected":""}>${esc(o)}</option>`).join("")}</select></span>`}
 
 /* ---------- listas ---------- */
 function tableTools(tb){return `<button class="btn sm" data-paste="${tb.id}">Colar do Sheets</button><button class="btn sm" data-csv="${tb.id}">Exportar CSV</button>`}
@@ -1181,7 +1185,7 @@ function evdHTML(tb,all,rows,h){
   <div class="tile"><b class="${sm(dv,evdFinal)>0?"pos":""}">${fmtMoney(sm(dv,evdFinal))}</b><span>Já devolvido</span></div></div>`;
   if(!all.length)return h+`<div class="empty-big"><b>Nenhum gasto com o Evandro ainda</b>Clique no “+” acima para lançar o primeiro (consulta, remédio ou empréstimo).</div></section>`;
   if(!rows.length)return h+`<div class="empty-big">Nada corresponde à busca ou aos filtros.</div></section>`;
-  const st=r=>{const c=tb.cols.find(x=>x.k==="status"),cv=evdSt(r);return `<span class="qsel qbox ${badgeTone(cv)}"><span class="qtxt">${esc(cv)}</span><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><label class="sr" for="qs-evd-${r.id}">Status</label><select id="qs-evd-${r.id}" data-qs="${tb.id}|${r.id}|status">${c.opts.map(o=>`<option ${o===cv?"selected":""}>${esc(o)}</option>`).join("")}</select></span>`};
+  const st=r=>qsBox("qs-evd-"+r.id,`data-qs="${tb.id}|${r.id}|status"`,"Status",tb.cols.find(x=>x.k==="status").opts,evdSt(r));
   const conv=r=>`<label class="sr" for="evc-${r.id}">Reembolso do convênio de ${esc(r.descr||"")}</label><input id="evc-${r.id}" class="cpv" data-evdconv="${r.id}" inputmode="decimal" placeholder="${evdPendOn(r)?"aguardando":"–"}" value="${hasV(r.conv)&&+r.conv?esc(fmtMoney(r.conv)):""}" title="Digite o valor que o convênio reembolsou">`;
   const rs=rows.slice().sort((a,b)=>String(a.data||"").localeCompare(String(b.data||""))||String(a.descr||"").localeCompare(String(b.descr||""),"pt"));
   h+=`<div class="wrap"><table class="grid atb evd"><colgroup><col style="width:30%"><col style="width:7%"><col style="width:11%"><col style="width:9%"><col style="width:12%"><col style="width:9%"><col style="width:9%"><col style="width:13%"></colgroup><thead><tr><th>Descrição</th><th>Data</th><th>Tipo</th><th>Valor</th><th>Reembolso do convênio</th><th>Valor final</th><th>Comprovante</th><th>Status</th></tr></thead><tbody>`;
@@ -2408,7 +2412,7 @@ function encontroHTML(tb){
           if(pd)h+=`<td class="enc-gone"><span class="cell" title="Devolvido${P.D[ck]?" em "+esc(fmtDate(P.D[ck])):""} · veja em Devolveu">&nbsp;</span></td>`;
           else if(sel)h+=`<td class="${has?(SEL.cells.has(ck)?"enc-pick on":"enc-pick"):""}">${has?`<button class="cell" data-encpick="${ck}" aria-pressed="${SEL.cells.has(ck)}">${fmtMoney(ab_)}</button>`:`<span class="cell">&nbsp;</span>`}</td>`;
           else h+=`<td class="${has&&fut?"enc-fut":""}"><span class="cell" tabindex="0" data-eedit="${tid}|${r.id}|${k}" title="${has&&fut?"A vencer · ainda não conta como dívida":""}">${hasV(x)?fmtMoney(has?ab_:x):"&nbsp;"}</span></td>`}
-        h+=`<td class="ro"><span class="cell ${ab>EPS?"neg":""}" style="font-weight:700">${fmtMoney(ab)}</span></td><td class="ro"><label class="sr" for="es-${r.id}">Status de ${esc(r.item||"item")}</label><select id="es-${r.id}" class="enc-st ${cur==="Cobrança"?"warn":""}" data-encst="${tid}|${r.id}">${sts.map(o=>`<option ${o===cur?"selected":""}>${esc(o)}</option>`).join("")}</select></td>
+        h+=`<td class="ro"><span class="cell ${ab>EPS?"neg":""}" style="font-weight:700">${fmtMoney(ab)}</span></td><td class="ro c">${qsBox("es-"+r.id,`data-encst="${tid}|${r.id}"`,"Status de "+(r.item||"item"),sts,cur)}</td>
         <td class="ro">${sel?"":state.confirm===tid+"|"+r.id?`<span class="confirm"><button class="btn sm danger armed" data-delyes="${tid}|${r.id}">Excluir</button><button class="btn sm" data-delno>Manter</button></span>`:`<button class="x" aria-label="Excluir item" data-del="${tid}|${r.id}">✕</button>`}</td></tr>`});
       if(!sel&&add)h+=`<tr><td colspan="19"><button class="addcat" data-addenc="${p}">+ Adicionar item</button></td></tr>`;
       const ty=tm.reduce((a,b)=>a+b,0);
