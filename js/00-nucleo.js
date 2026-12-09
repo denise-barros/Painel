@@ -47,8 +47,8 @@ const IC={
 const NAV=[
   {id:'capa',l:'Capa'},
   {sep:true},
-  {id:'sec',l:'Operação',mod:'modulos/secretariado.html?v=26'},
-  {id:'fin',l:'Financeiro',mod:'modulos/financeiro.html?v=518'},
+  {id:'sec',l:'Operação',mod:'modulos/secretariado.html?v=27'},
+  {id:'fin',l:'Financeiro',mod:'modulos/financeiro.html?v=519'},
   {id:'dp',l:'DP',native:true},
   {id:'fac',l:'Facilities',native:true},
   {id:'sau',l:'Saúde',native:true},
@@ -240,6 +240,16 @@ function setView(el,html){
 }
 
 /* ---------- cálculos da capa ---------- */
+/* linhas do Contas a pagar de um mês (mesma regra de cpLines em modulos/financeiro.html) */
+const CP_INI='2026-11',CP_ABERTO_INI='2026-12',CP_BOL_DIAS=5;
+function capaContas(m){if(m<CP_INI)return[];const K={};S.fin.contas.forEach(k=>{K[k.id]=k;});const out=[];
+  const days=r=>{const[y,mo]=m.split('-').map(Number),last=new Date(y,mo,0).getDate();if(r.period==='Semanal'){const wd=r.semana!=null&&r.semana!==''?+r.semana:2,o=[];for(let d=1;d<=last;d++)if(new Date(y,mo-1,d).getDay()===wd)o.push(d);return o;}const v=parseInt(r.venc);return[v?Math.min(v,last):0];};
+  const add=(r,k,d,o)=>{const bols=Array.isArray(k.boletos)&&k.boletos.some(b=>b&&b.url);out.push(Object.assign({r,k,d,date:d?dayIn(m,d):null,pago:!!k.pago},o,{bolFalta:!o.fat&&!k.pago&&!bols&&/boleto/i.test(o.forma||'')}));};
+  S.fin.cronograma.forEach(r=>{if(!r.despesa||!finExec(r.quem)||!cronoDue(r,m))return;const t=r.tipo||'Fixa';if(t==='Só controle'||t==='Sob demanda')return;
+    days(r).forEach(d=>{const k=K[r.id+'_'+m+'_'+d]||{};add(r,k,d,{desc:r.despesa,quem:r.quem||'',forma:r.forma||'',valor:k.valor!=null&&k.valor!==''?+k.valor:+r.medio||0,fat:t==='Fatura de cartão'});});});
+  S.fin.contas.forEach(k=>{if(k.mes!==m||!k.extra)return;const r=S.fin.cronograma.find(x=>x.id===k.cr)||{};if(!finExec(k.quem||r.quem))return;
+    add(r,k,+k.dia||0,{desc:k.desc||r.despesa||'Conta',quem:k.quem||r.quem||'',forma:k.forma||r.forma||'',valor:+k.valor||0,fat:false});});
+  return out;}
 function compute(hz){
   const t0=todayISO(),ym=ymOf(t0),day=+t0.slice(8),horizon=addDays(t0,hz||3);
   const tasks=[...S.tasks.values()].filter(taskExec);
@@ -254,22 +264,19 @@ function compute(hz){
     /* Próximos 3 dias: só o módulo e o primeiro nome do executivo (sem "Demanda" e sem o caminho inteiro da categoria) */
     if(t.due&&t.due>=t0&&t.due<=horizon)upcoming.push({date:t.due,kind:String(catLabel(t)||'Demanda').split(' › ')[0],title:t.title||'(sem título)',meta:[t.executive&&!S.exec?['',EXEC[t.executive].split(' ')[0]]:null],right:'',go:'sec',sev:(t.priority==='alta'||t.priority==='critica')?'bad':'info'});
   });
-  // cronograma de pagamentos
+  // contas a pagar: desde 11/2026 o pago de cada mês fica na tabela "contas" (<conta>_<AAAA-MM>_<dia>), igual ao Contas a pagar do Financeiro
   const crono=S.fin.cronograma.filter(r=>r.despesa&&finExec(r.quem));
-  let pago=0,semStatus=0,previsto=0;
-  crono.forEach(r=>{
-    if(!cronoDue(r,ym)){const v=+r.venc;if(v){const ny=nextYm(ym),dNext=dayIn(ny,v),xn=((r.meses||{})[ny])||{};if(dNext<=horizon&&cronoDue(r,ny)&&!(xn.s==='Pago'||xn.s==='Emitido'||xn.s==='Não se aplica'))upcoming.push({date:dNext,kind:'Pagamento',title:r.despesa,meta:[r.quem?['',r.quem]:null,r.forma?['',r.forma]:null],right:r.medio?fmtMoney(r.medio):'',val:+r.medio||0,go:'fin',sev:'warn'});}return;}
-    previsto+=+r.medio||0;
-    const x=((r.meses||{})[ym])||{};const settled=x.s==='Pago'||x.s==='Emitido'||x.s==='Não se aplica'||!cronoDue(r,ym);
-    if(x.s==='Pago'||x.s==='Emitido')pago+=+x.v||0;else if(x.s!=='Não se aplica')semStatus++;
-    const v=+r.venc;if(!v)return;
-    const dThis=dayIn(ym,v);
-    const vd=+dThis.slice(8);
-    if(!settled&&vd<day)attention.push({sev:'bad',kind:'Pagamento',title:r.despesa,meta:[['bad','Venceu dia '+v],r.quem?['',r.quem]:null,r.forma?['',r.forma]:null],right:r.medio?fmtMoney(r.medio):'',val:+r.medio||0,go:'fin',sort:dThis});
-    if(!settled&&vd>=day&&dThis<=horizon)upcoming.push({date:dThis,kind:'Pagamento',title:r.despesa,meta:[r.quem?['',r.quem]:null,r.forma?['',r.forma]:null],right:r.medio?fmtMoney(r.medio):'',val:+r.medio||0,go:'fin',sev:'warn'});
-    const ny=nextYm(ym),dNext=dayIn(ny,v),xn=((r.meses||{})[ny])||{};
-    if(dNext<=horizon&&cronoDue(r,ny)&&!(xn.s==='Pago'||xn.s==='Emitido'||xn.s==='Não se aplica'))upcoming.push({date:dNext,kind:'Pagamento',title:r.despesa,meta:[r.quem?['',r.quem]:null,r.forma?['',r.forma]:null],right:r.medio?fmtMoney(r.medio):'',val:+r.medio||0,go:'fin',sev:'warn'});
-  });
+  let pago=0,semStatus=0,previsto=0;crono.forEach(r=>{if(cronoDue(r,ym))previsto+=+r.medio||0;});
+  const cl=capaContas(ym),pgl=[...cl,...capaContas(nextYm(ym))];
+  cl.forEach(x=>{if(x.pago)pago+=x.valor;else semStatus++;});
+  // em aberto de meses anteriores: a partir de dezembro/2026, como no Contas a pagar
+  for(let m=CP_ABERTO_INI;m<ym;m=nextYm(m))capaContas(m).forEach(x=>{if(!x.pago&&x.date)pgl.push(x);});
+  /* boleto que não chegou (pago por boleto, sem boleto anexado, vencendo em até 5 dias): o mesmo aviso vermelho do Contas a pagar.
+     Um item só por conta: vencida → "Venceu" com a marca de boleto; a vencer → "Boleto não chegou" em Precisa de atenção, e não repete em Próximos 3 dias */
+  pgl.forEach(x=>{if(x.pago||!x.date)return;const meta=[x.quem?['',x.quem]:null,x.forma?['',x.forma]:null],right=x.valor?fmtMoney(x.valor):'';
+    if(x.date<t0)attention.push({sev:'bad',kind:'Pagamento',title:x.desc,meta:[['bad','Venceu '+fmtDate(x.date)],x.bolFalta?['warn','Boleto não chegou']:null,...meta],right,val:x.valor,go:'fin',sort:x.date});
+    else if(x.bolFalta&&dDiff(t0,x.date)<=CP_BOL_DIAS)attention.push({sev:'warn',kind:'Boleto',title:'Boleto não chegou · '+x.desc,meta:[['warn','Vence '+fmtDate(x.date)],x.quem?['',x.quem]:null],right,go:'fin',sort:x.date});
+    else if(x.date<=horizon)upcoming.push({date:x.date,kind:'Pagamento',title:x.desc,meta,right,val:x.valor,go:'fin',sev:'warn'});});
   // solicitações de pagamento
   const sol=S.fin.solicitacoes.filter(r=>(r.descr||r.valor)&&finExec(r.pagador)&&(r.status==='Pendente'||r.status==='Aguardando transferência'||!r.status));
   let solV=0;sol.forEach(r=>{solV+=+r.valor||0;
@@ -297,14 +304,17 @@ function sphereTag(t){const c=catLabel(t);return c?['area',c]:null;}
 function tagsHtml(meta){return (meta||[]).filter(Boolean).map(([c,t])=>'<span class="tag '+c+'">'+esc(t)+'</span>').join('');}
 /* Capa: pagamentos do Cronograma agrupados numa linha só, que abre na própria Capa */
 const CAPA_LIM=6;S.capaAll=S.capaAll||{};S.capaGrp=S.capaGrp||{};
-function capaRows(list,adj){const pg=list.filter(i=>i.kind==='Pagamento');if(pg.length<2)return list.slice();
-  const tot=pg.reduce((a,i)=>a+(i.val||0),0);const grp={grp:true,items:pg,n:pg.length,tot,adj,sev:pg.some(i=>i.sev==='bad')?'bad':'warn'};
-  const out=[];let put=false;list.forEach(i=>{if(i.kind==='Pagamento'){if(!put){out.push(grp);put=true;}}else out.push(i);});return out;}
-function grpHtml(r,key){const open=!!S.capaGrp[key];
-  return '<li class="grp-li"><button class="item cl '+r.sev+'" data-capa-grp="'+esc(key)+'" aria-expanded="'+open+'" title="'+(open?'Esconder a lista':'Ver a lista')+'"><span class="sev"></span><span class="ln"><span class="ck m-fin"><i></i>Pagamento</span><span class="tx"><span class="tt">'+r.n+' pagamentos'+(r.adj?' '+r.adj+'s':'')+'</span><span class="why">'+(open?'esconder a lista':'ver a lista')+'</span></span></span><span class="rr"><b>'+esc(fmtMoney(r.tot))+'</b><small class="car">'+(open?'▾':'▸')+'</small></span></button>'+
-    (open?'<ul class="list sub">'+r.items.map(it=>key==='att'?attLi(it):capaLi(it)).join('')+'</ul>':'')+'</li>';}
+/* boletos que não chegaram também viram uma linha só, no topo de Precisa de atenção (é o que pede ação antes de vencer) */
+function capaRows(list,adj){let out=list.slice();const pg=out.filter(i=>i.kind==='Pagamento');
+  if(pg.length>=2){const tot=pg.reduce((a,i)=>a+(i.val||0),0);const grp={grp:true,items:pg,n:pg.length,tot,adj,sev:pg.some(i=>i.sev==='bad')?'bad':'warn'};
+    const o=[];let put=false;out.forEach(i=>{if(i.kind==='Pagamento'){if(!put){o.push(grp);put=true;}}else o.push(i);});out=o;}
+  const bl=out.filter(i=>i.kind==='Boleto');if(bl.length){out=out.filter(i=>i.kind!=='Boleto');out.unshift(bl.length>1?{grp:true,bol:true,items:bl,n:bl.length,tot:0,sev:'warn'}:bl[0]);}
+  return out;}
+function grpHtml(r,key){if(r.bol)key+='-bol';const open=!!S.capaGrp[key];
+  return '<li class="grp-li"><button class="item cl '+r.sev+'" data-capa-grp="'+esc(key)+'" aria-expanded="'+open+'" title="'+(open?'Esconder a lista':'Ver a lista')+'"><span class="sev"></span><span class="ln"><span class="ck m-fin"><i></i>'+(r.bol?'Boleto':'Pagamento')+'</span><span class="tx"><span class="tt">'+(r.bol?r.n+' boletos não chegaram':r.n+' pagamentos'+(r.adj?' '+r.adj+'s':''))+'</span><span class="why">'+(open?'esconder a lista':'ver a lista')+'</span></span></span><span class="rr"><b>'+(r.bol?'':esc(fmtMoney(r.tot)))+'</b><small class="car">'+(open?'▾':'▸')+'</small></span></button>'+
+    (open?'<ul class="list sub">'+r.items.map(it=>key.startsWith('att')?attLi(it):capaLi(it)).join('')+'</ul>':'')+'</li>';}
 /* Capa: uma linha por item — tipo com bolinha de cor, título (com o motivo em cinza), valor e atraso alinhados à direita */
-const CAPA_SKIP=/^(Venceu|Vencido desde|Atrasad|Pagamento venceu)/;
+const CAPA_SKIP=/^(Venceu|Vence |Vencido desde|Atrasad|Pagamento venceu)/;
 function capaLi(it,att){const t0=todayISO();const meta=(it.meta||[]).filter(Boolean);
   let late=0,when='';const iso=/^\d{4}-\d{2}-\d{2}$/.test(it.sort||'')?it.sort:'';
   if(att){if(iso&&iso<t0)late=Math.round((new Date(t0+'T12:00:00')-new Date(iso+'T12:00:00'))/864e5);
