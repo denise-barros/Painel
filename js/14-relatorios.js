@@ -510,7 +510,8 @@ window.CE={empresas:()=>empresasPessoais().map(e=>({id:e.id,nome:e.nome,pai:e.pa
   pessoas:root=>pesRoot(root)?pesList(root).map(p=>({id:p.id,nome:p.nome,curto:pesCurto(p)})):[],pesNome:id=>{const p=personById(id);return p?p.nome:'';},goPessoa:(v,id)=>pesGo(v,id),setStatus:(id,st)=>setTaskStatus(id,st),
   driveUpload:(f,ctx)=>driveUpload(f,ctx),driveOk:async()=>!!(await getMcp()),driveErr:(e,n)=>driveUpErr(e,n),
   openTask:id=>whenFrame('sec',w=>w.CS&&w.CS.ready(id),w=>w.CS.openTask(id)),
-  openFin:f=>whenFrame('fin',w=>w.FIN&&w.FIN.hasRow(f.tid,f.id),w=>{if(f.m)w.FIN.setMonth(f.m);w.FIN.go(f.tab);w.FIN.openItem(f.tid,f.id);})
+  openFin:f=>whenFrame('fin',w=>w.FIN&&w.FIN.hasRow(f.tid,f.id),w=>{if(f.m)w.FIN.setMonth(f.m);w.FIN.go(f.tab);w.FIN.openItem(f.tid,f.id);}),
+  newSol:o=>whenFrame('fin',w=>w.FIN&&w.FIN.ready&&w.FIN.ready()&&(!o.taskId||(w.CS&&w.CS.getTask(o.taskId))),w=>w.FIN.newSol(o))
 };
 
 document.addEventListener('click',()=>setTimeout(updateDriveLink,0));
