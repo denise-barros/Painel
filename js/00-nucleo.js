@@ -48,7 +48,7 @@ const NAV=[
   {id:'capa',l:'Capa'},
   {sep:true},
   {id:'sec',l:'Operação',mod:'modulos/secretariado.html?v=27'},
-  {id:'fin',l:'Financeiro',mod:'modulos/financeiro.html?v=519'},
+  {id:'fin',l:'Financeiro',mod:'modulos/financeiro.html?v=520'},
   {id:'dp',l:'DP',native:true},
   {id:'fac',l:'Facilities',native:true},
   {id:'sau',l:'Saúde',native:true},
@@ -241,7 +241,7 @@ function setView(el,html){
 
 /* ---------- cálculos da capa ---------- */
 /* linhas do Contas a pagar de um mês (mesma regra de cpLines em modulos/financeiro.html) */
-const CP_INI='2026-11',CP_ABERTO_INI='2026-12',CP_BOL_DIAS=5;
+const CP_INI='2026-11',CP_ABERTO_INI='2026-12',CP_BOL_DIAS=3;
 function capaContas(m){if(m<CP_INI)return[];const K={};S.fin.contas.forEach(k=>{K[k.id]=k;});const out=[];
   const days=r=>{const[y,mo]=m.split('-').map(Number),last=new Date(y,mo,0).getDate();if(r.period==='Semanal'){const wd=r.semana!=null&&r.semana!==''?+r.semana:2,o=[];for(let d=1;d<=last;d++)if(new Date(y,mo-1,d).getDay()===wd)o.push(d);return o;}const v=parseInt(r.venc);return[v?Math.min(v,last):0];};
   const add=(r,k,d,o)=>{const bols=Array.isArray(k.boletos)&&k.boletos.some(b=>b&&b.url);out.push(Object.assign({r,k,d,date:d?dayIn(m,d):null,pago:!!k.pago},o,{bolFalta:!o.fat&&!k.pago&&!bols&&/boleto/i.test(o.forma||'')}));};
@@ -271,7 +271,7 @@ function compute(hz){
   cl.forEach(x=>{if(x.pago)pago+=x.valor;else semStatus++;});
   // em aberto de meses anteriores: a partir de dezembro/2026, como no Contas a pagar
   for(let m=CP_ABERTO_INI;m<ym;m=nextYm(m))capaContas(m).forEach(x=>{if(!x.pago&&x.date)pgl.push(x);});
-  /* boleto que não chegou (pago por boleto, sem boleto anexado, vencendo em até 5 dias): o mesmo aviso vermelho do Contas a pagar.
+  /* boleto que não chegou (pago por boleto, sem boleto anexado, vencendo em até 3 dias): o mesmo aviso vermelho do Contas a pagar.
      Um item só por conta: vencida → "Venceu" com a marca de boleto; a vencer → "Boleto não chegou" em Precisa de atenção, e não repete em Próximos 3 dias */
   pgl.forEach(x=>{if(x.pago||!x.date)return;const meta=[x.quem?['',x.quem]:null,x.forma?['',x.forma]:null],right=x.valor?fmtMoney(x.valor):'';
     if(x.date<t0)attention.push({sev:'bad',kind:'Pagamento',title:x.desc,meta:[['bad','Venceu '+fmtDate(x.date)],x.bolFalta?['warn','Boleto não chegou']:null,...meta],right,val:x.valor,go:'fin',sort:x.date});

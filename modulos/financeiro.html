@@ -1127,19 +1127,19 @@ function ctPlan(c){const v=+c.valor||0;
 function ctNext(c){const P=ctPlan(c),R=ctRec(c)+0.005,hj=new Date().toISOString().slice(0,10);let acc=0,next=null,late=false;
   for(const x of P){acc+=x.valor;if(acc>R){if(!next)next=x;if(x.data<hj)late=true}}return{next,late,plan:P}}
 function ctHTML(tb,rows,h){subscribe("reemb-corp");
-  const cab=c=>`<td><b>${esc(ctNum(c.numero))}</b></td><td class="a-t">${esc(c.nome||"")}</td><td>${esc(c.empresa||"")}</td><td>${hasV(c.valor)?fmtMoney(c.valor):""}</td><td>${c.dtcont?esc(fmtDate(c.dtcont)):"–"}</td>`;
+  const cab=c=>`<td><b>${esc(ctNum(c.numero))}</b></td><td class="a-t">${esc(c.nome||"")}</td>${lk(c)}<td>${esc(c.empresa||"")}</td><td>${hasV(c.valor)?fmtMoney(c.valor):""}</td><td>${c.dtcont?esc(fmtDate(c.dtcont)):"–"}</td>`;
   const lk=c=>`<td>${/^https?:\/\//.test(c.link||"")?`<a href="${esc(c.link)}" target="_blank" rel="noopener" class="ct-lk">Abrir ↗</a>`:"–"}</td>`;
   const stSel=c=>{const cv=ctSt(c);return `<span class="qsel qbox ${badgeTone(cv)}"><span class="qtxt">${esc(cv)}</span><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><label class="sr" for="qs-ct-${c.id}">Status</label><select id="qs-ct-${c.id}" data-qs="${tb.id}|${c.id}|status">${CT_ST.map(o=>`<option ${o===cv?"selected":""}>${esc(o)}</option>`).join("")}</select></span>`};
   const tr=c=>{const{next,late,plan}=ctNext(c),R=ctRec(c),V=+c.valor||0,full=V>0&&R>=V-0.005;
     const prev=next?`<span title="${esc(next.l)} · ${fmtMoney(next.valor)}">${esc(fmtDate(next.data))}${plan.length>1?` <span class="ct-n">(${esc(next.l.replace("Parcela ",""))})</span>`:""}</span>`:plan.length?"–":`<span class="ct-n" title="Defina o cronograma na ficha">a definir</span>`;
     const rec=R>0?`${fmtMoney(R)} <span class="ct-n">de ${fmtMoney(V)}</span>`:"–";
-    return `<tr class="atr" data-open="${tb.id}|${c.id}" tabindex="0">${cab(c)}<td>${prev}</td><td class="${late?"ct-late":""}" title="${late?"Há parcela prevista vencida sem pagamento registrado":(c.recs||[]).length+" pagamento(s) registrado(s)"}">${rec}${full?` <button type="button" class="btn sm ct-qt" data-ctquit="${c.id}" title="O recebido já cobre o valor do contrato">Quitar?</button>`:""}</td><td class="c">${stSel(c)}</td>${lk(c)}</tr>`};
-  const trCo=c=>`<tr class="atr" data-open="${tb.id}|${c.id}" tabindex="0">${cab(c)}<td>${c.quit?esc(fmtDate(c.quit)):"–"}</td>${lk(c)}</tr>`;
-  const cg=v=>`<colgroup>${(v==="co"?[8,40,10,12,11,11,8]:[7,29,8,11,10,11,12,7,5]).map(w=>`<col style="width:${w}%">`).join("")}</colgroup>`;
-  return ppSections(tb,h,{rows,own:c=>ownP(c.pessoa),isOpen:c=>ctSt(c)!=="Quitado",val:c=>c.valor,tr,trCo,cg,vi:3,concL:"Quitados",addL:"+ Novo contrato",cls:"ct",
+    return `<tr class="atr" data-open="${tb.id}|${c.id}" tabindex="0">${cab(c)}<td>${prev}</td><td class="${late?"ct-late":""}" title="${late?"Há parcela prevista vencida sem pagamento registrado":(c.recs||[]).length+" pagamento(s) registrado(s)"}">${rec}${full?` <button type="button" class="btn sm ct-qt" data-ctquit="${c.id}" title="O recebido já cobre o valor do contrato">Quitar?</button>`:""}</td><td class="c">${stSel(c)}</td></tr>`};
+  const trCo=c=>`<tr class="atr" data-open="${tb.id}|${c.id}" tabindex="0">${cab(c)}<td>${c.quit?esc(fmtDate(c.quit)):"–"}</td></tr>`;
+  const cg=v=>`<colgroup>${(v==="co"?[8,40,7,10,12,11,12]:[7,29,6,8,10,10,11,12,7]).map(w=>`<col style="width:${w}%">`).join("")}</colgroup>`;
+  return ppSections(tb,h,{rows,own:c=>ownP(c.pessoa),isOpen:c=>ctSt(c)!=="Quitado",val:c=>c.valor,tr,trCo,cg,vi:4,concL:"Quitados",addL:"+ Novo contrato",cls:"ct",
     srt:l=>l.slice().sort((a,b)=>ctNum(a.numero).localeCompare(ctNum(b.numero),"pt",{numeric:true})),
-    head:["Número","Contrato","Empresa","Valor","Data do contrato","Pagamento previsto","Recebido","Status","Link"],
-    headCo:["Número","Contrato","Empresa","Valor","Data do contrato","Data da quitação","Link"],
+    head:["Número","Contrato","Link","Empresa","Valor","Data do contrato","Pagamento previsto","Recebido","Status"],
+    headCo:["Número","Contrato","Link","Empresa","Valor","Data do contrato","Data da quitação"],
     emptyAb:pn=>"Nenhum contrato em aberto de "+pn+".",emptyCo:pn=>"Nenhum contrato quitado de "+pn+"."})}
 /* ficha do contrato: cronograma, pagamentos recebidos (editáveis antes de salvar) e gastos vinculados */
 const ctF={recs:[],dirty:false};
@@ -1451,7 +1451,7 @@ function cpHTML(tb,h){const m=state.month,q=state.cpQuem||"",todos=!q;
 const MES_NOME=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const cpBols=x=>x&&x.k&&Array.isArray(x.k.boletos)?x.k.boletos.filter(b=>b&&b.url):[];
 /* boleto que não chegou: conta paga por boleto, ainda sem boleto, não paga, vencendo em até CP_BOL_DIAS dias (ou já vencida) */
-const CP_BOL_DIAS=5;
+const CP_BOL_DIAS=3;
 function cpBolFalta(x){if(x.sol||x.pago||x.fat||!/boleto/i.test(x.forma||""))return false;const m=String(x.key||"").split("_").slice(-2)[0];if(!/^\d{4}-\d{2}$/.test(m)||!x.d)return false;
   const v=new Date(m+"-"+String(x.d).padStart(2,"0")+"T12:00:00"),hj=new Date();hj.setHours(12,0,0,0);return (v-hj)/864e5<=CP_BOL_DIAS}
 function cpBolCell(x){if(x.sol)return '<span class="mut">–</span>';const L=cpBols(x);
@@ -1724,6 +1724,8 @@ function fdcAuto(tid,r,i,y){const ym=y+"-"+String(i).padStart(2,"0");if(ym<CP_IN
     return{v:Math.round(v*100)/100,d:`${dd} R$ ${fmtMoney(v)} ${x.desc}`,key:x.key}}))}
 /* a partir de novembro de 2026 o fechamento é feito só pelo Painel; antes disso valem os números das planilhas */
 const FDC_PAINEL_INI="2026-11";
+/* o fechamento de novembro/2026 foi lançado à mão em Repasses (150.543,59); o Painel só grava o fechamento a partir de dezembro (Denise, 09/12/2026) */
+const FDC_FECH_INI="2026-12";
 function fdcVal(tid,r,i,y){y=y||state.year;
   if(r.link==="fdc-luciano"&&y+"-"+String(i).padStart(2,"0")<FDC_PAINEL_INI&&hasV((r.m||{})[i])){const v=Math.round(+r.m[i]*100)/100;return{total:v,parts:[v],auto:[],note:(r.nt||{})[i]||"",link:true}}
   if(r.link==="fdc-luciano"){const L=(data["fdc-luciano"]||[]).filter(x=>+x.ano===y&&(x.grupo==="fix"||x.grupo==="var"));let t=0,any=false;L.forEach(x=>{const q=fdcVal("fdc-luciano",x,i,y);if(q.total!=null){t+=q.total;any=true}});return{total:any?Math.round(t*100)/100:null,parts:any?[Math.round(t*100)/100]:[],auto:[],note:(r.nt||{})[i]||"",link:true}}
@@ -1933,7 +1935,7 @@ document.addEventListener("click",async e=>{const t=e.target;if(!t.closest||!t.c
   const vw=t.closest("[data-fdcview]");if(vw){e.stopPropagation();fdcFlush();state.fdcView=vw.dataset.fdcview;state.fdcOpen=null;render();return}
   if(t.closest("[data-fdctip]")){e.stopPropagation();state.fdcTip=!state.fdcTip;render();return}
   const en=t.closest("[data-fdcenv]");if(en){e.stopPropagation();const k=en.dataset.fdcenv;cfg.fdcEnv=Object.assign({},cfg.fdcEnv||{});const on=!cfg.fdcEnv[k];if(on)cfg.fdcEnv[k]=new Date().toISOString().slice(0,10);else delete cfg.fdcEnv[k];await saveCfg();
-    if(on&&k.startsWith("fdc-fernando|")&&k.split("|")[1]>=FDC_PAINEL_INI)await fdcFechar(k.split("|")[1]);render();return}
+    if(on&&k.startsWith("fdc-fernando|")&&k.split("|")[1]>=FDC_FECH_INI)await fdcFechar(k.split("|")[1]);render();return}
   const ca=t.closest("[data-fdccopyall]");if(ca){e.stopPropagation();const dd=ca.closest("details");if(dd)dd.open=false;fdcMemo={};const[tid,ra,rb]=ca.dataset.fdccopyall.split("|"),i=fdcMesSel(),rows=(data[tid]||[]).filter(r=>+r.ano===state.year&&+r.lin);if(!rows.length){toast("Nenhuma linha da planilha neste ano.");return}
     const lins=rows.map(r=>+r.lin),a=ra?+ra:Math.min(...lins),b=rb?+rb:Math.max(...lins),out=[];for(let l=a;l<=b;l++){const r=rows.find(x=>+x.lin===l);out.push(r?fdcCell(tid,r,i):"")}
     const ok=await copyText(out.join("\n"));toast(ok?`Copiado: linhas ${a} a ${b} de ${MESL[i-1].toLowerCase()}. Cole na linha ${a} da planilha.`:"Não foi possível copiar.");return}

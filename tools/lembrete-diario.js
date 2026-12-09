@@ -34,8 +34,8 @@ const get=async u=>{const o=require('child_process').execFileSync('curl',['-sS',
     const it=i=>({tipo:i.kind,titulo:i.title,detalhe:(i.meta||[]).filter(Boolean).map(m=>m[1]).join(' · '),valor:i.right||'',data:i.sort||i.date||''});
     return{hoje:t0,atencao:c.attention.filter(i=>!attHidden(i)).map(it),venceHoje:c.upcoming.filter(u=>u.date===t0).map(it)}});
   await b.close();srv.close();
-  const dt=r.hoje.split('-').reverse().join('/'),A=r.atencao,G={};A.forEach(i=>{const k=i.tipo==='Boleto'?'Boletos que não chegaram (vencem em até 5 dias)':i.tipo==='Pagamento'?'Pagamentos vencidos':i.tipo==='Demanda'?'Demandas atrasadas':'Outros avisos';(G[k]=G[k]||[]).push(i)});
-  const ord=['Boletos que não chegaram (vencem em até 5 dias)','Pagamentos vencidos','Demandas atrasadas','Outros avisos'].filter(k=>G[k]);
+  const dt=r.hoje.split('-').reverse().join('/'),A=r.atencao,G={};A.forEach(i=>{const k=i.tipo==='Boleto'?'Boletos que não chegaram (vencem em até 3 dias)':i.tipo==='Pagamento'?'Pagamentos vencidos':i.tipo==='Demanda'?'Demandas atrasadas':'Outros avisos';(G[k]=G[k]||[]).push(i)});
+  const ord=['Boletos que não chegaram (vencem em até 3 dias)','Pagamentos vencidos','Demandas atrasadas','Outros avisos'].filter(k=>G[k]);
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const line=i=>i.titulo+(i.detalhe?' — '+i.detalhe:'')+(i.valor?' — '+i.valor:'');
   const subject=`Painel · Precisa de atenção · ${dt} · ${A.length} ${A.length===1?'item':'itens'}`;
