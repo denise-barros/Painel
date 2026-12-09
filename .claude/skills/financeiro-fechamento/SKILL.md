@@ -99,7 +99,7 @@ Para gravar um mês: leia a linha, troque só as chaves daquele mês em `m`, `it
   - `informado` (o valor que foi no e-mail, se diferente);
   - `obs`;
   - `anexos`: o e-mail salvo e o PDF.
-- A tela é uma planilha (definida em 09/12/2026): as despesas ficam nas linhas e as competências nas colunas, 6 por vez, com setas para ver as anteriores. Ao lado de cada valor há o ✓ do comprovante no PDF, e embaixo vêm o total, a metade e a contagem de comprovantes. A situação aparece embaixo de cada mês. Clicar no mês abre a situação, "+ Despesa", "Ficha da competência" e o texto do e-mail pronto para copiar. "+ Nova competência" cria a linha de situação e as despesas de sempre em branco, e a parcela do celular avança sozinha.
+- A tela tem uma linha por competência (definida em 09/12/2026), com as colunas Total das despesas, Metade a reembolsar, Comprovantes no PDF (por exemplo, 9 de 15) e as etapas Enviado ao Fernando, Ok do Fernando e Transferido. As etapas são marcadas com um ✓ clicável que grava a data. Clicar no mês abre embaixo as despesas (Descrição, Valor, Data do pagamento e Comprovante no PDF, com ✓ clicável) e os botões "+ Despesa", "Texto do e-mail" e "Ficha da competência". Os anos anteriores ficam recolhidos numa linha. "+ Nova competência" cria a linha de situação e as despesas de sempre em branco, e a parcela do celular avança sozinha.
 
 **Regra de competência:**
 - **Salários, extras, adiantamento (o vale do dia 20), vale-transporte, acompanhante terapêutico, professora e encargos (DAE):** entram no mês trabalhado. Exemplo: o salário pago em 05/12 entra na competência novembro. O fechamento mensal, ao contrário, usa o mês do pagamento.
