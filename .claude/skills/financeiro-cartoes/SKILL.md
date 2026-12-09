@@ -16,6 +16,7 @@ Cartões: Itaú The One, Itaú LATAM, Itaú Personnalité e Santander Black (Let
 2. **checar parcelas novas** e **atualizar as que já existem**;
 3. achar gastos que são **reembolso ou repasse**: da companhia, do Fernando ou do Andrew;
 4. apontar qualquer gasto que **possa ser golpe**.
+5. manter o **controle de assinaturas** (seção 2).
 
 Faturas ficam em 02 Financeiro › Cartão de crédito (`17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323`), numa subpasta por mês (ex.: `outubro de 2026`), com a planilha de parcelas. Se a pasta do mês não existir, crie e avise que `CC_MESES` em `modulos/financeiro.html` precisa ganhar o mês novo (é o que faz o site apontar para ela).
 
@@ -43,7 +44,7 @@ Faturas ficam em 02 Financeiro › Cartão de crédito (`17Vjh2tzFVVdZq6HAUkWZHd
    - compra em subcartão ("Final NNNN") que não é de ninguém conhecido.
 6. **Assinaturas** (seção 2): toda cobrança recorrente de software nos cartões de Fernando ou Leticia.
 7. **Valor em Contas a pagar**: a fatura é uma conta do tipo "Fatura de cartão" no Cadastro de contas, em débito automático. Lance o `total` do mês em Contas a pagar (skill `financeiro-pagamentos`) só para controle; não há boleto a pagar.
-8. Resumo para a Denise: total por cartão e vencimento, parcelas novas, divergências, reembolsos e repasses encontrados, possíveis golpes e itens a classificar.
+8. Resumo para a Denise: total por cartão e vencimento, parcelas novas, divergências, reembolsos e repasses encontrados, possíveis golpes, **controle de assinaturas** (cobranças do mês, assinaturas novas, as que mudaram de valor e as cadastradas como Ativa que não apareceram) e itens a classificar.
 
 ## 2. Assinaturas
 
