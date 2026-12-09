@@ -1,6 +1,6 @@
 ---
 name: financeiro-fechamento
-description: Fechamento mensal dos fluxos de caixa e prestações de contas do Financeiro do Painel (Leticia, Camburi, Fernando, Luciano e Crianças/Anna e Spike). Use para lançar valores e itens do mês nas matrizes, conferir o que falta para fechar, preparar o rascunho de envio do fechamento (Fernando e Luciano até o dia 04; Leticia, Thais e Andrew mensalmente) e marcar o envio.
+description: Fechamento mensal dos fluxos de caixa e prestações de contas do Financeiro do Painel (Leticia, Camburi, Fernando, Luciano e Crianças/Anna e Spike). Use para lançar valores e itens do mês nas matrizes, conferir o que falta para fechar, preparar o rascunho de envio do fechamento (Fernando e Luciano até o dia 04; Leticia, Thais e Andrew mensalmente) e marcar o envio; também o levantamento Fernando x Luciano por competência (despesas do Luciano para o reembolso de metade ao Fernando, entre os dias 5 e 10).
 ---
 
 # Fechamento mensal (fluxos de caixa e prestação de contas)
@@ -73,7 +73,81 @@ Para gravar um mês: leia a linha, troque só as chaves daquele mês em `m`, `it
 - Depois que a Denise disser que enviou, marque o envio em `config/painel` → `fdcEnv["<aba>|<AAAA-MM>"] = "<AAAA-MM-DD>"` (o mesmo botão de envio da tela). Leia o documento inteiro e regrave com o campo novo, sem perder `parcelasRef`, `fdcCaixa` e `asnIgn`.
 - Anexos do fechamento (extratos, comprovantes) na pasta da aba (`DRIVE_FIN.<aba>`).
 
-## 4. A definir com a Denise
+## 4. Levantamento Fernando x Luciano (por competência)
+
+É outra prestação de contas, separada do fechamento do Luciano. O Luciano é tutelado pelo Fernando e tem uma conta que só pode ser movimentada com justificativa. Todo mês a Denise manda ao Fernando um e-mail com as despesas do Luciano **por competência**, com um PDF de boletos e comprovantes. O Luciano reembolsa ao Fernando **metade** do total, e o e-mail é a comprovação jurídica dessa transferência. Por isso, trate o levantamento como um documento de prova, e não como um controle interno. Regra definida pelo Fernando em 28/09/2026: "some tudo o que ele pagou via a conta da Leticia, e divida ao meio".
+
+**Quando:** logo depois dos pagamentos do mês, **entre o dia 5 e o dia 10**. Exemplo: a competência novembro é feita no começo de dezembro.
+
+**Onde fica no Painel:** Repasses entre sócios › Fernando x Luciano.
+- `abas/rep-luc/linhas/<id>`: uma linha por comprovante, com os campos:
+  - `mes` (competência AAAA-MM);
+  - `item`;
+  - `valor`;
+  - `pago` (data do pagamento);
+  - `comp` (`Sim`/`Não`: boleto e comprovante já estão no PDF);
+  - `ordem`;
+  - `obs`.
+
+  O id segue o padrão `rl-<AAMM>-<item-slug>`.
+- `abas/rep-luc-env/linhas/rle-<AAMM>`: a situação da competência, com os campos:
+  - `status`: Em preparação → Enviado → Aprovado → Transferido;
+  - `envio`;
+  - `aprov` (data do ok do Fernando);
+  - `transf`;
+  - `vtransf`;
+  - `informado` (o valor que foi no e-mail, se diferente);
+  - `obs`;
+  - `anexos`: o e-mail salvo e o PDF.
+- Na tela, "+ Nova competência" cria a linha de situação e as despesas de sempre em branco. A parcela do celular avança sozinha. Também há "Texto do e-mail", que monta o assunto e a tabela para copiar.
+
+**Regra de competência:**
+- **Salários, extras, adiantamento (o vale do dia 20), vale-transporte, acompanhante terapêutico, professora e encargos (DAE):** entram no mês trabalhado. Exemplo: o salário pago em 05/12 entra na competência novembro. O fechamento mensal, ao contrário, usa o mês do pagamento.
+- **Aluguel e condomínio:** a competência é, em geral, o mês anterior ao vencimento. Exemplo: o boleto que vence em 10/12 é da competência novembro.
+- **Enel, Comgás e Claro:** a competência é normalmente o mês vigente da conta. Confira a referência impressa.
+- **Alimentação e itens de higiene pessoal:** é o total do cartão da Neiva (subcartão na fatura da Leticia) da fatura do mês seguinte. Exemplo: gastos de novembro, fatura que vence em dezembro, entram na competência novembro. Mesma lógica do cartão no fechamento.
+- **Cuidados pessoais, Outros e remédios:** entram no mês da despesa. Em "Outros", a descrição vai entre parênteses, por exemplo "Outros (jogo de copos)".
+
+**Linhas, sempre nesta ordem e uma por comprovante:**
+1. Claro
+2. Enel
+3. Salário Neiva
+4. Extras Neiva
+5. Adiantamento Neiva
+6. Vale-transporte Neiva
+7. Salário Nilce
+8. Extras Nilce
+9. Acompanhante Terapêutico - Artur
+10. Professora de inglês - Margarete
+11. Comgás
+12. Aluguel e condomínio
+13. Cuidados pessoais
+14. Outros (…)
+15. Celular - parcela N/21
+16. Alimentação e itens de higiene pessoal
+17. Encargos Neiva e Nilce
+
+Extras e adiantamento ficam em linhas separadas porque os comprovantes são separados. Os extras são diárias de domingos, feriados e cobertura de atestado. Linha sem comprovante não entra; deixe pendente e avise. O mesmo pagamento nunca entra em duas competências: confira as linhas já lançadas nos meses vizinhos.
+
+**Metade:** divisão correta, arredondando o centavo. Exemplo: R$ 32.063,11 → R$ 16.031,56. Em setembro/2026 o e-mail saiu com R$ 16.031,55; isso está registrado em `informado`.
+
+**PDF de comprovantes:**
+- Para cada linha, na ordem da tabela, vai o documento (boleto, fatura, holerite ou guia) seguido do comprovante de pagamento. Pode haver exceções. Por exemplo: uma linha só com o comprovante do Pix, ou a fatura do cartão com as páginas da Neiva.
+- Nome do arquivo: `Levantamento_Luciano_<Mês>_<AAAA>.pdf`.
+- Os comprovantes vêm de "Comprovantes Luciano" no Drive (pastas por mês, alimentadas pelo administrativo) e dos boletos em Contas a pagar.
+
+**E-mail:** é um rascunho **sem destinatário**. A Denise só endereça ao Fernando quando finaliza, para não correr o risco de enviar sem querer durante a revisão.
+- Assunto: `Despesas Luciano - Competência <Mês> de <AAAA>`.
+- Corpo:
+  1. "Oi, Shayer!"
+  2. "Segue levantamento das despesas do Luciano referente a competência <mês>:"
+  3. A tabela Descrição | Valor, com o Total.
+  4. "Considerando a metade destas despesas, o valor a ser reembolsado referente à competência <mês> é R$<metade>."
+- O PDF vai em anexo.
+
+**Histórico no Drive:** Repasses entre sócios › Fernando x Luciano › `<Mês AAAA>`, pasta `1iZ_tZu54PqFaERGX9Bt7p1sHkO8slg8j`. Lá ficam o PDF de comprovantes e o e-mail enviado, salvo em PDF com as respostas do Fernando e nomeado `E-mail - <assunto>.pdf`. Os levantamentos anteriores à regra estão na subpasta "Antes da regra da competência (25-09-2026)". Grave os dois arquivos como `anexos` da linha `rle-<AAMM>` e atualize `status`, `envio`, `aprov`, `transf` e `vtransf` conforme a Denise contar. Depois do ok, o Fernando costuma pedir para avisar a Leticia, que faz a transferência com o Luciano.
+
+## 5. A definir com a Denise
 
 Pergunte na primeira vez que aparecer e registre aqui:
 - de quais bancos e contas vêm os extratos de cada fluxo;
