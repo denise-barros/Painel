@@ -1261,9 +1261,12 @@ const cpKey=(cr,m,d)=>cr+"_"+m+"_"+d;
 function cpDays(m,r){const[y,mo]=m.split("-").map(Number),last=new Date(y,mo,0).getDate();
   if(r.period==="Semanal"){const wd=hasV(r.semana)?+r.semana:2,o=[];for(let d=1;d<=last;d++)if(new Date(y,mo-1,d).getDay()===wd)o.push(d);return o}
   const v=parseInt(r.venc);return[v?Math.min(v,last):0]}
+/* fatura de cartão no Contas a pagar: o valor vem do total lançado na aba Cartões de crédito (abas/faturas), se houver */
+function cpFatCartao(r){const n=String(r.despesa||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();if(/c6/.test(n))return r.quem==="Fernando"?"C6 Bank":"";if(/santander|\baa\b/.test(n))return "Santander Black";if(/personnalite/.test(n))return "Itaú Personnalité";if(/the one/.test(n))return "Itaú The One";if(/latam/.test(n))return "Itaú LATAM";return ""}
+function cpFatTot(r,m){const c=cpFatCartao(r);if(!c)return null;const f=(data.faturas||[]).find(x=>x.mes===m&&x.cartao===c);return f&&hasV(f.total)?+f.total:null}
 function cpLines(m){const C=data.cronograma||[],K=data.contas||[],by={},out=[];K.forEach(k=>by[k.id]=k);
   C.forEach(r=>{if(!r.despesa||!cronoDue(r,m))return;const t=r.tipo||"Fixa";if(t==="Só controle"||t==="Sob demanda")return;
-    cpDays(m,r).forEach(d=>{const id=cpKey(r.id,m,d),k=by[id]||{};out.push({key:id,cr:r,k,d,quem:r.quem||"",desc:r.despesa,forma:r.forma||"",valor:hasV(k.valor)?k.valor:r.medio,est:!hasV(k.valor),fat:t==="Fatura de cartão",orig:t==="Fatura de cartão"?"Cartão de crédito":t==="Parcelado"?"Parcelada":"Fixa",pago:!!k.pago,dtpg:k.pago?dLoc(k.dtpg||k.pagoEm):"",comp:!!k.comp})})});
+    const ft=t==="Fatura de cartão"?cpFatTot(r,m):null;cpDays(m,r).forEach(d=>{const id=cpKey(r.id,m,d),k=by[id]||{};out.push({key:id,cr:r,k,d,quem:r.quem||"",desc:r.despesa,forma:r.forma||"",valor:hasV(k.valor)?k.valor:ft!=null?ft:r.medio,est:!hasV(k.valor)&&ft==null,fat:t==="Fatura de cartão",orig:t==="Fatura de cartão"?"Cartão de crédito":t==="Parcelado"?"Parcelada":"Fixa",pago:!!k.pago,dtpg:k.pago?dLoc(k.dtpg||k.pagoEm):"",comp:!!k.comp})})});
   K.filter(k=>k.mes===m&&k.extra).forEach(k=>{const r=C.find(x=>x.id===k.cr)||{};out.push({key:k.id,cr:r,k,d:+k.dia||0,quem:k.quem||r.quem||"",desc:k.desc||r.despesa||"Conta",forma:k.forma||r.forma||"",valor:k.valor,est:false,fat:false,orig:"Sob demanda",pago:!!k.pago,dtpg:k.pago?dLoc(k.dtpg||k.pagoEm):"",comp:!!k.comp,extra:true})});
   (data.solicitacoes||[]).filter(s=>s.status!=="Cancelado"&&(s.venc||s.data||"").slice(0,7)===m).forEach(s=>{const dt=s.venc||s.data||"";
     out.push({key:"sol:"+s.id,sol:s,d:+dt.slice(8,10)||0,quem:s.pagador==="Shayer"?"Fernando":(s.pagador||"Leticia"),desc:s.descr||"Solicitação",forma:s.forma||"",valor:s.valor,est:false,fat:false,orig:"Solicitação",pago:s.status==="Pago",dtpg:s.status==="Pago"?dLoc(s.dtpg||s.pagoEm):"",comp:solHas(s,"comp")})});
@@ -1442,7 +1445,7 @@ function cpTiles(){const m=state.month,q=state.cpQuem||"";if(m<CP_INI)return "";
   let h="";
   h+=`<div class="tiles"><div class="tile"><span>Total do mês</span><b>${fmtMoney(tot)}</b></div><div class="tile"><span>Já pago</span><b class="pos">${fmtMoney(pg)}</b></div><div class="tile"><span>Falta pagar</span><b>${fmtMoney(tot-pg)}</b></div><div class="tile"><span>${at.length?`Atrasadas · ${at.length} ${at.length===1?"conta":"contas"}`:"Atrasadas"}</span><b class="${at.length?"neg":""}">${at.length?fmtMoney(sum(at)):"Nenhuma"}</b></div></div>`;
   return h}
-function cpHTML(tb,h){const m=state.month,q=state.cpQuem||"",todos=!q;
+function cpHTML(tb,h){subscribe("faturas");const m=state.month,q=state.cpQuem||"",todos=!q;
   if(m<CP_INI)return h+`<div class="empty-big"><b>O Contas a pagar começa em novembro de 2026.</b>Os pagamentos anteriores ficam no histórico de cada conta do cronograma.</div></section>`;
   let L=cpLines(m).filter(x=>qOk(x.quem));if(q)L=L.filter(x=>x.quem===q);const bq=(state.qs.contas||"").toLowerCase().trim();if(bq)L=L.filter(x=>[x.desc,x.quem,x.forma,x.orig,x.cr&&x.cr.chave,x.cr&&x.cr.obs,x.sol&&x.sol.nf,hasV(x.valor)?fmtMoney(x.valor):""].some(v=>String(v||"").toLowerCase().includes(bq)));const cdias=[...new Set(L.map(x=>x.d).filter(Boolean))].sort((a,b)=>a-b);if(state.cpDia)L=L.filter(x=>x.d===+state.cpDia);
   const onlyOpen=!!state.cpOpen;const now=new Date(),cur=today(),late=x=>!x.pago&&x.d&&(m<cur||(m===cur&&x.d<now.getDate()));
