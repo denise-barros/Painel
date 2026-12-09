@@ -81,6 +81,7 @@ async function driveFolderFor(ctx){
     return TASK_ROOT()[path[0].id]||DRIVE.sec;
   }
   if(ctx.boleto)return DRIVE_BOL_CENTRO[ctx.boleto.quem]||DRIVE_BOLETOS;
+  if(ctx.fatura)return DRIVE_FIN.parcelas;
   if(ctx.fin)return DRIVE_FIN[ctx.tid]||(String(ctx.tid||'').indexOf('rep-')===0?DRIVE_FIN.repasses:DRIVE.fin);
   const rt=ctx.rt||'',v=ctx.vals||{};
   if(rt.indexOf('dp-')===0)return via('pessoas',pes(v.pessoa),'dp',DRIVE.dp);
@@ -101,6 +102,7 @@ async function driveFolderFor(ctx){
    maiúsculas e acentos) ou cria uma nova. */
 function driveSubfolder(ctx){
   if(ctx&&ctx.boleto)return DRIVE_BOL_CENTRO[ctx.boleto.quem]?ctx.boleto.mes:(ctx.boleto.quem||'Outros');
+  if(ctx&&ctx.fatura)return ctx.fatura.mes; /* fatura de cartão: Cartão de crédito › <Mês AAAA> */
   if(ctx&&ctx.task)return taskSubfolder(ctx.task);
   const rt=(ctx&&ctx.rt)||'',v=(ctx&&ctx.vals)||{};
   const rec=ctx&&ctx.id&&rt&&S.rec[rt]?(S.rec[rt]||[]).find(x=>x.id===ctx.id):null;
