@@ -2400,7 +2400,7 @@ function encontroHTML(tb){
     const emd=all.filter(r=>!encRec(r)&&!encQuit(r,P)&&encEmDia(r,P));
     const rows=all.filter(r=>!encRec(r)&&!encQuit(r,P)&&!encEmDia(r,P)).sort((a,b)=>(a.ordem||0)-(b.ordem||0)||String(a.item||"").localeCompare(String(b.item||""),"pt"));
     const devs=(data["rep-dev"]||[]).filter(execOk).filter(d=>(d.quem!=="Leticia")===f).concat(all.filter(r=>encDone(r)&&encDevItem(r,encPaidMap())>=encTotal(r)-EPS&&!(data["rep-dev"]||[]).some(d=>(d.cob||[]).some(c=>c.id===r.id))).map(r=>({id:"man-"+r.id,man:r,data:r.devolvidoEm||"",obs:"Marcado como devolvido, sem registro do pagamento",valor:encTotal(r)}))).sort((a,b)=>String(a.data||"").localeCompare(String(b.data||"")));
-    const sel=SEL&&SEL.p===p,v=sel?"deve":encV(p);const recT=rec.reduce((a,r)=>a+encTotal(r)-encDevItem(r,P),0);
+    const sel=SEL&&SEL.p===p,v=sel?(SEL.v||"deve"):encV(p);const recT=rec.reduce((a,r)=>a+encTotal(r)-encDevItem(r,P),0);
     h+=`<section class="tbl enc-side"><div class="enc-side-h"><h3>${nome}</h3><div class="seg" role="tablist" aria-label="${nome}">${[["deve","Deve",rows.length],["emdia",ICO_OK+" Em dia",emd.length],["dev","Devolveu",devs.length],["rec","Recusado",rec.length]].map(([k,l,n])=>`<button role="tab" data-encv="${p}|${k}" aria-selected="${k===v}" class="${k===v?"on":""}" ${k==="emdia"?'title="Nada vencido em aberto até o último mês fechado"':""}>${l} <span class="n">${n}</span></button>`).join("")}</div><span class="enc-n">Em aberto <b class="${S.ab>0?"neg":""}">${fmtMoney(S.ab)}</b></span><span class="grow"></span>${sel?"":`<button class="btn sm primary" data-encsel="${p}">Registrar devolução</button>`}</div>`;
     if(sel){const s=encSelSum();
       h+=`<div class="enc-selbar"><div class="enc-selbar-t"><b>Clique nas células que ${nome} pagou</b><span>${encSelInfo(s)}</span></div>
@@ -2411,12 +2411,12 @@ function encontroHTML(tb){
         const fora=encCells(r).filter(k=>!k.startsWith(y+"-"));const foraAb=fora.filter(k=>!encCellPaid(r,k,P));
         const sts=ENC_ST.filter(o=>o!=="Devolvido");const cur=sts.includes(r.status)?r.status:"Devolver";
         const emdia=(r.tipo==="Fixo"||(r.tipo==="Parcelado"&&+r.parc>encCells(r).length))&&encCells(r).length&&ab<=EPS;const parcTxt=r.tipo==="Parcelado"&&+r.parc>0?`${encCells(r).length}/${+r.parc}`:"";
-        h+=`<tr><td>${sel&&ab>EPS?`<button class="enc-all" data-encpickrow="${r.id}" title="Marcar todas as células em aberto deste item">todas</button>`:""}<span class="cell" tabindex="0" data-open="${tid}|${r.id}" title="${esc(r.obs||"")}">${esc(r.item||"Sem nome")}${encNoFech(r)?` <span class="enc-nf" title="Já cobrado no fechamento do Fernando">No fechamento</span>`:""}${parcTxt?` <span class="enc-pc" title="Parcelas lançadas / total">${parcTxt}</span>`:""}</span>${fora.length?`<small class="enc-fora" title="${esc(fora.map(fmtMonth).join(", "))}">+ ${fora.length} ${fora.length===1?"mês":"meses"} em outro ano${foraAb.length?` (${foraAb.length} em aberto)`:""}</small>`:""}</td><td class="ro"><span class="cell">${esc(r.tipo||"")}</span></td>`;
+        h+=`<tr><td>${sel&&(ab>EPS||(SEL.v==="emdia"&&encCells(r).some(k=>k.startsWith(y+"-")&&!encCellPaid(r,k,P))))?`<button class="enc-all" data-encpickrow="${r.id}" title="Marcar todas as células em aberto deste item">todas</button>`:""}<span class="cell" tabindex="0" data-open="${tid}|${r.id}" title="${esc(r.obs||"")}">${esc(r.item||"Sem nome")}${encNoFech(r)?` <span class="enc-nf" title="Já cobrado no fechamento do Fernando">No fechamento</span>`:""}${parcTxt?` <span class="enc-pc" title="Parcelas lançadas / total">${parcTxt}</span>`:""}</span>${fora.length?`<small class="enc-fora" title="${esc(fora.map(fmtMonth).join(", "))}">+ ${fora.length} ${fora.length===1?"mês":"meses"} em outro ano${foraAb.length?` (${foraAb.length} em aberto)`:""}</small>`:""}</td><td class="ro"><span class="cell">${esc(r.tipo||"")}</span></td>`;
         for(let i=1;i<=12;i++){const k=ym(i),x=(r.m||{})[k],has=hasV(x)&&+x!==0;
           const pd=has&&encCellPaid(r,k,P),ck=r.id+"|"+k,ab_=has&&!pd?(+x)-Math.min(P.M[ck]||0,+x):0,fut=k>CUT;if(ab_&&!fut)tm[i]+=ab_;
           /* o que já foi devolvido sai da tabela: célula paga fica vazia */
           if(pd)h+=`<td class="enc-gone"><span class="cell" title="Devolvido${P.D[ck]?" em "+esc(fmtDate(P.D[ck])):""} · veja em Devolveu">&nbsp;</span></td>`;
-          else if(sel)h+=`<td class="${has?(SEL.cells.has(ck)?"enc-pick on":"enc-pick")+(fut?" enc-fut":""):""}">${has?`<button class="cell" data-encpick="${ck}"${fut?' data-encfut title="A vencer · fica fora de “todas” e “Selecionar tudo”; clique para incluir"':""} aria-pressed="${SEL.cells.has(ck)}">${fmtMoney(ab_)}</button>`:`<span class="cell">&nbsp;</span>`}</td>`;
+          else if(sel)h+=`<td class="${has?(SEL.cells.has(ck)?"enc-pick on":"enc-pick")+(fut?" enc-fut":""):""}">${has?`<button class="cell" data-encpick="${ck}"${fut?` data-encfut title="A vencer${SEL.v==="emdia"?"":" · fica fora de “todas” e “Selecionar tudo”; clique para incluir"}"`:""} aria-pressed="${SEL.cells.has(ck)}">${fmtMoney(ab_)}</button>`:`<span class="cell">&nbsp;</span>`}</td>`;
           else h+=`<td class="${has&&fut?"enc-fut":""}"><span class="cell" tabindex="0" data-eedit="${tid}|${r.id}|${k}" title="${has&&fut?"A vencer · ainda não conta como dívida":""}">${hasV(x)?fmtMoney(has?ab_:x):"&nbsp;"}</span></td>`}
         h+=`<td class="ro"><span class="cell ${ab>EPS?"neg":""}" style="font-weight:700">${fmtMoney(ab)}</span></td><td class="ro c">${qsBox("es-"+r.id,`data-encst="${tid}|${r.id}"`,"Status de "+(r.item||"item"),sts,cur)}</td>
         <td class="ro">${sel?"":state.confirm===tid+"|"+r.id?`<span class="confirm"><button class="btn sm danger armed" data-delyes="${tid}|${r.id}">Excluir</button><button class="btn sm" data-delno>Manter</button></span>`:`<button class="x" aria-label="Excluir item" data-del="${tid}|${r.id}">✕</button>`}</td></tr>`});
@@ -2445,9 +2445,9 @@ function encontroHTML(tb){
     h+=`</section>`});
   return h;
 }
-function encSelStart(p,rowId){const hj=new Date().toISOString().slice(0,10);state.encSel={p,cells:new Set(),data:hj,obs:""};if(rowId)encPickRow(rowId);render()}
-/* "todas" (linha) e "Selecionar tudo": só as células em aberto da aba (sem as a vencer), para a soma bater com o "Em aberto" */
-const encVisKeys=row=>[...(row||document).querySelectorAll("[data-encpick]:not([data-encfut])")].map(b=>b.dataset.encpick);
+function encSelStart(p,rowId){const hj=new Date().toISOString().slice(0,10);state.encSel={p,v:encV(p)==="emdia"?"emdia":"deve",cells:new Set(),data:hj,obs:""};if(rowId)encPickRow(rowId);render()}
+/* "todas" (linha) e "Selecionar tudo": só as células em aberto da aba (em Deve, sem as a vencer, para a soma bater com o "Em aberto"; em Em dia, as a vencer) */
+const encVisKeys=row=>[...(row||document).querySelectorAll(state.encSel&&state.encSel.v==="emdia"?"[data-encpick]":"[data-encpick]:not([data-encfut])")].map(b=>b.dataset.encpick);
 function encToggleKeys(ks){const S=state.encSel;if(!S||!ks.length)return;const allOn=ks.every(k=>S.cells.has(k));ks.forEach(k=>allOn?S.cells.delete(k):S.cells.add(k))}
 function encPickRow(id,btn){const tr=btn&&btn.closest("tr");if(tr)return encToggleKeys(encVisKeys(tr));
   const r=(data["rep-contas"]||[]).find(x=>x.id===id);if(!r)return;const P=encPaidMap(),y=state.year+"-";encToggleKeys(encCells(r).filter(k=>k.startsWith(y)&&k<=encCut()&&!encCellPaid(r,k,P)).map(k=>r.id+"|"+k))}
@@ -2630,7 +2630,7 @@ document.addEventListener("click",async e=>{
   const emv=e.target.closest("[data-empv]");if(emv){const[p,v]=emv.dataset.empv.split("|");state.empV[p]=v;render();return}
   const emA=e.target.closest("[data-empadd]");if(emA){const[p,t]=emA.dataset.empadd.split("|");state.empBase={titular:p==="F"?"Fernando":"Leticia",tipo:t};openFicha("emprestimos",null);state.empBase=null;return}
   const ea=e.target.closest("[data-addenc]");if(ea){addEncItem(ea.dataset.addenc);return}
-  const ev=e.target.closest("[data-encv]");if(ev){const[p,v]=ev.dataset.encv.split("|");state.encV[p]=v;if(state.encSel&&state.encSel.p===p)state.encSel=null;render();return}
+  const ev=e.target.closest("[data-encv]");if(ev){const[p,v]=ev.dataset.encv.split("|");state.encV[p]=v;if(state.encSel&&state.encSel.p===p){if(v==="deve"||v==="emdia")state.encSel.v=v;else state.encSel=null}render();return}
   const fa=e.target.closest("[data-fxadd]");if(fa){fxAdd(fa.dataset.fxadd);return}
   const fm=e.target.closest("[data-fxm]");if(fm){const k=fm.dataset.fxm;state.fxOpen[k]=!state.fxOpen[k];render();return}
   const dvf=e.target.closest("[data-dvfile]");if(dvf){dvAtt.target=dvf.dataset.dvfile;const i=document.getElementById("dv-file");if(i)i.click();return}
