@@ -636,6 +636,8 @@ function openNewTask(preCat,o){o=o||{};
   const showBrd=(root==='p-brd')||S.view==='brd',showAge=(root==='p-age')||S.view==='age';
   const preBoard=S.brdB||(sub&&sub.indexOf('c-')===0&&boardById(sub.slice(2))?sub.slice(2):'');
   drawerShell('Nova demanda',
+    /* no topo: lançar como solicitação de pagamento já na criação (Denise, 09/12/2026); marcar leva a demanda para Financeiro › Pagamentos */
+    ((!lock||root==='p-fin')?'<div class="rep-flags nt-solbox" id="nt-sol-w"><label class="rf"><input type="checkbox" id="nt-sol"><span><b>Lançar como solicitação de pagamento</b> · ao registrar, abre a solicitação no Financeiro já ligada a este cartão; a demanda é concluída quando a solicitação for paga</span></label></div>':'')+
     '<textarea class="dr-title" id="nt-title" rows="1" maxlength="300" placeholder="O que precisa ser feito" aria-label="Título"></textarea>'+
     '<div class="fields">'+
     '<label for="nt-status">Status</label><select id="nt-status">'+Object.entries(ST).map(([k,v])=>'<option value="'+k+'"'+(dr.status===k?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select>'+
@@ -643,7 +645,6 @@ function openNewTask(preCat,o){o=o||{};
     '<label for="nt-cat">Categoria</label><select id="nt-cat"'+(lock?' disabled':'')+'>'+rootOptions(root)+'</select>'+
     '<label for="nt-sub">Subcategoria</label><select id="nt-sub">'+subOptions(root,sub)+'</select>'+
     '<div class="full" id="nt-newsub" hidden><div style="display:flex;gap:8px"><input id="nt-newsub-in" placeholder="Nome da nova subcategoria" autocomplete="off" style="flex:1"><button class="btn primary" type="button" id="nt-newsub-ok">Criar</button></div></div>'+
-    '<div class="full rep-flags" id="nt-sol-w"'+(root==='p-fin'?'':' hidden')+'><span class="rf-h">Solicitação de pagamento</span><label class="rf"><input type="checkbox" id="nt-sol"><span><b>Lançar como solicitação de pagamento</b> · ao registrar, abre a solicitação no Financeiro já ligada a este cartão (a demanda é concluída quando a solicitação for paga)</span></label></div>'+
     (ppl.length?'<span class="lbl-like" id="lbl-nresp">Responsáveis</span><div class="people-pick" id="nt-resp" role="group" aria-labelledby="lbl-nresp">'+ppl.map(p=>'<button type="button" data-nt-resp="'+esc(p.id)+'" aria-pressed="false">'+esc(p.name)+'</button>').join('')+'</div>':'')+
     '<label for="nt-exec">Executivo</label><select id="nt-exec"><option value="">Sem executivo</option>'+Object.entries(EXEC).map(([k,v])=>'<option value="'+k+'"'+(S.exec===k?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select>'+
     '<label for="nt-pri">Prioridade *</label><select id="nt-pri" required><option value="" disabled selected>Escolha a prioridade…</option><option value="critica">Crítica</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select>'+
@@ -846,6 +847,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='nt-newsub-in'&&e.key==='Enter'){e.preventDefault();createSub();}});
 document.addEventListener('change',e=>{
   const id=e.target.id||'';
+  if(id==='nt-sol'&&e.target.checked){const c=$('#nt-cat');if(c&&c.value!=='p-fin'&&!c.disabled){c.value='p-fin';$('#nt-sub').innerHTML=subOptions('p-fin','c-fin-cron');$('#nt-newsub').hidden=true;ntKindVis();ntPesVis();}else if(c&&c.value==='p-fin'){const sb=$('#nt-sub');if(sb&&!sb.value&&sb.querySelector('option[value="c-fin-cron"]'))sb.value='c-fin-cron';}return;}
   if(id==='nt-cat'){$('#nt-sub').innerHTML=subOptions(e.target.value,null);$('#nt-newsub').hidden=true;ntKindVis();ntPesVis();ntSolVis();}
   if(id==='nt-sub'){const nw=e.target.value==='__new';$('#nt-newsub').hidden=!nw;if(nw){e.target.value='';$('#nt-newsub-in').focus();}}
   if(id==='rf-anexos')uploadFiles(e.target);
@@ -888,7 +890,7 @@ function whenFrame(id,ready,fn){go(id);let n=0;const tick=()=>{const f=frames[id
 /* Tipo só existe em Negócios: nas outras categorias o campo some e a demanda é comum */
 /* Pessoa da demanda: aparece quando a categoria é Rotina e Família ou Saúde */
 /* demanda do Financeiro: opção de já lançar como solicitação de pagamento na criação do cartão */
-function ntSolVis(){const w=$('#nt-sol-w'),c=$('#nt-cat');if(!w||!c)return;const on=c.value==='p-fin';w.hidden=!on;if(!on&&$('#nt-sol'))$('#nt-sol').checked=false;}
+function ntSolVis(){const c=$('#nt-cat'),k=$('#nt-sol');if(c&&k&&k.checked&&c.value!=='p-fin')k.checked=false;}
 function ntPesVis(){const c=$('#nt-cat'),sl=$('#nt-pessoa'),l=$('#nt-pessoa-l');if(!c||!sl)return;const on=pesRoot(c.value);const cur=sl.value;
   sl.hidden=!on;if(l)l.hidden=!on;sl.innerHTML=pesOpts(on?c.value:'p-fam',on?cur:'');if(!on)sl.value='';}
 function ntKindVis(){const k=$('#nt-kind'),l=$('#nt-kind-l'),c=$('#nt-cat');if(!k||!c)return;const on=c.value==='p-neg';k.hidden=!on;if(l)l.hidden=!on;
