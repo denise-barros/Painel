@@ -7,13 +7,17 @@ description: Cartões de crédito, faturas, parcelas, assinaturas e programas de
 
 Leia antes a skill `painel-dados`. Abas no site: Financeiro › Cartões e assinaturas › **Cartões de crédito** e **Assinaturas**; Financeiro › Solicitações › **Programas de pontos**.
 
-Cartões: Itaú The One, Itaú LATAM, Itaú Personnalité e Santander Black (Leticia); C6 Bank (Fernando). Confira o titular na fatura: os subcartões aparecem como "Final NNNN".
+Cartões: Itaú The One, Itaú LATAM, Itaú Personnalité e Santander Black (Leticia); C6 Bank (Fernando; há também um C6 da Mistaria, pago por boleto). Confira o titular na fatura: os subcartões aparecem como "Final NNNN".
 
 ## 1. Fatura nova
 
 Faturas ficam em 02 Financeiro › Cartão de crédito (`17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323`), numa subpasta por mês (ex.: `outubro de 2026`), com a planilha de parcelas. Se a pasta do mês não existir, crie e avise que `CC_MESES` em `modulos/financeiro.html` precisa ganhar o mês novo (é o que faz o site apontar para ela).
 
-1. **Ler a fatura** (`get_file_metadata`/`download_file_content`; PDF com senha: peça a senha à Denise ou o PDF já aberto).
+**De onde chega cada fatura** (confirmado com a Denise em 09/12/2026):
+- **Itaú** (The One, LATAM, Personnalité): e-mail de `faturadigital@itaupersonnalite.com.br` para `leticia@leticialyle.com`, com o PDF anexo. Por enquanto a Leticia encaminha para a Denise: procure no Gmail da Denise `from:leticia@leticialyle.com subject:fatura has:attachment`. (Está em estudo um script que salve esses PDFs no Drive sozinho.)
+- **Santander Black** e **C6 Bank**: não chegam por e-mail que o Claude alcance. A Denise baixa e sobe o PDF (upload manual). Se não estiver na pasta do mês, peça a ela.
+
+1. **Ler a fatura** (`get_file_metadata`/`download_file_content`). **PDF com senha**: as senhas estão na planilha **Calendário de pagamentos** (`1t8drdAiTy-QYSP2_F4CL85Vzki1NlswVDkcRkEiIEq4`), aba `Nova base`, coluna G, nas linhas "Fatura …" de cada cartão. Abra com `pikepdf` no scratchpad e, se for guardar no Drive, suba a cópia **sem senha**. **Nunca** copie senhas para o repositório, para o Painel ou para a conversa. Sem senha na planilha: peça à Denise.
 2. **Resumo da fatura** em `abas/faturas/linhas/<AAAA-MM>_<Cartão-com-hifens>` (ex.: `2026-11_Santander-Black`): `mes`, `cartao`, `titular`, `vencimento` (`AAAA-MM-DD`), `total`, `parcelas` (soma das parcelas desta fatura), `qtdParcelas`, `encerram` (quantas parcelas terminam nesta fatura), `aVencer` (saldo de parcelas futuras que a fatura informa), `fonte` (nome do arquivo + produto), `atualizadoEm` (ms).
 3. **Parcelas** (`abas/parcelas/linhas`, ids `pNN`): campos `cartao`, `titular`, `sub` ("Final NNNN"), `descr` (como na fatura), `data` (da compra), `total`, `atual` (parcela atual), `vparc`, `reemb` (Sim | Não | Talvez), `dequem` (Shayer, Leticia, N/A…), `solic` (Sim | Não | N/A), `ref` (referência legível, ex.: "Camarote Vila Belmiro"), `obs`.
    - A virada do mês é feita pelo botão **Avançar** da aba no site (remove as que encerraram e soma 1 em `atual`; grava `config/painel.parcelasRef`). Não repita isso por SQL. Se a Denise pedir para o Claude fazer, confira antes `parcelasRef` para não avançar duas vezes.
