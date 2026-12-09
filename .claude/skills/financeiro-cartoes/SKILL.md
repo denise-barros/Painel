@@ -7,9 +7,15 @@ description: Cartões de crédito, faturas, parcelas, assinaturas e programas de
 
 Leia antes a skill `painel-dados`. Abas no site: Financeiro › Cartões e assinaturas › **Cartões de crédito** e **Assinaturas**; Financeiro › Solicitações › **Programas de pontos**.
 
-Cartões: Itaú The One, Itaú LATAM, Itaú Personnalité e Santander Black (Leticia); C6 Bank (Fernando; há também um C6 da Mistaria, pago por boleto). Confira o titular na fatura: os subcartões aparecem como "Final NNNN".
+Cartões: Itaú The One, Itaú LATAM, Itaú Personnalité e Santander Black (Leticia); C6 Bank (Fernando; há também um C6 da Mistaria). Confira o titular na fatura: os subcartões aparecem como "Final NNNN".
 
 ## 1. Fatura nova
+
+**Para que serve** (definido com a Denise em 09/12/2026): todos os cartões estão em **débito automático**, então ninguém paga fatura. O trabalho é de controle:
+1. registrar o **valor total** de cada fatura;
+2. **checar parcelas novas** e **atualizar as que já existem**;
+3. achar gastos que são **reembolso ou repasse**: da companhia, do Fernando ou do Andrew;
+4. apontar qualquer gasto que **possa ser golpe**.
 
 Faturas ficam em 02 Financeiro › Cartão de crédito (`17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323`), numa subpasta por mês (ex.: `outubro de 2026`), com a planilha de parcelas. Se a pasta do mês não existir, crie e avise que `CC_MESES` em `modulos/financeiro.html` precisa ganhar o mês novo (é o que faz o site apontar para ela).
 
@@ -23,10 +29,21 @@ Faturas ficam em 02 Financeiro › Cartão de crédito (`17Vjh2tzFVVdZq6HAUkWZHd
    - A virada do mês é feita pelo botão **Avançar** da aba no site (remove as que encerraram e soma 1 em `atual`; grava `config/painel.parcelasRef`). Não repita isso por SQL. Se a Denise pedir para o Claude fazer, confira antes `parcelasRef` para não avançar duas vezes.
    - Depois da virada, compare a fatura com as parcelas cadastradas: inclua as **compras parceladas novas** (parcela 1/N ou a que aparecer) e aponte divergências de valor ou parcela.
    - `reemb`, `dequem` e `ref`: preencha só o que for óbvio pelo histórico (mesmo estabelecimento já classificado); o resto deixe em branco e liste para a Denise.
-4. **Gastos reembolsáveis**: compras de viagem/trabalho de Leticia ou Fernando que sejam da empresa vão para Reembolsos corporativos (skill `reembolso-corporativo`, seção 1). Gastos que o Fernando deve à Leticia (ou o contrário) vão para Repasses (skill `financeiro-socios`). Na dúvida, liste e pergunte.
-5. **Assinaturas** (seção 2): toda cobrança recorrente de software nos cartões de Fernando ou Leticia.
-6. **Pagamento da fatura**: a fatura é uma conta do tipo "Fatura de cartão" no Cadastro de contas; o valor do mês é lançado em Contas a pagar (skill `financeiro-pagamentos`) com o `total`.
-7. Resumo para a Denise: total por cartão, vencimento, parcelas novas, divergências, itens a classificar.
+4. **Reembolsos e repasses**: percorra todos os lançamentos da fatura.
+   - **Companhia**: compras de viagem ou trabalho de Leticia ou Fernando que sejam da empresa vão para Reembolsos corporativos (skill `reembolso-corporativo`, seção 1).
+   - **Fernando**: gastos que o Fernando deve à Leticia (ou o contrário) vão para Repasses (skill `financeiro-socios`).
+   - **Andrew**: gastos da Anna ou do Spike vão para a Prestação de contas das crianças (`fdc-criancas`, skill `financeiro-fechamento`), como "Pago por Leticia" ou "Compartilhadas".
+   - Na dúvida, liste e pergunte.
+5. **Possível golpe**: aponte para a Denise, sem lançar nada, o que fugir do padrão:
+   - estabelecimento desconhecido ou nunca visto no histórico;
+   - compra em outro país ou cidade sem viagem conhecida;
+   - valores repetidos no mesmo dia ou pequenas cobranças de teste (R$ 1, R$ 0,99…);
+   - assinatura nova que ninguém cadastrou;
+   - parcela que não bate com a compra cadastrada;
+   - compra em subcartão ("Final NNNN") que não é de ninguém conhecido.
+6. **Assinaturas** (seção 2): toda cobrança recorrente de software nos cartões de Fernando ou Leticia.
+7. **Valor em Contas a pagar**: a fatura é uma conta do tipo "Fatura de cartão" no Cadastro de contas, em débito automático. Lance o `total` do mês em Contas a pagar (skill `financeiro-pagamentos`) só para controle; não há boleto a pagar.
+8. Resumo para a Denise: total por cartão e vencimento, parcelas novas, divergências, reembolsos e repasses encontrados, possíveis golpes e itens a classificar.
 
 ## 2. Assinaturas
 
