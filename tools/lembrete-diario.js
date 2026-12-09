@@ -1,7 +1,8 @@
 /* Lembrete diário das 10h (pedido da Denise, 09/12/2026).
    O e-mail não tem regras próprias: o script abre a Capa do Painel com os dados reais do Supabase
    e copia o "Precisa de atenção" como ele está na tela (já sem os itens marcados como vistos ou
-   adiados), mais o que vence hoje em "Próximos 3 dias". Assim, nada aparece só no e-mail e o que
+   adiados), mais o que vence hoje em "Próximos 3 dias". Os boletos que não chegaram ficam só na Capa,
+   não vão no e-mail (Denise, 09/12/2026). Assim, nada aparece só no e-mail e o que
    for resolvido ou marcado como visto na Capa some também do e-mail do dia seguinte.
 
    Uso (num ambiente com acesso ao Supabase pela API REST e a chave salva como network secret):
@@ -31,15 +32,15 @@ const get=async u=>{const o=require('child_process').execFileSync('curl',['-sS',
   const p=await ctx.newPage();await p.goto('http://localhost:'+port+'/');
   await p.waitForFunction(()=>typeof compute==='function'&&S.fin&&S.finOk&&S.finOk.contas&&S.finOk.cronograma&&S.tasks&&S.tasks.size>0,null,{timeout:60000});await p.waitForTimeout(4000);
   const r=await p.evaluate(()=>{S.exec=null;const c=compute(3),t0=c.t0;
-    const it=i=>({tipo:i.kind,titulo:i.title,detalhe:(i.meta||[]).filter(Boolean).map(m=>m[1]).join(' · '),valor:i.right||'',data:i.sort||i.date||''});
-    return{hoje:t0,atencao:c.attention.filter(i=>!attHidden(i)).map(it),venceHoje:c.upcoming.filter(u=>u.date===t0).map(it)}});
+    const it=i=>({tipo:i.kind,titulo:i.title,detalhe:(i.meta||[]).filter(m=>m&&m[1]!=='Boleto não chegou').map(m=>m[1]).join(' · '),valor:i.right||'',data:i.sort||i.date||''});
+    return{hoje:t0,atencao:c.attention.filter(i=>!attHidden(i)&&i.kind!=='Boleto').map(it),venceHoje:c.upcoming.filter(u=>u.date===t0).map(it)}});
   await b.close();srv.close();
-  const dt=r.hoje.split('-').reverse().join('/'),A=r.atencao,G={};A.forEach(i=>{const k=i.tipo==='Boleto'?'Boletos que não chegaram (vencem em até 3 dias)':i.tipo==='Pagamento'?'Pagamentos vencidos':i.tipo==='Demanda'?'Demandas atrasadas':'Outros avisos';(G[k]=G[k]||[]).push(i)});
-  const ord=['Boletos que não chegaram (vencem em até 3 dias)','Pagamentos vencidos','Demandas atrasadas','Outros avisos'].filter(k=>G[k]);
+  const dt=r.hoje.split('-').reverse().join('/'),A=r.atencao,G={};A.forEach(i=>{const k=i.tipo==='Pagamento'?'Pagamentos vencidos':i.tipo==='Demanda'?'Demandas atrasadas':'Outros avisos';(G[k]=G[k]||[]).push(i)});
+  const ord=['Pagamentos vencidos','Demandas atrasadas','Outros avisos'].filter(k=>G[k]);
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const line=i=>i.titulo+(i.detalhe?' — '+i.detalhe:'')+(i.valor?' — '+i.valor:'');
   const subject=`Painel · Precisa de atenção · ${dt} · ${A.length} ${A.length===1?'item':'itens'}`;
-  let txt=`Precisa de atenção (${A.length}), igual à Capa do Painel em ${dt}.\nO que for resolvido ou marcado como visto na Capa sai também do e-mail de amanhã.\n`;
+  let txt=`Precisa de atenção (${A.length}), igual à Capa do Painel em ${dt} (os boletos que não chegaram ficam só na Capa).\nO que for resolvido ou marcado como visto na Capa sai também do e-mail de amanhã.\n`;
   ord.forEach(k=>{txt+=`\n${k} (${G[k].length})\n`+G[k].map(i=>'• '+line(i)).join('\n')+'\n'});
   if(r.venceHoje.length)txt+=`\nVence hoje (${r.venceHoje.length})\n`+r.venceHoje.map(i=>'• '+(i.tipo?i.tipo+': ':'')+line(i)).join('\n')+'\n';
   txt+='\nAbrir o Painel: https://denise-barros.github.io/Painel/\n';
