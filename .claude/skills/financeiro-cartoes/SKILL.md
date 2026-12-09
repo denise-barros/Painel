@@ -1,6 +1,6 @@
 ---
 name: financeiro-cartoes
-description: Cartões de crédito, faturas, parcelas, assinaturas e programas de pontos do Financeiro do Painel. Use quando chegar uma fatura de cartão (Itaú The One, Itaú LATAM, Itaú Personnalité, Santander Black, C6 Bank) para lançar o resumo, conferir parcelas e novas compras parceladas, separar gastos reembolsáveis e assinaturas da companhia; também para cadastrar ou cancelar assinaturas e para a atualização mensal dos programas de pontos.
+description: Cartões de crédito, faturas, parcelas, assinaturas e programas de pontos do Financeiro do Painel. Use quando chegar uma fatura de cartão (Itaú The One, Itaú LATAM, Itaú Personnalité, Santander Black, C6 Bank) para lançar o resumo, conferir parcelas e novas compras parceladas, separar gastos reembolsáveis e assinaturas da companhia; também para o fechamento mensal dos cartões (avançar as parcelas e exportar a planilha do mês), para cadastrar ou cancelar assinaturas e para a atualização mensal dos programas de pontos.
 ---
 
 # Cartões, assinaturas e pontos
@@ -16,7 +16,7 @@ Cartões: Itaú The One, Itaú LATAM, Itaú Personnalité e Santander Black (Let
 2. **checar parcelas novas** e **atualizar as que já existem**;
 3. achar gastos que são **reembolso ou repasse**: da companhia, do Fernando ou do Andrew;
 4. apontar qualquer gasto que **possa ser golpe**.
-5. manter o **controle de assinaturas** (seção 2).
+5. manter o **controle de assinaturas** (seção 3).
 
 **Tela** (refeita em 09/12/2026): Financeiro › Cartões de crédito tem três abas:
 - **Faturas**: o total de cada cartão nos últimos 6 meses (`abas/faturas`), com o PDF (campo `pdf`) e a variação;
@@ -52,11 +52,27 @@ Todas respeitam o filtro Fernando / Leticia do topo.
    - assinatura nova que ninguém cadastrou;
    - parcela que não bate com a compra cadastrada;
    - compra em subcartão ("Final NNNN") que não é de ninguém conhecido.
-6. **Assinaturas** (seção 2): toda cobrança recorrente de software nos cartões de Fernando ou Leticia.
+6. **Assinaturas** (seção 3): toda cobrança recorrente de software nos cartões de Fernando ou Leticia.
 7. **Valor em Contas a pagar**: a fatura é uma conta do tipo "Fatura de cartão" no Cadastro de contas, em débito automático. Lance o `total` do mês em Contas a pagar (skill `financeiro-pagamentos`) só para controle; não há boleto a pagar.
 8. Resumo para a Denise: total por cartão e vencimento, parcelas novas, divergências, reembolsos e repasses encontrados, possíveis golpes, **controle de assinaturas** (cobranças do mês, assinaturas novas, as que mudaram de valor e as cadastradas como Ativa que não apareceram) e itens a classificar.
 
-## 2. Assinaturas
+## 2. Fechamento do mês: planilha dos cartões
+
+Quando as faturas do mês de **todos os cartões** estiverem lançadas, faça o fechamento. Na aba Faturas, "Cartões lançados N de N" mostra se falta alguma. Em dezembro de 2026, a The One fechou dia 1 e as outras vencem até o dia 21.
+
+1. Confira se cada cartão já teve as compras parceladas novas incluídas (seção 1, passo 3).
+2. **Avançar**: com todas as faturas do mês dentro, as parcelas viram para o mês. Use o botão do site, ou faça pelo Claude se a Denise pedir; nesse caso confira `config/painel.parcelasRef` antes, para não avançar duas vezes. As compras novas cadastradas com `atual: 0` passam a 1.
+3. **Planilha do mês**: crie a planilha `Cartões (<mês> de <ano>)`, ex.: `Cartões (dezembro de 2026)`, na pasta do mês em Cartão de crédito. Até novembro de 2026 ela se chamava `Parcelas (<mês> de <ano>)` e tinha só a aba de parcelas. Três abas, com os mesmos dados da tela:
+   - **Faturas**: Cartão, Titular, Vencimento, Total da fatura, Parcelas nesta fatura, À vista e outros (total − parcelas), Parcelas a vencer, Fatura em PDF (link). Linha de total no fim.
+   - **Parcelas**: as mesmas colunas da planilha de novembro: Cartão, Subcartão, Descrição, Data da Compra, Total Parcelas, Parcela Atual, Valor da Parcela (R$), Valor Total da Compra (R$), Parcelas Restantes, Saldo Restante (R$), Termina Em, Reembolso, De quem, Solicitado, Referência, Observações. Ordenadas por cartão e descrição.
+   - **Previsão**: Cartão × os próximos 6 meses (soma das parcelas que caem em cada um) e o Total restante. Linhas de Total e de "Desse total, é reembolso".
+4. **Formato**: siga a referência de Sheets da skill google-workspace.
+   - Cabeçalho em negrito e congelado.
+   - Valores em número com formato `R$ #.##0,00`.
+   - Datas e textos como "12/21" escritos como texto (prefixo `'`), para não virarem data.
+5. Avise a Denise com o link da planilha e os totais do mês.
+
+## 3. Assinaturas
 
 `abas/assinaturas/linhas`: uma linha por cobrança. Campos: `data`, `descr` (nome do serviço), `moeda` (BRL | USD | EUR), `vme`, `brl`, `cc` (centro de custo), `gestor`, `rec` (Mensal | Anual | Pagamento único), `cartao` (titular: Fernando | Leticia), `final` (final do cartão), `sit` (Ativa | Reduzir | Cancelada), `reemb` (Sim | Não: reembolso da companhia), `bu` (CS, KIND, CLOE, Seeds, Associação, Chase Growth, Mindset, Mistaria), `obs`.
 
@@ -65,7 +81,7 @@ Todas respeitam o filtro Fernando / Leticia do topo.
 - BU nova ou desconhecida: deixe em branco e pergunte (vira "Business Unit a definir").
 - Cancelamento: `sit: "Cancelada"` + data em `obs`; não exclua o histórico.
 
-## 3. Programas de pontos
+## 4. Programas de pontos
 
 `abas/pontos/linhas`: `prog`, `titular`, `codigo`, `login`, `cofre` (onde está a senha: nunca grave senha), `pts`, `venc` (próximo vencimento de pontos), `atual` (data da última atualização), `parc` (parcerias), `obs`.
 
