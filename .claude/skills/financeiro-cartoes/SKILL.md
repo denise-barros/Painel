@@ -18,16 +18,26 @@ Cartões: Itaú The One, Itaú LATAM, Itaú Personnalité e Santander Black (Let
 4. apontar qualquer gasto que **possa ser golpe**.
 5. manter o **controle de assinaturas** (seção 2).
 
-Faturas ficam em 02 Financeiro › Cartão de crédito (`17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323`), numa subpasta por mês (ex.: `outubro de 2026`), com a planilha de parcelas. Se a pasta do mês não existir, crie e avise que `CC_MESES` em `modulos/financeiro.html` precisa ganhar o mês novo (é o que faz o site apontar para ela).
+**Tela** (refeita em 09/12/2026): Financeiro › Cartões de crédito tem três abas:
+- **Faturas**: o total de cada cartão nos últimos 6 meses (`abas/faturas`), com o PDF (campo `pdf`) e a variação;
+- **Parcelas**: as compras em andamento (`abas/parcelas`), com reembolso clicável e o botão **Avançar**;
+- **Previsão**: quanto das parcelas cai em cada mês e o total restante.
+
+Todas respeitam o filtro Fernando / Leticia do topo.
+
+**PDFs**: ficam em 02 Financeiro › Cartão de crédito (`17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323`), numa subpasta por mês (`Novembro 2026`, `Dezembro 2026`…), com o nome `Fatura_<Cartão>_<Mês>_<Ano>.pdf`. Se a pasta do mês não existir, crie. Grave o PDF **sem senha** e ligue-o:
+- no resumo da fatura, campo `pdf`, no formato de anexo da skill `painel-dados`;
+- na linha do mês em Contas a pagar, campo `boletos`.
 
 **De onde chega cada fatura** (confirmado com a Denise em 09/12/2026):
 - **Itaú** (The One, LATAM, Personnalité): e-mail de `faturadigital@itaupersonnalite.com.br` para `leticia@leticialyle.com`, com o PDF anexo. Por enquanto a Leticia encaminha para a Denise: procure no Gmail da Denise `from:leticia@leticialyle.com subject:fatura has:attachment`. (Está em estudo um script que salve esses PDFs no Drive sozinho.)
 - **Santander Black** e **C6 Bank**: não chegam por e-mail que o Claude alcance. A Denise baixa e sobe o PDF (upload manual). Se não estiver na pasta do mês, peça a ela.
 
 1. **Ler a fatura** (`get_file_metadata`/`download_file_content`). **PDF com senha**: as senhas estão na planilha **Calendário de pagamentos** (`1t8drdAiTy-QYSP2_F4CL85Vzki1NlswVDkcRkEiIEq4`), aba `Nova base`, coluna G, nas linhas "Fatura …" de cada cartão. Abra com `pikepdf` no scratchpad e, se for guardar no Drive, suba a cópia **sem senha**. **Nunca** copie senhas para o repositório, para o Painel ou para a conversa. Sem senha na planilha: peça à Denise.
-2. **Resumo da fatura** em `abas/faturas/linhas/<AAAA-MM>_<Cartão-com-hifens>` (ex.: `2026-11_Santander-Black`): `mes`, `cartao`, `titular`, `vencimento` (`AAAA-MM-DD`), `total`, `parcelas` (soma das parcelas desta fatura), `qtdParcelas`, `encerram` (quantas parcelas terminam nesta fatura), `aVencer` (saldo de parcelas futuras que a fatura informa), `fonte` (nome do arquivo + produto), `atualizadoEm` (ms).
+2. **Resumo da fatura** em `abas/faturas/linhas/<AAAA-MM>_<Cartão-com-hifens>` (ex.: `2026-11_Santander-Black`): `mes`, `cartao`, `titular`, `vencimento` (`AAAA-MM-DD`), `total`, `pdf`, `parcelas` (soma das parcelas desta fatura), `qtdParcelas`, `encerram` (quantas parcelas terminam nesta fatura), `aVencer` (saldo de parcelas futuras que a fatura informa), `fonte` (nome do arquivo + produto), `atualizadoEm` (ms).
 3. **Parcelas** (`abas/parcelas/linhas`, ids `pNN`): campos `cartao`, `titular`, `sub` ("Final NNNN"), `descr` (como na fatura), `data` (da compra), `total`, `atual` (parcela atual), `vparc`, `reemb` (Sim | Não | Talvez), `dequem` (Shayer, Leticia, N/A…), `solic` (Sim | Não | N/A), `ref` (referência legível, ex.: "Camarote Vila Belmiro"), `obs`.
    - A virada do mês é feita pelo botão **Avançar** da aba no site (remove as que encerraram e soma 1 em `atual`; grava `config/painel.parcelasRef`). Não repita isso por SQL. Se a Denise pedir para o Claude fazer, confira antes `parcelasRef` para não avançar duas vezes.
+   - **Compra nova antes da virada**: se a fatura de um cartão chegar antes das dos outros (o Avançar vira todos os cartões de uma vez), cadastre a compra nova com `atual: 0`. A tela mostra "nova · 1/N" e o Avançar a leva para 1.
    - Depois da virada, compare a fatura com as parcelas cadastradas: inclua as **compras parceladas novas** (parcela 1/N ou a que aparecer) e aponte divergências de valor ou parcela.
    - `reemb`, `dequem` e `ref`: preencha só o que for óbvio pelo histórico (mesmo estabelecimento já classificado); o resto deixe em branco e liste para a Denise.
 4. **Reembolsos e repasses**: percorra todos os lançamentos da fatura.
