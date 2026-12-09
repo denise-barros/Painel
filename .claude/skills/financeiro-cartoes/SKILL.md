@@ -42,7 +42,7 @@ Todas respeitam o filtro Fernando / Leticia do topo.
    - `reemb`, `dequem` e `ref`: preencha só o que for óbvio pelo histórico (mesmo estabelecimento já classificado); o resto deixe em branco e liste para a Denise.
 4. **Reembolsos e repasses**: percorra todos os lançamentos da fatura.
    - **Companhia**: compras de viagem ou trabalho de Leticia ou Fernando que sejam da empresa vão para Reembolsos corporativos (skill `reembolso-corporativo`, seção 1).
-   - **Fernando**: gastos que o Fernando deve à Leticia (ou o contrário) vão para Repasses (skill `financeiro-socios`).
+   - **Fernando**: gastos que o Fernando deve à Leticia (ou o contrário) vão para Repasses (skill `financeiro-repasses`).
    - **Andrew**: gastos da Anna ou do Spike vão para a Prestação de contas das crianças (`fdc-criancas`, skill `financeiro-fechamento`), como "Pago por Leticia" ou "Compartilhadas".
    - Na dúvida, liste e pergunte.
 5. **Possível golpe**: aponte para a Denise, sem lançar nada, o que fugir do padrão:

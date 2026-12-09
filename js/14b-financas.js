@@ -91,7 +91,7 @@ function finSolAbertas(ex,t0){t0=t0||todayISO();
   const rows=(S.fin.solicitacoes||[]).filter(r=>(r.descr||r.valor)&&finOk(ex,r.pagador)&&(r.status==='Pendente'||r.status==='Aguardando transferência'||!r.status));
   return {n:rows.length,v:rows.reduce((a,r)=>a+(fnum(r.valor)||0),0),vencidas:rows.filter(r=>r.venc&&r.venc<t0),items:rows};}
 
-/* C. Empréstimos e movimentações entre sócios */
+/* C. Empréstimos e repasses entre Fernando e Leticia */
 const empSaldo=r=>(fnum(r.valor)||0)+(fnum(r.juros)||0)-(fnum(r.devolvido)||0);
 const empAberto=r=>r.status!=='Quitado'&&r.status!=='Não será cobrado';
 function finEmprest(ym,ex,t0){
