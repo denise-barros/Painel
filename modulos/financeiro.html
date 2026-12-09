@@ -2487,7 +2487,7 @@ function startEncEdit(el){
   const td=el.parentElement;const inp=document.createElement("input");inp.type="text";inp.inputMode="decimal";inp.dataset.money="";
   inp.value=v==null?"":moneyFmtInput(v);td.innerHTML="";td.appendChild(inp);state.editing=true;inp.focus();inp.select();let done=false;
   const fin=async s=>{if(done)return;done=true;state.editing=false;
-    if(s){const nv=parseNum(inp.value);if((nv??"")!==(v??"")){const m=Object.assign({},r.m||{});if(nv==null)delete m[k];else m[k]=nv;try{await updRow(tid,id,{m})}catch(e){toast("Não foi possível salvar. Tente de novo.")}}}
+    if(s){const nv=parseNum(inp.value);if((nv??"")!==(v??"")){const m=Object.assign({},r.m||{});m[k]=nv??null;try{await updRow(tid,id,{m})}catch(e){toast("Não foi possível salvar. Tente de novo.")}}}
     render()};
   inp.addEventListener("blur",()=>fin(true));
   inp.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();fin(false)}else if(e.key==="Enter"){e.preventDefault();fin(true)}});
