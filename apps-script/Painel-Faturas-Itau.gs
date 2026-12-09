@@ -8,7 +8,8 @@
    - O PDF do Itaú vem com senha e o Apps Script não consegue tirá-la: o arquivo é salvo como
      "Fatura_<Cartão>_<Mês>_<Ano> - com senha.pdf". O nome sem o sufixo fica reservado para a cópia sem senha.
    - O mês é o do vencimento (lido no corpo do e-mail ou no assunto); se não achar, usa o mês em que o e-mail chegou.
-   - O cartão é reconhecido pelo assunto, pelo corpo e pelo nome do anexo (The One, LATAM, Personnalité).
+   - O cartão é reconhecido pelo assunto, pelo corpo e pelo nome do anexo: "Personnalité The One" → The One,
+     "LATAM Pass" → LATAM, "The Essentials" → Personnalité.
      Se não reconhecer, salva como "Itaú" e o Claude identifica ao abrir.
    - Não apaga, não move, não encaminha e não responde e-mails. Marca a conversa com "Fatura salva no Drive"
      (só para você ver no Gmail); o que evita salvar duas vezes é o nome do arquivo, que já existe na pasta.
@@ -101,11 +102,14 @@ function processa_(dias) {
   }
 }
 
-/* The One antes de Personnalité: a fatura do The One também pode citar o Personnalité */
+/* Como os cartões aparecem nos e-mails do Itaú (Denise, 09/12/2026):
+   "Personnalité The One" → The One; "LATAM Pass" → LATAM; "The Essentials" → Personnalité (o cartão Personnalité do Painel).
+   The One e The Essentials antes de Personnalité, porque os e-mails desses dois também citam o Personnalité. */
 function cartao_(t) {
-  var n = String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  var n = String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   if (/the\s*one/.test(n)) return 'The One';
   if (/latam/.test(n)) return 'LATAM';
+  if (/essentials?/.test(n)) return 'Personnalité';
   if (/personnalite/.test(n)) return 'Personnalité';
   return 'Itaú';
 }
