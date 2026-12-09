@@ -1059,3 +1059,6 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 .qbox select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;font-size:12px;font-family:inherit}
 .qbox:focus-within{outline:2px solid var(--accent);outline-offset:1px}
 .qbox .sr,.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Nova demanda: opção de solicitação de pagamento no topo, em destaque */
+.nt-solbox{margin:0 0 12px;border:1.5px solid var(--accent)!important;background:var(--accent-soft)!important}
+.nt-solbox .rf b{font-weight:700!important;color:var(--accent)!important}
