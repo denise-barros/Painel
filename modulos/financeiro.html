@@ -951,7 +951,7 @@ const LIST={
 const badgeTone=b=>TONE[b]!==undefined?TONE[b]:(b==="Última"?"warn":"");
 /* botão de status padrão das tabelas (pílula colorida com seta; a lista abre ao clicar) — usar em toda tabela nova */
 const ICO_QS=`<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
-function qsBox(id,attr,label,opts,cur){return `<span class="qsel qbox ${badgeTone(cur)}"><span class="qtxt">${esc(cur)}</span>${ICO_QS}<label class="sr" for="${id}">${esc(label)}</label><select id="${id}" ${attr}>${opts.map(o=>`<option ${o===cur?"selected":""}>${esc(o)}</option>`).join("")}</select></span>`}
+function qsBox(id,attr,label,opts,cur,tone){const O=opts.map(o=>Array.isArray(o)?o:[o,o]);const c=O.find(o=>o[0]===cur)||O[0];return `<span class="qsel qbox ${tone!==undefined?tone:badgeTone(c[0])}"><span class="qtxt">${esc(c[1])}</span>${ICO_QS}<label class="sr" for="${id}">${esc(label)}</label><select id="${id}" ${attr}>${O.map(o=>`<option value="${esc(o[0])}" ${o[0]===c[0]?"selected":""}>${esc(o[1])}</option>`).join("")}</select></span>`}
 
 /* ---------- listas ---------- */
 function tableTools(tb){return `<button class="btn sm" data-paste="${tb.id}">Colar do Sheets</button><button class="btn sm" data-csv="${tb.id}">Exportar CSV</button>`}
@@ -1237,7 +1237,7 @@ function listHTML(tb,ctx,multi){
     rs.forEach(r=>{const b=L.badge?L.badge(r,ctx):"";const v=L.value(r,ctx);const hl=tb.rowClass&&tb.rowClass(r,ctx);const dn=L.done?L.done(r,ctx):false;
       const tags=(L.tags?L.tags(r,ctx):[]).filter(Boolean);const st=L.stamp&&L.stamp(r,ctx);if(st)tags.push(T("pago "+fmtStampShort(st),"ok"));const kt=kTask(tb.id,r,ctx);if(kt)tags.push(T("Operação · D-"+pad4(kt.num),"info"));const na=attGet(tb.id,r,ctx).length;if(na)tags.push(T(na+(na===1?" anexo":" anexos")));
       let right=hasV(v)?`<span class="v ${+v<0?"neg":""}">${L.num?fmtNum(v)+" pts":fmtMoney(v)}</span>`:"";
-      if(L.sel){const c=tb.cols.find(x=>x.k===L.sel);const cv=r[L.sel]||c.opts[0];right+=`<label class="sr" for="qs-${r.id}">${esc(c.l)}</label><select id="qs-${r.id}" class="qsel ${TONE[cv]||""}" data-qs="${tb.id}|${r.id}|${L.sel}">${c.opts.map(o=>`<option ${o===cv?"selected":""}>${esc(o)}</option>`).join("")}</select>`}
+      if(L.sel){const c=tb.cols.find(x=>x.k===L.sel);const cv=r[L.sel]||c.opts[0];right+=qsBox("qs-"+r.id,`data-qs="${tb.id}|${r.id}|${L.sel}"`,c.l,c.opts,cv)}
       else if(b)right+=`<span class="pill ${badgeTone(b)}">${esc(b)}</span>`;
       h+=`<li class="row ${hl?"hl":""} ${dn?"done":""}" data-open="${tb.id}|${r.id}" tabindex="0">
         ${L.doP?`<button class="check ${dn?"on":""}" data-check="${tb.id}|${r.id}" aria-label="${dn?"Desmarcar":"Marcar como pago"}" title="${dn?"Desmarcar":"Marcar como pago"}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5L20 7"/></svg></button>`:"<span></span>"}
@@ -2091,7 +2091,7 @@ function finDemBlock(){
   const sorted=open.slice().sort((a,b)=>{const la=a.due&&a.due<td,lb=b.due&&b.due<td;if(la!==lb)return la?-1:1;return String(a.due||"9999").localeCompare(String(b.due||"9999"))});
   const shown=(finDemAll||mode==="todas")?sorted:sorted.slice(0,5);
   const row=t=>{const dn=t.status==="concluido";const late=!dn&&t.due&&t.due<td;const tod=!dn&&t.due===td;
-    const st=t.status||"nova";const stSel=`<select class="fdem-st st-${esc(st)}" data-fdem-st="${esc(t.id)}" aria-label="Etapa da demanda">${[["nova","A fazer"],["andamento","Em andamento"],["aguardando","Aguardando"],["concluido","Concluído"]].map(([k,l])=>`<option value="${k}"${st===k?" selected":""}>${l}</option>`).join("")}</select>`;
+    const st=t.status||"nova";const stSel=qsBox("fdst-"+t.id,`data-fdem-st="${esc(t.id)}"`,"Etapa da demanda",[["nova","A fazer"],["andamento","Em andamento"],["aguardando","Aguardando"],["concluido","Concluído"]],st,{nova:"",andamento:"info",aguardando:"warn",concluido:"ok"}[st]);
     return `<div class="fdem-row${dn?" done":""}"><span class="fdem-sev ${dn?"ok":late?"bad":""}"></span><button class="fdem-main fdem-open" data-kopen="${esc(t.id)}"><b>${esc(t.title||"(sem título)")}</b><span class="fdem-tags">${t.executive&&FEX[t.executive]?`<span class="tag exec">${FEX[t.executive]}</span>`:""}<span class="tag area">${esc(cname(t.categoryId))}</span></span></button>${dn?`<span class="fdem-due ok">Concluída ${fmtDate(doneAt(t)).toLowerCase()}</span>`:`<span class="fdem-due${late||tod?" bad":""}${t.due?"":" none"}">${t.due?(late?"Venceu "+fmtDate(t.due).toLowerCase():fmtDate(t.due)):"Sem prazo"}</span>`}${stSel}</div>`};
   const months=()=>{const cur=td.slice(0,7);const g=new Map();done.slice().sort((a,b)=>doneAt(a).localeCompare(doneAt(b))).forEach(t=>{const k=doneAt(t).slice(0,7)||"—";if(!g.has(k))g.set(k,[]);g.get(k).push(t)});
     let h="";for(const [ym,l] of g){const op=ym in finDemMon?finDemMon[ym]:ym===cur;const lbl=ym==="—"?"Sem data":FMES[+ym.slice(5,7)-1].replace(/^./,c=>c.toUpperCase())+" de "+ym.slice(0,4)+(ym===cur?" · mês atual":"");
