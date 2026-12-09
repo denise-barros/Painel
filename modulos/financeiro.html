@@ -697,7 +697,7 @@ const TABS=[
       return[pe?{l:"Pendentes",v:pe+" · "+fmtMoney(peV)}:null,an?{l:"Em análise",v:an+" · "+fmtMoney(anV)}:null,rec?{l:"Reembolsado em "+y,v:fmtMoney(rec),c:"pos"}:null,pg?{l:"Reembolso médio",v:Math.round(pgR/pg*100)+"%"}:null,sc?{l:"Sem comprovante",v:String(sc),c:"neg"}:null].filter(Boolean)}}]},
  {id:"repasses",g:"Controles",l:"Repasses",desc:"Repasses entre Fernando, Leticia e Luciano: fechamentos do Fernando, o que Fernando e Leticia devem um ao outro e o levantamento das despesas do Luciano.",
   src:[["Repasses",DRIVE+"1kKXNKCe7tUGCTU_IYH6U2EsL3wli3Mle24ilGNUx7tE/edit"]],
-  subtabs:[{k:"fech",l:"Fechamentos do Fernando",tables:["rep-fech","rep-transf"],custom:"fech"},{k:"luc",l:"Fernando x Luciano",tables:["rep-luc-env","rep-luc"],custom:"luc"},{k:"enc",l:"Fernando x Leticia",tables:["rep-contas"]},{k:"evd",l:"Leticia x Evandro",tables:["rep-evandro"]}],
+  subtabs:[{k:"fech",l:"Fechamentos do Fernando",tables:["rep-fech","rep-transf"],custom:"fech"},{k:"luc",l:"Fernando x Luciano",tables:["rep-luc-env","rep-luc"],custom:"luc"},{k:"enc",l:"Fernando x Leticia",tables:["rep-contas"]},{k:"evd",l:"Leticia x Evandro",tables:["rep-evandro"],ex:"leticia"}],
   tables:[
    {id:"rep-fech",title:"Fechamentos do mês",sort:"mes",cols:[{k:"mes",l:"Mês de competência",t:"month"},M("valor","Valor do fechamento"),LG("obs","Observação",{w:260})]},
    {id:"rep-transf",title:"Transferências recebidas",sort:"data",cols:[{k:"mes",l:"Mês de competência",t:"month"},DT("data","Data da transferência"),SE("rem","Remetente",["Fernando Shayer","SERENGETTI Chase Participações Ltda","Savia Learning Participações Ltda"]),M("valor","Valor recebido"),LG("obs","Observação",{w:240})]},
@@ -1167,19 +1167,22 @@ function ctRenderExtra(r0){const el=document.getElementById("ct-extra");if(!el||
 /* reembolso do convênio: digitado na ficha ou, se a linha aponta para Reembolsos médicos (rm), a soma dos reembolsos já pagos */
 function evdRm(r){const L=data["reemb-med"]||[];return (r.rm||[]).map(id=>L.find(x=>x.id===id)).filter(Boolean)}
 function evdConv(r){if(!(r.rm||[]).length)return +r.conv||0;return evdRm(r).reduce((a,x)=>a+(x.status==="Pago"&&hasV(x.vreemb)?+x.vreemb:0),0)}
-function evdFinal(r){return Math.round(((+r.valor||0)-evdConv(r))*100)/100}
+/* o que ainda está no convênio (reembolso pendente ou em análise) não é cobrado do Evandro; quando o convênio paga, só a diferença fica com ele (Denise, 09/12/2026) */
+function evdPend(r){return evdRm(r).reduce((a,x)=>a+(x.status!=="Pago"&&x.status!=="Negado"&&x.status!=="Cancelado"?+x.valor||0:0),0)}
+function evdFinal(r){return Math.round(Math.max(0,(+r.valor||0)-evdConv(r)-evdPend(r))*100)/100}
 function evdHTML(tb,all,rows,h){subscribe("reemb-med");subscribe("emprestimos");
   const ab=all.filter(r=>(r.status||"A devolver")==="A devolver"),dv=all.filter(r=>r.status==="Devolvido");
   const sm=(l,f)=>l.reduce((a,r)=>a+(+f(r)||0),0);
   h+=`<div class="tiles"><div class="tile"><b class="${sm(ab,evdFinal)>0?"neg":""}">${fmtMoney(sm(ab,evdFinal))}</b><span>Evandro deve à Leticia</span></div>
   <div class="tile"><b>${fmtMoney(sm(all,evdConv))}</b><span>Reembolsado pelo convênio</span></div>
+  ${sm(all,evdPend)?`<div class="tile"><b>${fmtMoney(sm(all,evdPend))}</b><span title="Ainda no convênio: não entra no que o Evandro deve">Aguardando o convênio</span></div>`:""}
   <div class="tile"><b class="${sm(dv,evdFinal)>0?"pos":""}">${fmtMoney(sm(dv,evdFinal))}</b><span>Já devolvido</span></div></div>`;
   if(!all.length)return h+`<div class="empty-big"><b>Nenhum gasto com o Evandro ainda</b>Clique no “+” acima para lançar o primeiro (consulta, remédio ou empréstimo).</div></section>`;
   if(!rows.length)return h+`<div class="empty-big">Nada corresponde à busca ou aos filtros.</div></section>`;
   const st=r=>{const c=tb.cols.find(x=>x.k==="status"),cv=r.status||c.opts[0];return `<span class="qsel qbox ${badgeTone(cv)}"><span class="qtxt">${esc(cv)}</span><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><label class="sr" for="qs-evd-${r.id}">Status</label><select id="qs-evd-${r.id}" data-qs="${tb.id}|${r.id}|status">${c.opts.map(o=>`<option ${o===cv?"selected":""}>${esc(o)}</option>`).join("")}</select></span>`};
   const conv=r=>{const rm=evdRm(r);if(!(r.rm||[]).length)return hasV(r.conv)&&+r.conv?fmtMoney(r.conv):'<span class="mut">–</span>';
-    const pg=rm.filter(x=>x.status==="Pago"),pend=rm.length-pg.length,v=evdConv(r);
-    return `<span title="Reembolsos médicos no nome da Leticia: ${esc(rm.map(x=>(x.descr||"")+" · "+(x.status||"Pendente")).join(" | "))}">${v?fmtMoney(v):""}${pend?`${v?" ":""}<span class="mut">${pend} aguardando</span>`:""}</span>`};
+    const v=evdConv(r),pend=evdPend(r);
+    return `<span title="Reembolsos médicos no nome da Leticia: ${esc(rm.map(x=>(x.descr||"")+" · "+(x.status||"Pendente")).join(" | "))}">${v?fmtMoney(v):""}${pend?`${v?"<br>":""}<span class="mut" title="Ainda no convênio: não entra no que o Evandro deve">${fmtMoney(pend)} aguardando</span>`:""}</span>`};
   const rs=rows.slice().sort((a,b)=>String(a.data||"").localeCompare(String(b.data||""))||String(a.descr||"").localeCompare(String(b.descr||""),"pt"));
   h+=`<div class="wrap"><table class="grid atb evd"><colgroup><col style="width:30%"><col style="width:7%"><col style="width:11%"><col style="width:9%"><col style="width:12%"><col style="width:9%"><col style="width:9%"><col style="width:13%"></colgroup><thead><tr><th>Descrição</th><th>Data</th><th>Tipo</th><th>Valor</th><th>Reembolso do convênio</th><th>Valor final</th><th>Comprovante</th><th>Status</th></tr></thead><tbody>`;
   rs.forEach(r=>{const na=(r.anexos||[]).length;
@@ -2308,7 +2311,7 @@ function topHTML(tab){
   if(tab.id==="contas"||tab.id==="cronograma"){h+=quemSeg(tab.id);
     if(tab.id==="cronograma"){const tbc=tab.tables[0];const ds=[...new Set(visibleRows(tbc,ctxFor()).map(r=>parseInt(r.venc)).filter(Boolean))].sort((a,b)=>a-b);h+=diaSel("crDia",ds)}
     else if(state.month>=CP_INI){let L=cpLines(state.month).filter(x=>qOk(x.quem));if(state.cpQuem)L=L.filter(x=>x.quem===state.cpQuem);h+=diaSel("cpDia",[...new Set(L.map(x=>x.d).filter(Boolean))].sort((a,b)=>a-b),state.month);h+=`<label class="cp-ck"><input type="checkbox" data-cpopen ${state.cpOpen?"checked":""}>Só o que falta pagar</label>`}}
-  if(tab.subtabs){const sk=subOf(tab).k;h+=`<div class="seg subtabs" role="tablist" aria-label="Seções">${tab.subtabs.map(s=>`<button role="tab" data-subtab="${s.k}" aria-selected="${s.k===sk}" class="${s.k===sk?"on":""}">${esc(s.l)}</button>`).join("")}</div>`;
+  if(tab.subtabs){const sk=subOf(tab).k;h+=`<div class="seg subtabs" role="tablist" aria-label="Seções">${tab.subtabs.filter(subVis).map(s=>`<button role="tab" data-subtab="${s.k}" aria-selected="${s.k===sk}" class="${s.k===sk?"on":""}">${esc(s.l)}</button>`).join("")}</div>`;
   }
   if((tab.matrix&&!FDC_NOVO[tab.id])||tab.reports||tab.id==="repasses"){const ys=[...new Set([new Date().getFullYear()-1,new Date().getFullYear(),new Date().getFullYear()+1,state.year])].filter(a=>tab.id!=="repasses"||a>=2026).sort();h+=`<label class="sr" for="fyr">Ano</label><select class="sel" id="fyr" data-year>${ys.map(a=>`<option ${a===state.year?"selected":""}>${a}</option>`).join("")}</select>`}
   const inl=isList&&!multi&&tab.id!=="contas"&&tab.id!=="cronograma";if(inl){const fl=state.filters[first.id]||{};const act=Object.keys(fl).some(k=>fl[k]&&k!=="_sem"&&k!=="_pend"&&!((first.id==="assinaturas"||first.id==="solicitacoes")&&k==="_mes"));h+=filtersHTML(first)+(act?`<button class="btn sm" data-fclear="${first.id}">Limpar filtros</button>`:"")+pendBtns(first,fl)}
@@ -2546,7 +2549,9 @@ document.addEventListener("change",async e=>{const t=e.target;if(!t.dataset||!t.
   const p={status:st};if(st==="Enviado"&&!(r&&r.envio))p.envio=hj;if(st==="Aprovado"&&!(r&&r.aprov))p.aprov=hj;if(st==="Transferido"&&!(r&&r.transf))p.transf=hj;if(st==="Transferido"&&!(r&&hasV(r.vtransf)))p.vtransf=lucHalf(lucTot(m));
   try{if(r)await updRow("rep-luc-env",r.id,p);else await addRow("rep-luc-env",Object.assign({mes:m,criado:new Date().toISOString()},p));toast("Situação: "+st)}catch(err){toast("Não foi possível salvar.")}});
 
-function subOf(tab){const k=state.subs[tab.id]||(tab.subtabs[0].own&&gExec==="fernando"?"fernando":"");return tab.subtabs.find(s=>s.k===k)||tab.subtabs[0]}
+/* subaba de um só executivo (ex.: Leticia x Evandro) some no filtro do outro */
+const subVis=s=>!s.ex||!gExec||gExec==="ambos"||gExec===s.ex;
+function subOf(tab){const k=state.subs[tab.id]||(tab.subtabs[0].own&&gExec==="fernando"?"fernando":"");const V=tab.subtabs.filter(subVis);return V.find(s=>s.k===k)||V[0]||tab.subtabs[0]}
 function render(){
   if(!state.tab)return;
   const tab=state.tab,ctx=ctxFor();
