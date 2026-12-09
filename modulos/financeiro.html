@@ -1358,7 +1358,7 @@ function cpHTML(tb,h){const m=state.month,q=state.cpQuem||"",todos=!q;
   const onlyOpen=!!state.cpOpen;const now=new Date(),cur=today(),late=x=>!x.pago&&x.d&&(m<cur||(m===cur&&x.d<now.getDate()));
   const C=L.filter(x=>!x.fat),F=L.filter(x=>x.fat),sum=l=>l.reduce((n,x)=>n+(+x.valor||0),0);
   const tot=sum(L),pg=sum(L.filter(x=>x.pago)),at=L.filter(late);
-  h+=`<div class="tiles"><div class="tile"><span>Total do mês</span><b>${fmtMoney(tot)}</b></div><div class="tile"><span>Já pago</span><b class="pos">${fmtMoney(pg)}</b></div><div class="tile"><span>Falta pagar</span><b>${fmtMoney(tot-pg)}</b></div><div class="tile"><span>Atrasadas</span><b class="${at.length?"neg":""}">${at.length?at.length+" / "+fmtMoney(sum(at)):"0"}</b></div></div>`;
+  h+=`<div class="tiles"><div class="tile"><span>Total do mês</span><b>${fmtMoney(tot)}</b></div><div class="tile"><span>Já pago</span><b class="pos">${fmtMoney(pg)}</b></div><div class="tile"><span>Falta pagar</span><b>${fmtMoney(tot-pg)}</b></div><div class="tile"><span>${at.length?`Atrasadas · ${at.length} ${at.length===1?"conta":"contas"}`:"Atrasadas"}</span><b class="${at.length?"neg":""}">${at.length?fmtMoney(sum(at)):"Nenhuma"}</b></div></div>`;
   const vin=x=>`<input class="cpv ${x.est?"est":""}" data-cpv="${esc(x.key)}" inputmode="decimal" placeholder="informar" value="${hasV(x.valor)?esc(fmtMoney(x.valor)):""}" title="${x.est?"Valor médio cadastrado; digite o valor real":"Valor"}" aria-label="Valor de ${esc(x.desc)}">`;
   const dd=x=>x.d?String(x.d).padStart(2,"0")+"/"+m.slice(5,7):"–";
   const rowsC=(onlyOpen?C.filter(x=>!x.pago):C);
