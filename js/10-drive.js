@@ -9,7 +9,7 @@ const DRIVE_FIN={cronograma:'1CtbDX37o3QFYYv7obfev-dn2BcMfVwWk',solicitacoes:'1W
   'fdc-fernando':'1ujMFLm9wzwQOy65uHIfcmXhb1lEA3DWk','fdc-luciano':'1woFeH20h3LYlHhmYt9Mk_Lj_Qjh7id50','fdc-criancas':'1yYIwB56hM0RxbxHtWDDp6dSZVrh2fWeh',
   assinaturas:'1qxpkSGGgohQDQSyqPlzJY-Z2EoBbWcuy','reemb-corp':'11qQwQzb5RAfJ5WelZeC856h7ISjW5rEc','reemb-med':'14Im_DxVWwbyafptASawDXxSsifDx3ArF',
   'reemb-pagar':'1b__DiuuTbggzohC3BMTxaM1wwPQIR4eb','reemb-contratos':'11qQwQzb5RAfJ5WelZeC856h7ISjW5rEc','emp-contratos':'1Ssfy4z49tWtKFDBBHlYhstRtbo6luWGp',pontos:'1RWOZKn4tN9RB25y-5PX-iQmKg2JfxM5r',
-  emprestimos:'1Ssfy4z49tWtKFDBBHlYhstRtbo6luWGp',repasses:'12oYGfdMGbnOFf7FSKNNPVDSvhmoCVDNa',parcelas:'17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323'};
+  'rep-luc':'1iZ_tZu54PqFaERGX9Bt7p1sHkO8slg8j','rep-luc-env':'1iZ_tZu54PqFaERGX9Bt7p1sHkO8slg8j',emprestimos:'1Ssfy4z49tWtKFDBBHlYhstRtbo6luWGp',repasses:'12oYGfdMGbnOFf7FSKNNPVDSvhmoCVDNa',parcelas:'17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323'};
 /* boletos do Contas a pagar: Cronograma de pagamentos › Boletos/<centro de custo>/<AAAA-MM Mês> */
 const DRIVE_BOLETOS='1Fa8Hkj3ssut0JyX1fwPKCKeyEP4otdQS';
 const DRIVE_BOL_CENTRO={Leticia:'1V9n5Vv1fpyMyeO_f7cpXh9z_k-hoGqH7',Fernando:'1VzZe-pniV7-VsYEfEO8nOYmRwXAPZtTd',Luciano:'1LB_2nyGFDncLLpiWqDXN6o9yaH26Rao2',Camburi:'1pjGMLlkgtFBcZmnzrZ8GrTRvqtAI_Odx',Mindset:'1_I99jlA5r93HBMTNUxG4BJdNg9hrxFpz'};
@@ -102,7 +102,8 @@ async function driveFolderFor(ctx){
    maiúsculas e acentos) ou cria uma nova. */
 function driveSubfolder(ctx){
   if(ctx&&ctx.boleto)return DRIVE_BOL_CENTRO[ctx.boleto.quem]?ctx.boleto.mes:(ctx.boleto.quem||'Outros');
-  if(ctx&&ctx.fatura)return ctx.fatura.mes; /* fatura de cartão: Cartão de crédito › <Mês AAAA> */
+  if(ctx&&ctx.fatura)return ctx.fatura.mes;
+  if(ctx&&ctx.fin&&ctx.sub)return ctx.sub; /* Fernando x Luciano: subpasta do mês da competência */ /* fatura de cartão: Cartão de crédito › <Mês AAAA> */
   if(ctx&&ctx.task)return taskSubfolder(ctx.task);
   const rt=(ctx&&ctx.rt)||'',v=(ctx&&ctx.vals)||{};
   const rec=ctx&&ctx.id&&rt&&S.rec[rt]?(S.rec[rt]||[]).find(x=>x.id===ctx.id):null;
