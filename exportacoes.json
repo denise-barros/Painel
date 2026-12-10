@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "geradoEm": "2026-12-10T14:22:01.858Z",
+ "geradoEm": "2026-12-10T15:09:57.829Z",
  "executivos": {
   "fernando": "Fernando",
   "leticia": "Leticia",
@@ -254,7 +254,7 @@
   },
   {
    "id": "assinaturas",
-   "nome": "Assinaturas de softwares",
+   "nome": "Assinaturas",
    "pasta": "1qxpkSGGgohQDQSyqPlzJY-Z2EoBbWcuy",
    "abas": [
     {
@@ -1227,7 +1227,7 @@
   {
    "id": "pontos",
    "nome": "Programas de pontos",
-   "pasta": "1mc3jMdVeO9xFA7X7vVlpYtTrZgVL6bpX",
+   "pasta": "18iOqTQoTbgIyw8GdJPFRojN1QMypmZ7s",
    "planilha": "1rI28kP7xzo3xfPebHc6lVb_ss6cdFAN_2oCQfIg8tko",
    "abas": [
     {
@@ -3085,7 +3085,7 @@
   {
    "id": "hoteis",
    "nome": "Preferência de hotéis",
-   "pasta": "1mc3jMdVeO9xFA7X7vVlpYtTrZgVL6bpX",
+   "pasta": "1HUrZhL8Vz-SquSKi2S6MSkr3riaBZ7_j",
    "planilha": "1uJg8xuc5HFjvCjDSUnHfH-0mIrh3DSlXx_i-FwePVpA",
    "abas": [
     {

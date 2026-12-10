@@ -30,7 +30,8 @@ const P = {
   sec: '1AzM9aLVRzTDj3F9VV9c0U8T4r1q-LdXa', dp: '1oHOA37caEBT_v9KqqIJ8PN5-zw30wtp0', fac: '1HqO514gfBTu23CChYJIm0HSGERrX32-0',
   sau: '15NWF6phkmEFlkXlopSGjtsOCaHTf1FmY', fam: '1AuOTadw6IAC1X2yObC6xVHuzxRfpNY2r', neg: '1lNtr4p9_5HHZQ4Ntv_EULcL4nkOYD7ze',
   brd: '1GVfA72arBTG9FlYXMov5iEIcns5m3g0i', via: '1mc3jMdVeO9xFA7X7vVlpYtTrZgVL6bpX', cad: '1j3QyS7T5KxOUQ9ZjgDG-0H1IPR0Xv9ll',
-  age: '1Smgv4DVfD5ggO-oIHX9s3kcRk6sbQJgB'
+  age: '1Smgv4DVfD5ggO-oIHX9s3kcRk6sbQJgB',
+  pontos: '18iOqTQoTbgIyw8GdJPFRojN1QMypmZ7s', hoteis: '1HUrZhL8Vz-SquSKi2S6MSkr3riaBZ7_j'
 };
 
 /* Cada aba: {nome, fonte} e uma destas formas de colunas:
@@ -47,7 +48,7 @@ const ARQUIVOS = [
     { nome: 'Faturas', especial: 'faturas' },
     { nome: 'Parcelas', fin: 'parcelas', sem: ['atual'], filtro: 'parcelasAtivas', ordem: ['cartao', 'descr'] },
     { nome: 'Previsão', especial: 'previsao' }] },
-  { id: 'assinaturas', nome: 'Assinaturas de softwares', pasta: P.assinaturas, abas: [
+  { id: 'assinaturas', nome: 'Assinaturas', pasta: P.assinaturas, abas: [
     { nome: 'Cobranças', fin: 'assinaturas', ordem: ['-data', 'descr'] }] },
   { id: 'solicitacoes', nome: 'Solicitações de pagamento', pasta: P.solicitacoes, abas: [
     { nome: 'Solicitações', fin: 'solicitacoes', ordem: ['-data'] }] },
@@ -68,7 +69,7 @@ const ARQUIVOS = [
     { nome: 'Empréstimos', fin: 'emprestimos', ordem: ['-data'] },
     { nome: 'Contratos', fin: 'emp-contratos', ordem: ['numero'] },
     { nome: 'Empréstimos à equipe', rec: 'dp-emp', ordem: ['-data'] }] },
-  { id: 'pontos', nome: 'Programas de pontos', pasta: P.via, planilha: '1rI28kP7xzo3xfPebHc6lVb_ss6cdFAN_2oCQfIg8tko', abas: [
+  { id: 'pontos', nome: 'Programas de pontos', pasta: P.pontos, planilha: '1rI28kP7xzo3xfPebHc6lVb_ss6cdFAN_2oCQfIg8tko', abas: [
     { nome: 'Programas de pontos', fonte: 'abas/pontos/linhas', ordem: ['prog'], colunas: [
       ['prog', 'Programa'], ['titular', 'Titular'], ['pts', 'Pontuação', 'num'], ['venc', 'Próximo vencimento', 'date'],
       ['atual', 'Última atualização', 'date'], ['parc', 'Parcerias'], ['obs', 'Observações']] }] },
@@ -125,7 +126,7 @@ const ARQUIVOS = [
     { nome: 'Visitantes', rec: 'via-vis', ordem: ['-chegada'] },
     { nome: 'Créditos e estornos', rec: 'via-cred', sem: ['codigo'], ordem: ['validade'] },
     { nome: 'Requisitos por país', rec: 'via-pais', ordem: ['nome'] }] },
-  { id: 'hoteis', nome: 'Preferência de hotéis', pasta: P.via, planilha: '1uJg8xuc5HFjvCjDSUnHfH-0mIrh3DSlXx_i-FwePVpA', abas: [
+  { id: 'hoteis', nome: 'Preferência de hotéis', pasta: P.hoteis, planilha: '1uJg8xuc5HFjvCjDSUnHfH-0mIrh3DSlXx_i-FwePVpA', abas: [
     { nome: 'Nacionais', fonte: 'via-hoteis', filtro: 'hoteisNacionais', ordem: ['cidade', 'nome'], colunas: [
       ['nome', 'Hotel'], ['cidade', 'Cidade'], ['hospedes', 'Quem se hospedou'], ['situacao', 'Favorito', 'favorito'],
       ['situacao', 'Situação'], ['obs', 'Observações']] },

@@ -25,7 +25,7 @@ Cartões: Itaú The One, Itaú LATAM, Itaú Personnalité e Santander Black (Let
 
 Todas respeitam o filtro Fernando / Leticia do topo.
 
-**PDFs**: ficam em 02 Financeiro › Cartão de crédito (`17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323`), numa subpasta por mês (`Novembro 2026`, `Dezembro 2026`…), com o nome `Fatura_<Cartão>_<Mês>_<Ano>.pdf`. Se a pasta do mês não existir, crie. Grave o PDF **sem senha** e ligue-o:
+**PDFs**: ficam em 02 Financeiro › Cartões e assinaturas › Cartões de crédito (`17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323`), numa subpasta por mês (`Novembro 2026`, `Dezembro 2026`…), com o nome `Fatura_<Cartão>_<Mês>_<Ano>.pdf`. Se a pasta do mês não existir, crie. Grave o PDF **sem senha** e ligue-o:
 - no resumo da fatura, campo `pdf`, no formato de anexo da skill `painel-dados`;
 - na linha do mês em Contas a pagar, campo `boletos`.
 

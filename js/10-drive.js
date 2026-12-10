@@ -3,14 +3,14 @@
 const GD='Google Drive';
 const DRIVE_SUB={casas:'1oPAKtilXU9W_AYjQdlkUznJawFBbM7jT',carros:'1_O4-IgjmCTtPbdfcayqR65SjWxJkSxMn',escritorios:'1JlOnG-pd70hvg0zHfU_8y7Tj27x8EyZE',servicos:'1sfgqsrzx67nkjI7cREav7Qz2tOcaVFJM'};
 const ativoPasta=a=>a.tipo==='Casa'?DRIVE_SUB.casas:a.tipo==='Carro'?DRIVE_SUB.carros:a.tipo==='Escritório'?DRIVE_SUB.escritorios:a.tipo==='Serviço'?DRIVE_SUB.servicos:DRIVE.fac;
-/* pastas do Financeiro por aba do módulo (subcategoria > aba) */
-const DRIVE_FIN={cronograma:'1CtbDX37o3QFYYv7obfev-dn2BcMfVwWk',solicitacoes:'1Wh1L4aDLKxGeExjTXu0Dn323hB4wyuPx',
+/* pastas do Financeiro por aba do módulo (subcategoria > aba), no Drive: Pagamentos › Contas a pagar e Solicitações de pagamento; Cartões e assinaturas › Cartões de crédito e Assinaturas; Reembolsos › corporativos, médicos e a pagar; Fluxos de caixa e prestação de contas; Empréstimos e repasses › Empréstimos e Repasses (Fernando x Luciano, Leticia x Evandro). Programas de pontos fica em 07 Viagens. */
+const DRIVE_FIN={contas:'1CtbDX37o3QFYYv7obfev-dn2BcMfVwWk',cronograma:'1CtbDX37o3QFYYv7obfev-dn2BcMfVwWk',solicitacoes:'1Wh1L4aDLKxGeExjTXu0Dn323hB4wyuPx',
   'fdc-leticia':'1lNXSt46gjlBjZJKasHK0zS6gUQc0duMa','fdc-camburi':'1K5NFkVbZa5dWcAB-5V5rIrY-HC8CYp--',
   'fdc-fernando':'1ujMFLm9wzwQOy65uHIfcmXhb1lEA3DWk','fdc-luciano':'1woFeH20h3LYlHhmYt9Mk_Lj_Qjh7id50','fdc-criancas':'1yYIwB56hM0RxbxHtWDDp6dSZVrh2fWeh',
   assinaturas:'1qxpkSGGgohQDQSyqPlzJY-Z2EoBbWcuy','reemb-corp':'11qQwQzb5RAfJ5WelZeC856h7ISjW5rEc','reemb-med':'14Im_DxVWwbyafptASawDXxSsifDx3ArF',
-  'reemb-pagar':'1b__DiuuTbggzohC3BMTxaM1wwPQIR4eb','reemb-contratos':'11qQwQzb5RAfJ5WelZeC856h7ISjW5rEc','emp-contratos':'1Ssfy4z49tWtKFDBBHlYhstRtbo6luWGp',pontos:'1RWOZKn4tN9RB25y-5PX-iQmKg2JfxM5r',
-  'rep-luc':'1iZ_tZu54PqFaERGX9Bt7p1sHkO8slg8j','rep-luc-env':'1iZ_tZu54PqFaERGX9Bt7p1sHkO8slg8j',emprestimos:'1Ssfy4z49tWtKFDBBHlYhstRtbo6luWGp','rep-evandro':'1-k7J_qkDXEZlRiSIS4k9y1ewA1U8WT_m',repasses:'12oYGfdMGbnOFf7FSKNNPVDSvhmoCVDNa',parcelas:'17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323'};
-/* boletos do Contas a pagar: Cronograma de pagamentos › Boletos/<centro de custo>/<AAAA-MM Mês> */
+  'reemb-pagar':'1b__DiuuTbggzohC3BMTxaM1wwPQIR4eb','reemb-contratos':'11qQwQzb5RAfJ5WelZeC856h7ISjW5rEc','emp-contratos':'1Ssfy4z49tWtKFDBBHlYhstRtbo6luWGp',pontos:'18iOqTQoTbgIyw8GdJPFRojN1QMypmZ7s',
+  'rep-luc':'1iZ_tZu54PqFaERGX9Bt7p1sHkO8slg8j','rep-luc-env':'1iZ_tZu54PqFaERGX9Bt7p1sHkO8slg8j',emprestimos:'1Ssfy4z49tWtKFDBBHlYhstRtbo6luWGp','rep-evandro':'1hXacXrv1C5RX--cMxLC7BO7OwRT3_4E4',repasses:'12oYGfdMGbnOFf7FSKNNPVDSvhmoCVDNa',parcelas:'17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323'};
+/* boletos do Contas a pagar: Pagamentos › Contas a pagar › Boletos/<centro de custo>/<AAAA-MM Mês> */
 const DRIVE_BOLETOS='1Fa8Hkj3ssut0JyX1fwPKCKeyEP4otdQS';
 const DRIVE_BOL_CENTRO={Leticia:'1V9n5Vv1fpyMyeO_f7cpXh9z_k-hoGqH7',Fernando:'1VzZe-pniV7-VsYEfEO8nOYmRwXAPZtTd',Luciano:'1LB_2nyGFDncLLpiWqDXN6o9yaH26Rao2',Camburi:'1pjGMLlkgtFBcZmnzrZ8GrTRvqtAI_Odx',Mindset:'1_I99jlA5r93HBMTNUxG4BJdNg9hrxFpz'};
 const FAC_GRP={'c-fac-casas':'casas','c-fac-carros':'carros','c-fac-escritorios':'escritorios','c-fac-servicos':'servicos'};
@@ -103,7 +103,7 @@ async function driveFolderFor(ctx){
 function driveSubfolder(ctx){
   if(ctx&&ctx.boleto)return DRIVE_BOL_CENTRO[ctx.boleto.quem]?ctx.boleto.mes:(ctx.boleto.quem||'Outros');
   if(ctx&&ctx.fatura)return ctx.fatura.mes;
-  if(ctx&&ctx.fin&&ctx.sub)return ctx.sub; /* Fernando x Luciano: subpasta do mês da competência */ /* fatura de cartão: Cartão de crédito › <Mês AAAA> */
+  if(ctx&&ctx.fin&&ctx.sub)return ctx.sub; /* Fernando x Luciano: subpasta do mês da competência */ /* fatura de cartão: Cartões e assinaturas › Cartões de crédito › <Mês AAAA> */
   if(ctx&&ctx.task)return taskSubfolder(ctx.task);
   const rt=(ctx&&ctx.rt)||'',v=(ctx&&ctx.vals)||{};
   const rec=ctx&&ctx.id&&rt&&S.rec[rt]?(S.rec[rt]||[]).find(x=>x.id===ctx.id):null;

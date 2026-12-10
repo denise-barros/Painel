@@ -29,7 +29,7 @@ Leia antes a skill `painel-dados` (acesso ao banco, anexos, regras). Abas no sit
 
 ## 3. Boletos
 
-Pasta: Cronograma de pagamentos › **Boletos** (`1Fa8Hkj3ssut0JyX1fwPKCKeyEP4otdQS`).
+Pasta: Pagamentos › Contas a pagar › **Boletos** (`1Fa8Hkj3ssut0JyX1fwPKCKeyEP4otdQS`).
 - `00 Recebidos (a organizar)` (`13LOo-ORJZBhz66O_SzbsuM-2T63KjXiL`): entrada. O script `apps-script/Painel-Boletos.gs`, que roda na conta administrativo@leticialyle.com a cada 15 minutos, salva ali os PDFs de cobrança (ou o próprio e-mail em PDF, quando não há anexo) com o nome `AAAA-MM-DD recebido - <remetente> - <arquivo>.pdf`; a **descrição** do arquivo traz remetente, assunto, data e link do e-mail (`get_file_metadata`). A Denise também pode soltar boletos ali. Arquivos que não são cobrança (propaganda, confirmação de pagamento): ignore e liste no resumo.
 - Organizados, por centro de custo e **mês do vencimento**: `Boletos/<Centro>/<AAAA-MM Mês>` — Leticia `1V9n5Vv1fpyMyeO_f7cpXh9z_k-hoGqH7`, Fernando `1VzZe-pniV7-VsYEfEO8nOYmRwXAPZtTd`, Luciano `1LB_2nyGFDncLLpiWqDXN6o9yaH26Rao2`, Camburi `1pjGMLlkgtFBcZmnzrZ8GrTRvqtAI_Odx`, Mindset `1_I99jlA5r93HBMTNUxG4BJdNg9hrxFpz`. Crianças fica com a Leticia.
 - **Boletos com senha** (Comgás, Cemig, Claro, Enel, condomínios, Rangel, NotreDame…): as senhas estão na planilha **Calendário de pagamentos** (`1t8drdAiTy-QYSP2_F4CL85Vzki1NlswVDkcRkEiIEq4`), aba `Nova base`, coluna G "Senha do boleto ou chave PIX" (linha do emissor e do endereço; quando diz "CPF do Shayer", são os primeiros dígitos do CPF). Baixe o PDF (`download_file_content`), abra com `pikepdf` no scratchpad (`pip install pikepdf pypdf` se faltar), leia o texto e suba a cópia **sem senha** na pasta organizada, para a Tatiana abrir direto. **Nunca** copie senhas para o repositório, para o Painel ou para a conversa; a mesma planilha também guarda senhas de sites, que não são para usar aqui. Emissor sem senha na planilha: peça à Denise.
@@ -54,7 +54,7 @@ Pasta: Cronograma de pagamentos › **Boletos** (`1Fa8Hkj3ssut0JyX1fwPKCKeyEP4ot
 
 ## 4. Comprovantes e conferência (marcar pago)
 
-Pasta: Cronograma de pagamentos › **Comprovantes de pagamento** (`1UhhhWb53DWXtg2PT5Y8tA6zbfGRBsNHU`) › `<Centro>` › `<AAAA-MM Mês>`. Centros: Leticia `1rP27Lq_P62G-pxb7pMMJff1IvqjfYEzG`, Fernando `1Kif3Y3bpXzzHx40-tKGiGGT5eco4RzNT`, Luciano `1w9PQrLPiwkTzgM3RWhOl4Z4LUJpvcfEr`, Camburi `1X1T_rZNpdlKSr9mb9xY0CvnXw0qhgrOv`, Mindset `1fbjDEi7cdJ69Q5nv6IIzmrb4KJ3_Z3zA`. Pastas de dez/2026 e jan/2027 criadas em 08/12/2026.
+Pasta: Pagamentos › Contas a pagar › **Comprovantes de pagamento** (`1UhhhWb53DWXtg2PT5Y8tA6zbfGRBsNHU`) › `<Centro>` › `<AAAA-MM Mês>`. Centros: Leticia `1rP27Lq_P62G-pxb7pMMJff1IvqjfYEzG`, Fernando `1Kif3Y3bpXzzHx40-tKGiGGT5eco4RzNT`, Luciano `1w9PQrLPiwkTzgM3RWhOl4Z4LUJpvcfEr`, Camburi `1X1T_rZNpdlKSr9mb9xY0CvnXw0qhgrOv`, Mindset `1fbjDEi7cdJ69Q5nv6IIzmrb4KJ3_Z3zA`. Pastas de dez/2026 e jan/2027 criadas em 08/12/2026.
 
 - A Tatiana salva os comprovantes direto na pasta do centro e do mês, com qualquer nome, diária ou semanalmente. **Crie a pasta do mês seguinte** em todos os centros sempre que estiver no fim do mês (a partir do dia 20) e ela ainda não existir; padrão `AAAA-MM Mês` (ex.: `2027-02 Fevereiro`).
 - Arquivos que ela sobe **não podem ser movidos nem renomeados** pelo conector. Não copie: leia e registre no lugar.

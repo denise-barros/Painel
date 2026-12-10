@@ -1,7 +1,7 @@
 /* =================== Faturas do Itaú (e-mail da Leticia) → Google Drive (Apps Script) ===================
    Roda na conta leticia@leticialyle.com (não na da Denise). A cada 30 minutos procura, na caixa dessa conta,
    os e-mails de fatura do Itaú (The One, LATAM e Personnalité, enviados por faturadigital@itaupersonnalite.com.br)
-   e salva o PDF anexo na pasta do mês em 02 Financeiro › Cartão de crédito › <Mês AAAA> (ex.: "Dezembro 2026"),
+   e salva o PDF anexo na pasta do mês em 02 Financeiro › Cartões e assinaturas › Cartões de crédito › <Mês AAAA> (ex.: "Dezembro 2026"),
    criando a pasta do mês se ainda não existir. Dali o Claude abre a fatura, grava a cópia sem senha com o nome
    Fatura_<Cartão>_<Mês>_<Ano>.pdf e lança o resumo no Painel (skill financeiro-cartoes, seção "Faturas").
 
@@ -15,7 +15,7 @@
      (só para você ver no Gmail); o que evita salvar duas vezes é o nome do arquivo, que já existe na pasta.
    - Cada arquivo leva na descrição o remetente, o assunto, a data, o vencimento lido e o link do e-mail.
 
-   Antes de instalar: a Denise compartilha a pasta 02 Financeiro › Cartão de crédito com leticia@leticialyle.com
+   Antes de instalar: a Denise compartilha a pasta 02 Financeiro › Cartões e assinaturas › Cartões de crédito com leticia@leticialyle.com
    como Editor.
 
    Como instalar (uma vez, logado como leticia@leticialyle.com):
@@ -28,7 +28,7 @@
    Para desligar: execute "desinstalar".
    Cópia de referência: o código que roda é o que está colado no script.google.com. */
 
-var PASTA_CARTOES = '17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323';   // 02 Financeiro › Cartão de crédito
+var PASTA_CARTOES = '17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323';   // 02 Financeiro › Cartões e assinaturas › Cartões de crédito
 var REMETENTES = ['faturadigital@itaupersonnalite.com.br', 'itau.com.br', 'itaupersonnalite.com.br'];
 var MARCADOR = 'Fatura salva no Drive';
 var DIAS_BUSCA = 3;        // a cada execução, olha os e-mails dos últimos N dias

@@ -607,7 +607,7 @@ const SE=(k,l,opts,o={})=>Object.assign({k,l,t:"select",opts,f:true},o);
 const DT=(k,l,o={})=>Object.assign({k,l,t:"date"},o);
 const LG=(k,l,o={})=>Object.assign({k,l,t:"long"},o);
 const PARC_SHEET="https://docs.google.com/spreadsheets/d/1LikhaZJokuFEG1foFxGp6K2xOkn7ZHme70a5F0keWqA/edit";
-/* Cartão de crédito: uma pasta por mês em 02 Financeiro › Cartão de crédito, com a planilha de parcelas e as faturas. O último mês é o atual. */
+/* Cartão de crédito: uma pasta por mês em 02 Financeiro › Cartões e assinaturas › Cartões de crédito, com a planilha de parcelas e as faturas. O último mês é o atual. */
 const CC_PASTA="https://drive.google.com/drive/folders/17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323";
 const CC_MESES={"2026-10":{nome:"outubro de 2026",pasta:"https://drive.google.com/drive/folders/1-QVm-wsd4C1mfz6cVT1H5-zvp-NiJQCE",planilha:PARC_SHEET}};
 const ccMes=()=>Object.keys(CC_MESES).sort().pop();
@@ -1463,7 +1463,7 @@ function cpHTML(tb,h){subscribe("faturas");const m=state.month,q=state.cpQuem||"
   else h+=`<div class="wrap"><table class="grid atb cp"><thead><tr><th>Descrição</th><th>Origem</th>${todos?"<th>Centro de custo</th>":""}<th>Vencimento</th><th>Forma de pagamento</th><th>Pix ou conta bancária</th><th>Valor</th><th>Boleto</th><th>Comprovante</th><th>Data do pagamento</th><th>Pago</th></tr></thead><tbody>${rowsC.map(x=>`<tr class="atr ${x.pago?"done":""} ${x.fat?"cp-fat":""}" data-open="${x.sol?"solicitacoes|"+x.sol.id:x.cr&&x.cr.id?"cronograma|"+x.cr.id:""}" tabindex="0"><td class="a-t"><b>${esc(x.desc)}</b></td><td>${x.fat?'<span class="cp-fattag">Cartão de crédito</span>':esc(x.orig)}</td>${todos?`<td>${esc(x.quem)}</td>`:""}<td class="${late(x)?"neg":""}"><b>${dd(x)}</b></td><td>${esc(x.forma||"–")}</td><td>${cpPix(x)}</td><td>${x.sol?(hasV(x.valor)?fmtMoney(x.valor):"–"):vin(x)}</td><td class="c">${cpBolCell(x)}</td><td class="c">${ckB(x.comp,`data-cpc="${esc(x.key)}"`,x.comp?"Desmarcar comprovante":"Marcar comprovante recebido")}</td><td class="c">${x.pago?`<label class="cpd-w" title="Clique para mudar a data do pagamento"><span>${x.dtpg?esc(dm(x.dtpg)):'<span class="mut">informar</span>'}</span><input type="date" class="cpd" data-cpd="${esc(x.key)}" value="${esc(x.dtpg||"")}" aria-label="Data do pagamento de ${esc(x.desc)}"></label>`:'<span class="mut">–</span>'}</td><td class="c">${ckB(x.pago,`data-cpk="${esc(x.key)}"`,x.pago?"Desmarcar pago":"Marcar como pago")}</td></tr>`).join("")}</tbody></table></div>`;
   return h+`<div class="foot"><span>Valores em cinza são o valor médio cadastrado; digite o valor real quando souber</span></div></section>`}
 /* ---------- Boleto de cada conta do mês (pedido da Denise, 08/12/2026) ----------
-   O PDF vai para o Drive em Cronograma de pagamentos › Boletos/<centro de custo>/<AAAA-MM Mês> e o link fica
+   O PDF vai para o Drive em Pagamentos › Contas a pagar › Boletos/<centro de custo>/<AAAA-MM Mês> e o link fica
    na linha do Contas a pagar (campo boletos: [{id,url,name,type,drive:true}]). */
 const MES_NOME=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const cpBols=x=>x&&x.k&&Array.isArray(x.k.boletos)?x.k.boletos.filter(b=>b&&b.url):[];
