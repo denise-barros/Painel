@@ -1688,6 +1688,9 @@ async function saveFicha(tid,id){
   const tb=tbById(tid),ctx=ctxFor();const r=id?(data[tid]||[]).find(x=>x.id===id):null;
   if(tid==="reemb-med"){const so=document.getElementById("fi-solicitante"),pc0=document.getElementById("fi-paciente"),t0=document.getElementById("fi-titular");if(so&&!so.value){if(isCris(pc0&&pc0.value))so.value="Cristiana";else if(t0&&t0.value)so.value=t0.value}if(t0&&!t0.value&&isCris(pc0&&pc0.value))t0.value="Fernando"}
   if(tid==="reemb-med"){const t=document.getElementById("fi-titular"),pc=document.getElementById("fi-paciente");if(t&&pc&&!t.value&&pc.value){const prev=(data["reemb-med"]||[]).find(x=>x.titular&&String(x.paciente||"").trim().toLowerCase()===pc.value.trim().toLowerCase());if(prev)t.value=prev.titular}}
+  /* valor reembolsado preenchido agora: a etapa vai para "Reembolsado" (e o reembolso para Concluídos) */
+  if(tid==="reemb-med"){const g=k=>document.getElementById("fi-"+k);const vr=g("vreemb"),st=g("status"),dr=g("datareemb");const v=vr?moneyParse(vr.value):null;
+    if(v>0&&!(r&&+r.vreemb===v)&&st&&st.value!=="Negado"){st.value="Pago";if(dr&&!dr.value)dr.value=new Date().toISOString().slice(0,10)}}
   if(tid==="solicitacoes"){const g=k=>document.getElementById("fi-"+k);const ap=g("aprovacao"),st=g("status"),dp=g("dtpg"),dt=g("data");if(dt&&!dt.value)dt.value=new Date().toISOString().slice(0,10);
     if(ap&&!ap.value)ap.value="Aguardando";if(st&&!st.value)st.value="Pendente";
     if(st&&dp&&st.value==="Pago"&&!dp.value)dp.value=new Date().toISOString().slice(0,10)}
