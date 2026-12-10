@@ -418,9 +418,18 @@ table.grid{border-collapse:collapse;width:100%;font-size:10.5px}
 .fdem-sev{align-self:stretch;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}.fdem-sev.bad{background:#DB4479}
 .fdem-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.fdem-main b{font-size:11.5px;font-weight:400}.fdem-tags{display:flex;gap:0;flex-wrap:wrap;align-items:baseline}.fdem-row .fdem-tags .tag{background:none;border:0;padding:0;border-radius:0;color:var(--muted);font-size:11px;font-weight:400;font-family:inherit;letter-spacing:0}.fdem-row .fdem-tags .tag::before{display:none}.fdem-row .fdem-tags .tag+.tag::before{content:"·";display:inline;margin:0 6px;color:var(--faint);background:none;width:auto;height:auto}.fdem-due{font-size:11.5px;color:var(--muted);white-space:nowrap}.fdem-due.bad{color:var(--neg);font-weight:600}.fdem-due.ok{color:var(--pos)}.fdem-due.none{color:var(--faint)}.fdem-st{font-weight:400!important}
 .home-t .tile{font:inherit;color:inherit;text-align:left;cursor:pointer}.home-t .tile:hover{border-color:var(--line-strong)}.home-t .tile em{font-style:normal;font-weight:600}
-.pr-row{font:inherit;cursor:pointer;padding-top:7px;padding-bottom:7px}.pr-row .fdem-main{gap:2px}.pr-row .fdem-main b{font-size:11.5px}.pr-v{font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:90px;text-align:right}.pr-row .fdem-due{min-width:110px;text-align:right}.pr-n{font-size:10.5px;color:var(--muted)}
 .fdem-sev.warn{background:#D99A2B}.fdem-sev.sum{background:var(--line-strong)}
-.rt-row .fdem-due{min-width:120px;text-align:right}.rt-ck{border:0;background:none;width:30px;font-size:15px;font-weight:700;color:var(--faint);cursor:pointer;padding:0 6px 0 0}.rt-ck.on{color:var(--pos)}.rt-ck:hover{transform:scale(1.15)}
+.pr-g{border-top:1px solid var(--line)}.pr-g:first-child{border-top:0}
+.pr-gh{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;font:inherit;color:var(--ink);text-align:left;padding:0 16px 0 0;min-height:40px;cursor:pointer}.pr-gh:hover{background:var(--sunk)}.pr-gh .fdem-sev{align-self:stretch}
+.pr-gh b{font-size:11.5px;font-weight:600}.pr-car{color:var(--faint);width:10px;font-size:10px}.pr-n{background:var(--sunk);border-radius:999px;padding:1px 8px;font-size:10px;color:var(--muted)}.pr-sp{flex:1}
+.pr-v{font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pr-gl{padding:0 16px 6px 36px}.pr-li{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px dashed var(--line);background:none;font:inherit;color:var(--ink);text-align:left;padding:7px 0;cursor:pointer}.pr-li:hover .pr-t{text-decoration:underline}
+.pr-t{flex:1;min-width:0;font-size:11.5px}.pr-t i{font-style:normal;color:var(--muted);font-size:11px;margin-left:8px}
+.pr-more{border:0;background:none;color:var(--faint);font:inherit;font-size:11px;padding:6px 0;cursor:pointer}.pr-more:hover{color:var(--ink)}
+.rt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media (max-width:1100px){.rt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rt-card{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--line-strong);border-radius:14px;padding:12px}.rt-card.bad{border-top-color:var(--neg)}.rt-card.warn{border-top-color:#D99A2B}.rt-card.ok{border-top-color:var(--pos)}
+.rt-ck{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line-strong);background:none;color:var(--faint);font-weight:700;font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}.rt-ck.on{border-color:var(--pos);color:var(--pos)}.rt-ck:hover{border-color:var(--pos);color:var(--pos)}
+.rt-tx{min-width:0;display:flex;flex-direction:column;gap:2px}.rt-nm{border:0;background:none;padding:0;font:inherit;font-size:11.5px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}.rt-nm:hover{text-decoration:underline}.rt-sub{font-size:10.5px;color:var(--muted)}.rt-pz{font-size:10.5px;color:var(--muted);margin-top:2px}.rt-card.bad .rt-pz{color:var(--neg);font-weight:600}.rt-card.warn .rt-pz{color:#B7791F;font-weight:600}.rt-card.ok .rt-pz{color:var(--pos);font-weight:600}
 .fdem-empty{background:var(--surface);border:1px dashed var(--line-strong);border-radius:16px;padding:22px;text-align:center;font-size:10.5px;color:var(--muted)}.fdem-empty b{display:block;color:var(--ink);font-size:12px;margin-bottom:3px}
 .tag.exec{background:#6B7A72;color:#fff;border-color:#6B7A72;font-size:9px}
 .tag.area{background:#fff;color:#2B3A33;border-color:#BFDDD7}.tag.area::before{content:"";width:7px;height:7px;border-radius:50%;background:#3E968A;display:inline-block}
@@ -2126,8 +2135,9 @@ function finM(mo){try{const P=window.parent;if(P&&P!==window&&P.CEFIN)return P.C
 /* Visão geral (definida em 10/12/2026): só o que pede ação. Três números, as demandas, uma lista única "Para resolver" e as rotinas do mês.
    Estatísticas e detalhes ficam nas próprias abas. */
 const HOME_FDC={"fdc-fernando":["fernando","dia 04"],"fdc-luciano":["fernando","dia 04"],"fdc-leticia":["leticia","mensal"],"fdc-camburi":["leticia","mensal"],"fdc-criancas":["leticia","mensal"]};
-let homePrAll=false;
-document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-prall]")){homePrAll=!homePrAll;render()}});
+const homeGrp={},homeGrpAll={};
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-prg],[data-prgall]");if(!t)return;const d=t.dataset;
+  if(d.prg){homeGrp[d.prg]=t.getAttribute("aria-expanded")!=="true";render();return}homeGrpAll[d.prgall]=!homeGrpAll[d.prgall];render()});
 function homeHTML(){
   subscribe("faturas");
   const m=state.month,mon=fmtMonth(m),pad=n=>String(n).padStart(2,"0"),now=new Date(),td=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
@@ -2149,49 +2159,55 @@ function homeHTML(){
     <button class="tile" data-tab="reemb-corp"><b class="${aRec==null?"na":""}">${aRec==null?"—":fmtMoney(aRec)||"0,00"}</b><span>Reembolsos a receber</span></button>
     <button class="tile" data-gotab="repasses|fech"><b class="${fx?"neg":cred>0.005?"pos":""}">${fx?fmtMoney(fx):cred>0.005?fmtMoney(cred):"Em dia"}</b><span>${fx?"Falta receber do Fernando":cred>0.005?"Crédito do Fernando":"Repasses do Fernando"}</span></button></div>`;
   h+=finDemBlock();
-  /* Para resolver: itens com data primeiro (vencidos, depois os próximos 7 dias); depois os resumos que levam à aba */
-  const it=[];
+  /* Para resolver (opção 1, escolhida em 10/12/2026): uma linha por assunto com quantidade e soma; clicar abre a lista daquele assunto */
   const cpTag=x=>[x.quem,x.orig,x.ref?"de "+fmtMonth(x.ref):""].filter(Boolean);
   const cpAttr=x=>x.sol?`data-open="solicitacoes|${esc(x.sol.id)}"`:`data-tab="contas"`;
-  venc.forEach(x=>it.push({s:x.dt,sev:"bad",t:x.desc,tags:cpTag(x).concat(cpBolFalta(x)?["boleto não chegou"]:[]),due:"Venceu "+dm(x.dt),bad:true,v:x.valor,a:cpAttr(x)}));
-  const nxt=open.filter(x=>x.dt&&x.dt>=td&&x.dt<=lim);
-  if(lim.slice(0,7)>m)cpLines(addMonths(m,1)).filter(x=>qOk(x.quem)&&!x.pago).forEach(x=>{const dt=dOf(addMonths(m,1),x.d);if(dt&&dt>=td&&dt<=lim)nxt.push(Object.assign({},x,{dt}))});
-  nxt.forEach(x=>{const bol=cpBolFalta(x);it.push({s:x.dt,sev:bol?"warn":"",t:(bol?"Boleto não chegou · ":"")+x.desc,tags:cpTag(x),due:x.dt===td?"Vence hoje":"Vence "+dm(x.dt),bad:x.dt===td,v:x.valor,a:cpAttr(x)})});
-  /* solicitações em aberto que não entraram acima (sem data, ou vencendo depois dos 7 dias) */
-  const inL=new Set(it.map(i=>i.a));
-  (data.solicitacoes||[]).filter(r=>execOk(r)&&r.status!=="Pago"&&r.status!=="Cancelado").forEach(r=>{const a=`data-open="solicitacoes|${esc(r.id)}"`;if(inL.has(a))return;const e=solEtapa(r);
-    it.push({s:r.venc||"9999",sev:"",t:r.descr||"Solicitação de pagamento",tags:["Solicitação",e.l+(e.falta&&e.falta.length?": falta "+e.falta.join(", "):"")],due:r.venc?"Vence "+dm(r.venc):"Sem vencimento",none:!r.venc,v:r.valor,a})});
-  it.sort((a,b)=>a.s.localeCompare(b.s));
-  /* resumos: uma linha por assunto, que abre a aba */
+  const due=x=>x.dt<td?"venceu "+dm(x.dt):x.dt===td?"vence hoje":"vence "+dm(x.dt);
+  const item=(x,showDue)=>({t:x.desc,tags:cpTag(x).concat(cpBolFalta(x)?["boleto não chegou"]:[]).concat(showDue&&x.dt?[due(x)]:[]),v:x.valor,a:cpAttr(x)});
+  const nxt=open.filter(x=>x.dt&&x.dt>td&&x.dt<=lim);
+  if(lim.slice(0,7)>m)cpLines(addMonths(m,1)).filter(x=>qOk(x.quem)&&!x.pago).forEach(x=>{const dt=dOf(addMonths(m,1),x.d);if(dt&&dt>td&&dt<=lim)nxt.push(Object.assign({},x,{dt}))});
+  const hoje=open.filter(x=>x.dt===td),bol=open.concat(nxt.filter(x=>!open.includes(x))).filter(x=>x.dt&&x.dt<=lim&&cpBolFalta(x));
+  const sols=(data.solicitacoes||[]).filter(r=>execOk(r)&&r.status!=="Pago"&&r.status!=="Cancelado").sort((a,b)=>String(a.venc||"9").localeCompare(String(b.venc||"9")));
+  const G=[
+    {k:"venc",l:"Vencidas",sev:"bad",L:venc.map(x=>item(x,true))},
+    {k:"hoje",l:"Vencem hoje",sev:"warn",L:hoje.map(x=>item(x,false))},
+    {k:"prox",l:"Próximos 7 dias",sev:"",L:nxt.map(x=>item(x,true))},
+    {k:"bol",l:"Boletos que não chegaram",sev:"warn",L:bol.map(x=>Object.assign(item(x,true),{tags:cpTag(x).concat(x.dt?[due(x)]:[])}))},
+    {k:"sol",l:"Solicitações de pagamento em aberto",sev:"",L:sols.map(r=>{const e=solEtapa(r);return{t:r.descr||"Solicitação de pagamento",tags:[e.l+(e.falta&&e.falta.length?": falta "+e.falta.join(", "):""),r.venc?(r.venc<td?"venceu ":"vence ")+dm(r.venc):"sem vencimento"],v:r.valor,a:`data-open="solicitacoes|${esc(r.id)}"`}})}].filter(g=>g.L.length);
   const rs=[];const nv=(n,v)=>n+" · "+(fmtMoney(v)||"sem valor");
   const rc=(data["reemb-corp"]||[]).filter(r=>execOk(r)&&(r.descr||r.brl)&&(!r.status||r.status==="A solicitar"));
-  if(rc.length)rs.push({t:"Reembolsos corporativos a solicitar",due:nv(rc.length,sumBy(rc,r=>r.brl)),a:`data-tab="reemb-corp"`});
+  if(rc.length)rs.push({l:"Reembolsos corporativos a solicitar",v:nv(rc.length,sumBy(rc,r=>r.brl)),a:`data-tab="reemb-corp"`});
   const rm=(data["reemb-med"]||[]).filter(r=>execOk(r)&&(r.descr||r.valor||r.paciente)&&(!r.status||r.status==="Pendente"));
-  if(rm.length)rs.push({t:"Reembolsos médicos a enviar à SulAmérica",due:nv(rm.length,sumBy(rm,r=>r.valor)),a:`data-tab="reemb-med"`});
+  if(rm.length)rs.push({l:"Reembolsos médicos a enviar à SulAmérica",v:nv(rm.length,sumBy(rm,r=>r.valor)),a:`data-tab="reemb-med"`});
   const pr=(data.parcelas||[]).filter(r=>execOk(r)&&r.reemb==="Sim"&&r.solic==="Não");
-  if(pr.length)rs.push({t:"Compras no cartão reembolsáveis ainda não solicitadas",due:String(pr.length),a:`data-tab="parcelas"`});
+  if(pr.length)rs.push({l:"Compras no cartão reembolsáveis ainda não solicitadas",v:String(pr.length),a:`data-tab="parcelas"`});
   const sc=L.filter(x=>x.pago&&!x.comp);
-  if(sc.length)rs.push({t:"Pagamentos de "+mon+" sem comprovante",due:String(sc.length),a:`data-tab="contas"`});
-  const row=i=>`<button type="button" class="fdem-row pr-row" ${i.a}><span class="fdem-sev ${i.sev||""}"></span><span class="fdem-main"><b>${esc(i.t)}</b>${i.tags&&i.tags.length?`<span class="fdem-tags">${i.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</span>`:""}</span>${hasV(i.v)?`<span class="pr-v">${fmtMoney(i.v)}</span>`:""}<span class="fdem-due${i.bad?" bad":""}${i.none?" none":""}">${esc(i.due)}</span></button>`;
-  h+=`<section class="fdem"><div class="fdem-h"><h3>Para resolver</h3><span class="pr-n">${it.length+rs.length||""}</span></div>`;
-  const PRN=8,ver=homePrAll||it.length<=PRN+2?it:it.slice(0,PRN);
-  if(it.length>PRN+2)h=h.replace(/<span class="pr-n">[^<]*<\/span><\/div>$/,`<span class="pr-n">${it.length+rs.length}</span><span style="flex:1"></span><button class="btn sm" data-prall>${homePrAll?"Mostrar menos":"Ver todos ("+it.length+")"}</button></div>`);
-  h+=it.length||rs.length?`<div class="fdem-list">${ver.map(row).join("")}${rs.map(i=>row(Object.assign({sev:"sum"},i))).join("")}</div>`
-    :`<div class="fdem-empty"><b>Nada para resolver</b>Contas vencidas ou vencendo em 7 dias, boletos que não chegaram, solicitações em aberto, reembolsos a solicitar e pagamentos sem comprovante aparecem aqui.</div>`;
+  if(sc.length)rs.push({l:"Pagamentos de "+mon+" sem comprovante",v:String(sc.length),a:`data-tab="contas"`});
+  const PRN=8;
+  h+=`<section class="fdem"><div class="fdem-h"><h3>Para resolver</h3></div>`;
+  if(!G.length&&!rs.length)h+=`<div class="fdem-empty"><b>Nada para resolver</b>Contas vencidas ou vencendo em 7 dias, boletos que não chegaram, solicitações em aberto, reembolsos a solicitar e pagamentos sem comprovante aparecem aqui.</div>`;
+  else{h+=`<div class="fdem-list pr">`;
+    G.forEach(g=>{const op=g.k in homeGrp?homeGrp[g.k]:g.k==="hoje",all=homeGrpAll[g.k],ver=all||g.L.length<=PRN+2?g.L:g.L.slice(0,PRN);
+      h+=`<div class="pr-g"><button type="button" class="pr-gh" data-prg="${g.k}" aria-expanded="${op}"><span class="fdem-sev ${g.sev||"sum"}"></span><span class="pr-car">${op?"▾":"▸"}</span><b>${esc(g.l)}</b><span class="pr-n">${g.L.length}</span><span class="pr-sp"></span><span class="pr-v">${fmtMoney(vSum(g.L.map(i=>({valor:i.v}))))||"sem valor"}</span></button>`;
+      if(op)h+=`<div class="pr-gl">${ver.map(i=>`<button type="button" class="pr-li" ${i.a}><span class="pr-t">${esc(i.t)}${i.tags.length?`<i>${i.tags.map(esc).join(" · ")}</i>`:""}</span><span class="pr-v">${hasV(i.v)?fmtMoney(i.v):"–"}</span></button>`).join("")}${g.L.length>ver.length||all&&g.L.length>PRN+2?`<button type="button" class="pr-more" data-prgall="${g.k}">${all?"Mostrar menos":"Mostrar todas ("+g.L.length+")"}</button>`:""}</div>`;
+      h+=`</div>`});
+    rs.forEach(r=>{h+=`<div class="pr-g"><button type="button" class="pr-gh" ${r.a}><span class="fdem-sev sum"></span><span class="pr-car">›</span><b>${esc(r.l)}</b><span class="pr-sp"></span><span class="pr-v">${esc(r.v)}</span></button></div>`});
+    h+=`</div>`}
   h+=`</section>`;
   /* Rotinas do mês: fechamentos da competência anterior, levantamento Fernando x Luciano e cartões */
   const cm=addMonths(m,-1),cml=fmtMonth(cm),[my,mm]=m.split("-");
   const ck=(on,attr,tip)=>`<button type="button" class="rt-ck ${on?"on":""}" ${attr} title="${esc(tip)}" aria-label="${esc(tip)}">${on?"✓":"–"}</button>`;
   const R=[];
   Object.keys(HOME_FDC).filter(id=>FLUXOS[id]&&exOk(HOME_FDC[id][0])).forEach(id=>{const k=id+"|"+cm,dt=(cfg.fdcEnv||{})[k],f=FLUXOS[id],fern=HOME_FDC[id][1]==="dia 04";
-    R.push({l:f.t,sub:cml+" · enviar para "+f.env,prazo:fern?"até 04/"+mm:"mensal",late:fern&&!dt&&m+"-04"<td,ok:!!dt,info:dt?"enviado "+dm(dt):"",mark:ck(!!dt,`data-fdcenv="${esc(k)}"`,dt?"Enviado em "+fmtDate(dt)+" · clique para desmarcar":"Marcar como enviado hoje"),tab:`data-tab="${id}"`})});
+    R.push({l:f.t,sub:cml+" · enviar para "+f.env,prazo:fern?"até 04/"+mm:"mensal",late:fern&&!dt&&m+"-04"<td,soon:fern&&!dt&&m+"-04"===td,ok:!!dt,info:dt?"enviado "+dm(dt):"",mark:ck(!!dt,`data-fdcenv="${esc(k)}"`,dt?"Enviado em "+fmtDate(dt)+" · clique para desmarcar":"Marcar como enviado hoje"),tab:`data-tab="${id}"`})});
   if(exOk("fernando")){const e=lucEnv(cm)||{},i=LUC_ST.indexOf(e.status),ok=i>=1;
-    R.push({l:"Levantamento Fernando x Luciano",sub:cml+" · metade das despesas do Luciano",prazo:"dias 5 a 10",late:!ok&&m+"-10"<td,ok,info:ok?e.status.toLowerCase()+(e.envio?" "+dm(e.envio):""):"",mark:ok?`<button type="button" class="rt-ck on" data-gotab="repasses|luc" title="Situação: ${esc(e.status)} · abrir Fernando x Luciano">✓</button>`:ck(false,`data-lucstep="${esc(cm)}|1"`,"Marcar como enviado ao Fernando hoje"),tab:`data-gotab="repasses|luc"`})}
+    R.push({l:"Levantamento Fernando x Luciano",sub:cml+" · metade das despesas do Luciano",prazo:"dias 5 a 10",late:!ok&&m+"-10"<td,soon:!ok&&m+"-10"===td,ok,info:ok?e.status.toLowerCase()+(e.envio?" "+dm(e.envio):""):"",mark:ok?`<button type="button" class="rt-ck on" data-gotab="repasses|luc" title="Situação: ${esc(e.status)} · abrir Fernando x Luciano">✓</button>`:ck(false,`data-lucstep="${esc(cm)}|1"`,"Marcar como enviado ao Fernando hoje"),tab:`data-gotab="repasses|luc"`})}
   {const F=(data.faturas||[]),cards=CC_LIST.filter(c=>{const t=ccTit(c);if(!gExec||gExec==="ambos"||!t)return true;return PF&&PF.dono?PF.dono(t)===gExec:true});
     const n=cards.filter(c=>F.some(f=>f.cartao===c&&f.mes===m&&hasV(f.total))).length,adv=(cfg.parcelasRef||"")>=m,ok=n===cards.length&&adv;
     R.push({l:"Fechamento dos cartões",sub:"faturas de "+mon+" · "+n+" de "+cards.length+" lançadas"+(adv?" · parcelas avançadas":" · parcelas em "+fmtMonth(cfg.parcelasRef)),prazo:"mensal",ok,info:"",mark:`<button type="button" class="rt-ck ${ok?"on":""}" data-tab="parcelas" title="${ok?"Faturas lançadas e parcelas avançadas":"Abrir Cartões para lançar as faturas e avançar as parcelas"}">${ok?"✓":"–"}</button>`,tab:`data-tab="parcelas"`})}
-  h+=`<section class="fdem"><div class="fdem-h"><h3>Rotinas de ${esc(MESL[+mm-1].toLowerCase())} de ${my}</h3>${qhelp("Fechamentos e envios do mês. A marca ✓ registra o envio direto daqui; o nome abre a aba.")}</div><div class="fdem-list">`;
-  R.forEach(r=>{h+=`<div class="fdem-row rt-row"><span class="fdem-sev ${r.ok?"ok":r.late?"bad":"sum"}"></span><button type="button" class="fdem-main fdem-open" ${r.tab}><b>${esc(r.l)}</b><span class="fdem-tags"><span class="tag">${esc(r.sub)}</span>${r.info?`<span class="tag">${esc(r.info)}</span>`:""}</span></button><span class="fdem-due${r.late?" bad":r.ok?" ok":""}">${r.late?"Atrasado · "+esc(r.prazo):esc(r.prazo)}</span>${r.mark}</div>`});
+  h+=`<section class="fdem"><div class="fdem-h"><h3>Rotinas de ${esc(MESL[+mm-1].toLowerCase())} de ${my}</h3>${qhelp("Fechamentos e envios do mês. O círculo marca o envio direto daqui; o nome abre a aba.")}</div><div class="rt-grid">`;
+  const rk=r=>r.late?0:r.soon?1:r.ok?3:2;R.sort((a,b)=>rk(a)-rk(b));
+  R.forEach(r=>{h+=`<div class="rt-card ${r.ok?"ok":r.late?"bad":r.soon?"warn":""}">${r.mark}<div class="rt-tx"><button type="button" class="rt-nm" ${r.tab}>${esc(r.l)}</button><span class="rt-sub">${esc(r.sub)}${r.info?" · "+esc(r.info):""}</span><span class="rt-pz">${r.ok?"Feito":r.late?"Atrasado · "+esc(r.prazo):r.soon?"Até hoje":esc(r.prazo.replace(/^./,c=>c.toUpperCase()))}</span></div></div>`});
   return h+`</div></section>`;
 }
 
