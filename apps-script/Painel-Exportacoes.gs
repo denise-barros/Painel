@@ -160,10 +160,11 @@ function abrirPlanilha_(arq) {
   props.setProperty(chave, ss.getId());
   return ss;
 }
-/* pasta do mês dentro de Cartão de crédito: "AAAA-MM Mês"; acha a que começa com AAAA-MM ou cria */
+/* pasta do mês dentro de Cartão de crédito: "Novembro 2026" (o mesmo nome que o site e o script das faturas usam); acha pelo nome ou cria */
 function subpasta_(pasta, sp) {
   var it = pasta.getFolders();
-  while (it.hasNext()) { var f = it.next(); if (f.getName().indexOf(sp.prefixo) === 0) return f; }
+  var alvo = sp.nome.toLowerCase();
+  while (it.hasNext()) { var f = it.next(); if (f.getName().trim().toLowerCase() === alvo) return f; }
   return pasta.createFolder(sp.nome);
 }
 function limparPadrao_(ss) {
@@ -289,7 +290,8 @@ function montarTudo_(docs, cat, hoje) {
         chave: a.id + (m ? '_' + m : ''), nome: m ? a.nome.replace('{mes}', mesExt_(m)) : a.nome,
         pasta: a.pasta, planilha: a.planilha || '', abas: []
       };
-      if (a.subpastaMes && m) arq.subpasta = { prefixo: m, nome: m + ' ' + MES_CAP[+m.slice(5, 7) - 1] };
+      /* mesmo padrão das pastas que já existem e do script das faturas: "Novembro 2026" */
+      if (a.subpastaMes && m) arq.subpasta = { nome: MES_CAP[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4) };
       a.abas.forEach(function (ab) { arq.abas.push(ab.especial ? ESPECIAL[ab.especial](c2, ab) : montarAba_(c2, ab)); });
       out.push(arq);
     });
