@@ -458,11 +458,12 @@ const DRIVE_ROOT='1Vne9tQl8NuetZV7oOHWPQf1YlGx5pEzd';
 const DRIVE={age:'1Smgv4DVfD5ggO-oIHX9s3kcRk6sbQJgB',rel:'1YAlbc9fqx4SNpLhqXnBZ10hC6yYf5Qzr',sec:'1AzM9aLVRzTDj3F9VV9c0U8T4r1q-LdXa',fin:'1sVaoiivC9pbwpv1iUewIvTrRna1z38sS',dp:'1oHOA37caEBT_v9KqqIJ8PN5-zw30wtp0',fac:'1HqO514gfBTu23CChYJIm0HSGERrX32-0',sau:'15NWF6phkmEFlkXlopSGjtsOCaHTf1FmY',fam:'1AuOTadw6IAC1X2yObC6xVHuzxRfpNY2r',neg:'1lNtr4p9_5HHZQ4Ntv_EULcL4nkOYD7ze',brd:'1GVfA72arBTG9FlYXMov5iEIcns5m3g0i',via:'1mc3jMdVeO9xFA7X7vVlpYtTrZgVL6bpX',cad:'1j3QyS7T5KxOUQ9ZjgDG-0H1IPR0Xv9ll'};
 /* ícone de pasta do Financeiro: cada subcategoria (grupo do menu) abre a sua subpasta; Visão geral e Relatórios, a pasta principal */
 const DRIVE_FIN_SUB=[
-  {l:'Cronograma de pagamentos',id:'1CtbDX37o3QFYYv7obfev-dn2BcMfVwWk',tabs:['cronograma']},
+  {l:'Pagamentos',id:'1h8M_nH8dpv4lDHPURmd9xt2mMiH8c5f1',tabs:['contas','cronograma','solicitacoes']},
+  {l:'Cartões e assinaturas',id:'1LJ6HuVz7zIZH2oWd_Y8D8mWnCq_HG4-Y',tabs:['parcelas','assinaturas']},
+  {l:'Reembolsos',id:'1aFZFBXv8KGnErgy1HSwKWhqJjGADjbMx',tabs:['reemb-']},
   {l:'Fluxos de caixa e prestação de contas',id:'1USU8qivmfO4PbqWyK87tTXdlBYR5HaV1',tabs:['fdc-']},
-  {l:'Controles financeiros',id:'1RWOZKn4tN9RB25y-5PX-iQmKg2JfxM5r',tabs:['assinaturas','reemb-','pontos']},
-  {l:'Empréstimos e repasses',id:'1yIUxho193OkUDWbT88vreGg9EmxsR3rx',tabs:['emprestimos','repasses','rep-','parcelas']},
-  {l:'Solicitações de pagamentos',id:'1Wh1L4aDLKxGeExjTXu0Dn323hB4wyuPx',tabs:['solicitacoes']}];
+  {l:'Empréstimos e repasses',id:'1yIUxho193OkUDWbT88vreGg9EmxsR3rx',tabs:['emprestimos','repasses','rep-']},
+  {l:'Programas de pontos',id:'18iOqTQoTbgIyw8GdJPFRojN1QMypmZ7s',tabs:['pontos']}];
 function driveTarget(){
   const v=S.view;let rec=null,key=v;
   if(v==='dp'&&S.dpPerson)rec=personById(S.dpPerson);

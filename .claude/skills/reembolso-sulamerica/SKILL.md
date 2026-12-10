@@ -22,7 +22,7 @@ Origem: normalmente um cartão do Painel (tabela `painel_docs`, `path` = `tasks/
 - Leia cada anexo com `get_file_metadata` (o `contentSnippet` traz o texto/OCR) e identifique paciente, profissional, especialidade, data, valor. NF = nota fiscal; Recibo = recibo (ex.: Receita Saúde de psicólogo); Comprovante = Pix/transferência. Ligue comprovante a NF pelo valor, recebedor e data.
 - Arquivos iguais (mesmo tamanho, "- Copia") são duplicatas: fica um.
 - Nome: `<Paciente> - <Especialidade> - <NF | Recibo | Comprovante | Relatório médico | Pedido médico>.<ext>` (ex.: `Helena - Psiquiatria - NF.pdf`). Especialidade como área (Psiquiatria, Psicologia, Endocrinologia, Ginecologia…). Terapia: `Psicologia`. Duas NFs da mesma especialidade: acrescente o mês, ex.: `Fernando - Psicologia - NF (setembro).pdf`.
-- Destino: pasta **Reembolsos médicos** `14Im_DxVWwbyafptASawDXxSsifDx3ArF` (Central Executiva › 02 Financeiro › Controles financeiros). Procedimentos (ex.: DIU) vão numa subpasta própria (`Cristiana - DIU Mirena`).
+- Destino: pasta **Reembolsos médicos** `14Im_DxVWwbyafptASawDXxSsifDx3ArF` (Central Executiva › 02 Financeiro › Reembolsos). Procedimentos (ex.: DIU) vão numa subpasta própria (`Cristiana - DIU Mirena`).
 - Arquivos enviados pelo site não podem ser movidos/renomeados pelo conector: use `copy_file` com o novo nome e a pasta de destino. Depois troque os `attachments` do cartão pelas cópias (`{"id":"d<fileId>","url":"https://drive.google.com/file/d/<fileId>/view","kind":"drive","drive":true,"name","size","type","at"}`), registre no `history` do cartão e avise que os originais podem ser apagados no Drive.
 
 ## 2. Lançar no Painel (Financeiro › Reembolsos médicos) — logo ao organizar

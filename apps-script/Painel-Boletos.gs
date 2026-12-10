@@ -1,7 +1,7 @@
 /* =================== Boletos do e-mail administrativo → Google Drive (Apps Script) ===================
    Roda na conta administrativo@leticialyle.com (não na da Denise). A cada 15 minutos procura, na caixa de
    entrada dessa conta, e-mails de cobrança (boletos, faturas, notas fiscais) e salva os PDFs na pasta
-   02 Financeiro › Cronograma de pagamentos › Boletos › 00 Recebidos (a organizar), que a Denise compartilha
+   02 Financeiro › Pagamentos › Contas a pagar › Boletos › 00 Recebidos (a organizar), que a Denise compartilha
    com esta conta como Editor. Dali o Claude lê cada boleto, copia para Boletos/<centro de custo>/<mês do
    vencimento> e lança o valor no Painel (skill financeiro-pagamentos, seção 3).
 
