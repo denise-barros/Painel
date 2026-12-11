@@ -53,7 +53,7 @@ const NAV=[
   {id:'capa',l:'Capa'},
   {sep:true},
   {id:'sec',l:'Operação',mod:'modulos/secretariado.html?v=30'},
-  {id:'fin',l:'Financeiro',mod:'modulos/financeiro.html?v=533'},
+  {id:'fin',l:'Financeiro',mod:'modulos/financeiro.html?v=534'},
   {id:'dp',l:'DP',native:true},
   {id:'fac',l:'Facilities',native:true},
   {id:'sau',l:'Saúde',native:true},
@@ -249,7 +249,8 @@ function setView(el,html){
 const CP_INI='2026-11',CP_ABERTO_INI='2026-12',CP_BOL_DIAS=3;
 function capaContas(m){if(m<CP_INI)return[];const K={};S.fin.contas.forEach(k=>{K[k.id]=k;});const out=[];
   const days=r=>{const[y,mo]=m.split('-').map(Number),last=new Date(y,mo,0).getDate();if(r.period==='Semanal'){const wd=r.semana!=null&&r.semana!==''?+r.semana:2,o=[];for(let d=1;d<=last;d++)if(new Date(y,mo-1,d).getDay()===wd)o.push(d);return o;}const v=parseInt(r.venc);return[v?Math.min(v,last):0];};
-  const add=(r,k,d,o)=>{const bols=Array.isArray(k.boletos)&&k.boletos.some(b=>b&&b.url);out.push(Object.assign({r,k,d,date:d?dayIn(m,d):null,pago:!!k.pago},o,{bolFalta:!o.fat&&!k.pago&&!bols&&/boleto/i.test(o.forma||'')}));};
+  /* valor 0 digitado no mês = não houve (resolvida, sem boleto) — mesma regra de cpNh no Financeiro */
+  const add=(r,k,d,o)=>{const bols=Array.isArray(k.boletos)&&k.boletos.some(b=>b&&b.url),nh=k.valor!=null&&k.valor!==''&&+k.valor===0;out.push(Object.assign({r,k,d,date:d?dayIn(m,d):null,pago:!!k.pago||nh,nh},o,{bolFalta:!o.fat&&!k.pago&&!nh&&!bols&&/boleto/i.test(o.forma||'')}));};
   S.fin.cronograma.forEach(r=>{if(!r.despesa||!finExec(r.quem)||!cronoDue(r,m))return;const t=r.tipo||'Fixa';if(t==='Só controle'||t==='Sob demanda')return;
     days(r).forEach(d=>{const k=K[r.id+'_'+m+'_'+d]||{};add(r,k,d,{desc:r.despesa,quem:r.quem||'',forma:r.forma||'',valor:k.valor!=null&&k.valor!==''?+k.valor:+r.medio||0,fat:t==='Fatura de cartão'});});});
   S.fin.contas.forEach(k=>{if(k.mes!==m||!k.extra)return;const r=S.fin.cronograma.find(x=>x.id===k.cr)||{};if(!finExec(k.quem||r.quem))return;

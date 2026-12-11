@@ -43,8 +43,11 @@ function fatCardOf(r){if(!/^fatura\b/i.test(String(r.despesa||'')))return null;c
    antes disso, nos meses do próprio cronograma. Só controle não conta; sob demanda só quando lançada. */
 const FIN_CP_INI='2026-11';
 function finCpMes(r,ym){if(ym<FIN_CP_INI)return (r.meses||{})[ym]||{};const t=r.tipo||'Fixa';if(t==='Só controle')return{skip:true};
-  const K=(S.fin.contas||[]).filter(k=>k.cr===r.id&&k.mes===ym);if(t==='Sob demanda'&&!K.length)return{skip:true};
-  if(!K.length)return{};const all=K.every(k=>k.pago),vs=K.map(k=>k.valor).filter(v=>v!=null&&v!=='');
+  let K=(S.fin.contas||[]).filter(k=>k.cr===r.id&&k.mes===ym);if(t==='Sob demanda'&&!K.length)return{skip:true};
+  if(!K.length)return{};
+  /* valor 0 digitado sem pagamento = não houve no mês (11/12/2026) */
+  const nh=k=>k.valor!=null&&k.valor!==''&&+k.valor===0;if(K.every(nh))return{s:'Não se aplica'};K=K.filter(k=>!nh(k));
+  const all=K.every(k=>k.pago),vs=K.map(k=>k.valor).filter(v=>v!=null&&v!=='');
   return{s:all?'Pago':'',v:vs.length?vs.reduce((a,b)=>a+(+b||0),0):undefined};}
 function finCrono(ym,ex,t0){
   t0=t0||todayISO();
