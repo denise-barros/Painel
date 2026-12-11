@@ -363,6 +363,8 @@ function montarAba_(c, ab) {
 }
 
 /* ---------- abas calculadas: as mesmas contas da tela ---------- */
+/* valor 0 digitado sem pagamento = "Não houve neste mês" */
+function nh_(k) { return hasV_(k.valor) && +k.valor === 0; }
 var ESPECIAL = {
   /* Contas a pagar do mês: o mesmo que a aba Contas a pagar mostra (cpLines em modulos/financeiro.html) */
   contasMes: function (c, ab) {
@@ -377,13 +379,13 @@ var ESPECIAL = {
         var k = by[r.id + '_' + m + '_' + d] || {};
         out.push({ d: d, desc: r.despesa, quem: r.quem || '', orig: t === 'Fatura de cartão' ? 'Cartão de crédito' : t === 'Parcelado' ? 'Parcelada' : 'Fixa',
           forma: r.forma || '', chave: r.chave || '', valor: hasV_(k.valor) ? k.valor : ft != null ? ft : r.medio, est: !hasV_(k.valor) && ft == null,
-          pago: !!k.pago, dtpg: k.pago ? (k.dtpg || k.pagoEm) : '', comp: !!(k.comp && (k.comp.length || k.comp.url)) });
+          pago: !!k.pago, nh: nh_(k), dtpg: k.pago ? (k.dtpg || k.pagoEm) : '', comp: !!(k.comp && (k.comp.length || k.comp.url)) });
       });
     });
     K.filter(function (k) { return k.mes === m && k.extra; }).forEach(function (k) {
       var r = C.filter(function (x) { return x.id === k.cr; })[0] || {};
       out.push({ d: +k.dia || 0, desc: k.desc || r.despesa || 'Conta', quem: k.quem || r.quem || '', orig: 'Sob demanda', forma: k.forma || r.forma || '',
-        chave: r.chave || '', valor: k.valor, est: false, pago: !!k.pago, dtpg: k.pago ? (k.dtpg || k.pagoEm) : '', comp: !!(k.comp && (k.comp.length || k.comp.url)) });
+        chave: r.chave || '', valor: k.valor, est: false, pago: !!k.pago, nh: nh_(k), dtpg: k.pago ? (k.dtpg || k.pagoEm) : '', comp: !!(k.comp && (k.comp.length || k.comp.url)) });
     });
     (c.C['abas/solicitacoes/linhas'] || []).filter(function (s) { return s.status !== 'Cancelado' && String(s.venc || s.data || '').slice(0, 7) === m; }).forEach(function (s) {
       var dt = s.venc || s.data || '';
@@ -395,7 +397,7 @@ var ESPECIAL = {
     var linhas = out.map(function (x) {
       var v = numero_(x.valor); if (typeof v === 'number') { tot += v; if (x.pago) pg += v; }
       return [x.d ? dataLocal_(m + '-' + (x.d < 10 ? '0' : '') + x.d) : '', txt_(x.desc), x.quem, x.orig, x.forma, texto_(x.chave, c), v,
-        x.est ? 'Sim' : '', x.pago ? 'Sim' : '', data_(x.dtpg), x.comp ? 'Sim' : ''];
+        x.est ? 'Sim' : '', x.nh ? 'Não houve' : x.pago ? 'Sim' : '', data_(x.dtpg), x.comp ? 'Sim' : ''];
     });
     var n = linhas.length;
     linhas.push(['', 'Total do mês', '', '', '', '', r2_(tot), '', '', '', ''], ['', 'Já pago', '', '', '', '', r2_(pg), '', '', '', ''], ['', 'Falta pagar', '', '', '', '', r2_(tot - pg), '', '', '', '']);
