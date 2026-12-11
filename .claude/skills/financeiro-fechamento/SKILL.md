@@ -101,11 +101,14 @@ Para gravar um mês: leia a linha, troque só as chaves daquele mês em `m`, `it
   - `anexos`: o e-mail salvo e o PDF.
 - A tela tem uma linha por competência (definida em 09/12/2026), com as colunas Total das despesas, Metade a reembolsar, Comprovantes no PDF (por exemplo, 9 de 15) e as etapas Enviado ao Fernando, Ok do Fernando e Transferido. As etapas são marcadas com um ✓ clicável que grava a data. Clicar no mês abre embaixo as despesas (Descrição, Valor, Data do pagamento e Comprovante no PDF, com ✓ clicável) e os botões "+ Despesa", "Texto do e-mail" e "Ficha da competência". Os anos anteriores ficam recolhidos numa linha. "+ Nova competência" cria a linha de situação e as despesas de sempre em branco, e a parcela do celular avança sozinha.
 
-**Regra de competência** (corrigida pela Denise em 11/12/2026): na competência entram as despesas **pagas no próprio mês**. Só os funcionários e o aluguel entram pelo pagamento do mês seguinte.
+**Regra de competência** (revista com a Denise em 11/12/2026): vale a competência que o documento mostra, e não o mês do pagamento.
 - **Salários, extras, adiantamento (o vale do dia 20), vale-transporte, acompanhante terapêutico, professora e encargos (DAE):** entram no mês trabalhado. Exemplo: o salário pago em 05/12 entra na competência novembro. O fechamento mensal, ao contrário, usa o mês do pagamento.
-- **Aluguel e condomínio:** a competência é, em geral, o mês anterior ao vencimento. Exemplo: o boleto que vence em 10/12 é da competência novembro.
-- **Enel, Comgás e Claro:** entram no mês do pagamento, seja qual for a referência impressa. Exemplo: a Claro paga em 10/11 entra na competência novembro, e a paga em 08/12 entra em dezembro.
-- **Alimentação e itens de higiene pessoal:** é o total do cartão da Neiva (subcartão na fatura da Leticia) da fatura do mês seguinte. Exemplo: gastos de novembro, fatura que vence em dezembro, entram na competência novembro. Mesma lógica do cartão no fechamento.
+- **Aluguel e condomínio** (boleto da Rangel): a competência é o mês anterior ao vencimento. Exemplo: o boleto que vence em 10/12, mesmo pago em 08/12, é da competência novembro.
+- **Enel, Comgás e Claro (contas de consumo):** vale a competência impressa na conta. Se a conta diz novembro, é novembro; se diz dezembro, é dezembro. Normalmente é o mês vigente. Exemplo: a Claro com "Mês Referência Novembro/2026", que venceu em 10/12 e foi paga em 08/12, é da competência novembro.
+- **Cartão (alimentação e itens de higiene pessoal, e o celular):** os gastos de cartão do Luciano são só os do **cartão da Neiva** (subcartão na fatura da Leticia), da fatura do mês seguinte. Exemplo: gastos de novembro, fatura que vence em dezembro, entram na competência novembro. A parcela do celular do Luciano está nessa mesma fatura, provavelmente num cartão da Leticia, e segue a mesma regra.
+- **13º salário:** cada parcela entra na competência em que é paga (a 1ª parcela, paga em novembro, entra em novembro), uma linha por funcionária e por parcela.
+- **Encargos (DAE):** se a guia ainda não foi paga quando o levantamento é montado, a linha entra com o valor e a guia, sem comprovante.
+- **Não entram:** o condomínio do imóvel antigo (Auxiliadora Predial). O bolo de novembro/2026 ficou de fora por enquanto.
 - **Cuidados pessoais, Outros e remédios:** entram no mês da despesa. Em "Outros", a descrição vai entre parênteses, por exemplo "Outros (jogo de copos)".
 
 **Linhas, sempre nesta ordem e uma por comprovante:**
