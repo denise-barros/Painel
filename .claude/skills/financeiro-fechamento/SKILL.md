@@ -101,10 +101,10 @@ Para gravar um mês: leia a linha, troque só as chaves daquele mês em `m`, `it
   - `anexos`: o e-mail salvo e o PDF.
 - A tela tem uma linha por competência (definida em 09/12/2026), com as colunas Total das despesas, Metade a reembolsar, Comprovantes no PDF (por exemplo, 9 de 15) e as etapas Enviado ao Fernando, Ok do Fernando e Transferido. As etapas são marcadas com um ✓ clicável que grava a data. Clicar no mês abre embaixo as despesas (Descrição, Valor, Data do pagamento e Comprovante no PDF, com ✓ clicável) e os botões "+ Despesa", "Texto do e-mail" e "Ficha da competência". Os anos anteriores ficam recolhidos numa linha. "+ Nova competência" cria a linha de situação e as despesas de sempre em branco, e a parcela do celular avança sozinha.
 
-**Regra de competência:**
+**Regra de competência** (corrigida pela Denise em 11/12/2026): na competência entram as despesas **pagas no próprio mês**. Só os funcionários e o aluguel entram pelo pagamento do mês seguinte.
 - **Salários, extras, adiantamento (o vale do dia 20), vale-transporte, acompanhante terapêutico, professora e encargos (DAE):** entram no mês trabalhado. Exemplo: o salário pago em 05/12 entra na competência novembro. O fechamento mensal, ao contrário, usa o mês do pagamento.
 - **Aluguel e condomínio:** a competência é, em geral, o mês anterior ao vencimento. Exemplo: o boleto que vence em 10/12 é da competência novembro.
-- **Enel, Comgás e Claro:** a competência é normalmente o mês vigente da conta. Confira a referência impressa.
+- **Enel, Comgás e Claro:** entram no mês do pagamento, seja qual for a referência impressa. Exemplo: a Claro paga em 10/11 entra na competência novembro, e a paga em 08/12 entra em dezembro.
 - **Alimentação e itens de higiene pessoal:** é o total do cartão da Neiva (subcartão na fatura da Leticia) da fatura do mês seguinte. Exemplo: gastos de novembro, fatura que vence em dezembro, entram na competência novembro. Mesma lógica do cartão no fechamento.
 - **Cuidados pessoais, Outros e remédios:** entram no mês da despesa. Em "Outros", a descrição vai entre parênteses, por exemplo "Outros (jogo de copos)".
 
