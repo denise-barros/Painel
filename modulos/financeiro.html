@@ -1288,6 +1288,20 @@ function cpLines(m){const C=data.cronograma||[],K=data.contas||[],by={},out=[];K
   return out.sort((a,b)=>(a.d||99)-(b.d||99)||String(a.desc).localeCompare(String(b.desc),"pt"))}
 async function setRow(tid,id,obj){if(db){await track(colRef(tid).doc(id).set(obj));return}
   const L=(data[tid]=data[tid]||[]);const r=L.find(x=>x.id===id);if(r)Object.assign(r,obj);else L.push(Object.assign({id},obj));scheduleRender()}
+/* marcar/desmarcar pago numa linha do Contas a pagar. dt = data do pagamento (AAAA-MM-DD); sem dt usa hoje.
+   Pago e data andam juntos (Denise, 11/12/2026): informar a data marca pago; apagar a data desmarca. */
+function cpFind(key){const km=key.startsWith("sol:")?state.month:key.split("_").slice(-2)[0];return cpLines(/^\d{4}-\d{2}$/.test(km)?km:state.month).find(y=>y.key===key)}
+async function cpPago(key,on,dt){const hoje=dLoc(new Date().toISOString());
+  if(key.startsWith("sol:")){const s=(data.solicitacoes||[]).find(x=>x.id===key.slice(4));if(!s)return;
+    await updStamp("solicitacoes",s.id,on?{status:"Pago",dtpg:dt||hoje}:{status:"Pendente",dtpg:null});return}
+  const x=cpFind(key);if(!x)return;const p={pago:on};
+  if(on){p.pagoEm=new Date().toISOString();p.dtpg=dt||hoje;if(!hasV(x.k.valor)&&hasV(x.valor))p.valor=+x.valor}else p.dtpg=null;
+  await cpSave(key,p);
+  if(x.cr&&x.cr.reemb==="Sim"){const rid="cp-"+key,ex=(data["reemb-med"]||[]).find(r=>r.id===rid);
+    if(on&&!ex){const v=hasV(p.valor)?p.valor:hasV(x.k.valor)?+x.k.valor:hasV(x.valor)?+x.valor:null;
+      const tit=x.cr.titplano||(x.quem==="Leticia"?"Leticia":"Fernando");
+      await setRow("reemb-med",rid,{titular:tit,solicitante:tit,paciente:x.cr.paciente||x.quem||"",cat:"Consultas",descr:x.cr.esp||x.desc,data:hoje,valor:v,status:"Pendente",coment:"Lançado pelo Contas a pagar: "+x.desc+" ("+fmtMonth(state.month)+"). Falta a nota fiscal."+(x.cr.titplano?"":" Confira o titular do plano."),origem:"contas:"+key});toast("Pago. Lançado em Reembolsos médicos como pendente.")}
+    else if(!on&&ex&&(!ex.status||ex.status==="Pendente")){await delRow("reemb-med",rid);toast("Pagamento desmarcado. Saiu de Reembolsos médicos.")}}}
 async function cpSave(key,patch){const m=key.split("_").slice(-2)[0];const cur=(data.contas||[]).find(x=>x.id===key);
   if(cur)return updRow("contas",key,patch);const p=key.split("_"),d=p.pop(),mes=p.pop(),cr=p.join("_");return setRow("contas",key,Object.assign({cr,mes,dia:+d},patch))}
 function diaSel(k,dias,m){const cur=state[k]||"";if(cur&&!dias.includes(+cur))dias=dias.concat(+cur).sort((a,b)=>a-b);const mm=m?"/"+m.slice(5,7):"";
@@ -1473,7 +1487,7 @@ function cpHTML(tb,h){subscribe("faturas");const m=state.month,q=state.cpQuem||"
    if(P.length){h+=`<div class="tbl-h"><h3 class="neg">Em aberto de meses anteriores</h3><span class="cnt">${P.length} · ${fmtMoney(sum(P))}${P.some(x=>!hasV(x.valor))?" · há valor a informar":""}</span></div><div class="wrap"><table class="grid atb cp"><thead><tr><th>Descrição</th><th>Mês de referência</th>${todos?"<th>Centro de custo</th>":""}<th>Forma de pagamento</th><th>Valor</th><th>Pago</th></tr></thead><tbody>${P.map(x=>`<tr class="atr" data-open="cronograma|${x.cr.id}" tabindex="0"><td class="a-t"><b>${esc(x.desc)}</b></td><td class="neg"><b>${esc(fmtMonth(x.ref))}</b></td>${todos?`<td>${esc(x.quem)}</td>`:""}<td>${esc(x.forma||"–")}</td><td>${x.old?(hasV(x.valor)?fmtMoney(x.valor):'<span class="mut">informar na ficha</span>'):vin(x)}</td><td class="c">${ckB(false,x.old?`data-cpold="${esc(x.key.slice(4))}"`:`data-cpk="${esc(x.key)}"`,"Marcar como pago")}</td></tr>`).join("")}</tbody></table></div><div style="height:28px"></div>`}}
   h+=`<div class="tbl-h"><h3>Contas</h3><span class="cnt">${C.length} · ${C.filter(x=>x.pago).length} pagas</span></div>`;
   if(!rowsC.length)h+=`<div class="empty-big">${bq?"Nada corresponde à busca.":C.length?"Tudo pago neste mês.":"Nenhuma conta neste mês."}</div>`;
-  else h+=`<div class="wrap"><table class="grid atb cp"><thead><tr><th>Descrição</th><th>Origem</th>${todos?"<th>Centro de custo</th>":""}<th>Vencimento</th><th>Forma de pagamento</th><th>Pix ou conta bancária</th><th>Valor</th><th>Boleto</th><th>Comprovante</th><th>Data do pagamento</th><th>Pago</th></tr></thead><tbody>${rowsC.map(x=>`<tr class="atr ${x.pago?"done":""} ${x.fat?"cp-fat":""}" data-open="${x.sol?"solicitacoes|"+x.sol.id:x.cr&&x.cr.id?"cronograma|"+x.cr.id:""}" tabindex="0"><td class="a-t"><b>${esc(x.desc)}</b></td><td>${x.fat?'<span class="cp-fattag">Cartão de crédito</span>':esc(x.orig)}</td>${todos?`<td>${esc(x.quem)}</td>`:""}<td class="${late(x)?"neg":""}"><b>${dd(x)}</b></td><td>${esc(x.forma||"–")}</td><td>${cpPix(x)}</td><td>${x.sol?(hasV(x.valor)?fmtMoney(x.valor):"–"):vin(x)}</td><td class="c">${cpBolCell(x)}</td><td class="c">${ckB(x.comp,`data-cpc="${esc(x.key)}"`,x.comp?"Desmarcar comprovante":"Marcar comprovante recebido")}</td><td class="c">${x.pago?`<label class="cpd-w" title="Clique para mudar a data do pagamento"><span>${x.dtpg?esc(dm(x.dtpg)):'<span class="mut">informar</span>'}</span><input type="date" class="cpd" data-cpd="${esc(x.key)}" value="${esc(x.dtpg||"")}" aria-label="Data do pagamento de ${esc(x.desc)}"></label>`:'<span class="mut">–</span>'}</td><td class="c">${ckB(x.pago,`data-cpk="${esc(x.key)}"`,x.pago?"Desmarcar pago":"Marcar como pago")}</td></tr>`).join("")}</tbody></table></div>`;
+  else h+=`<div class="wrap"><table class="grid atb cp"><thead><tr><th>Descrição</th><th>Origem</th>${todos?"<th>Centro de custo</th>":""}<th>Vencimento</th><th>Forma de pagamento</th><th>Pix ou conta bancária</th><th>Valor</th><th>Boleto</th><th>Comprovante</th><th>Data do pagamento</th><th>Pago</th></tr></thead><tbody>${rowsC.map(x=>`<tr class="atr ${x.pago?"done":""} ${x.fat?"cp-fat":""}" data-open="${x.sol?"solicitacoes|"+x.sol.id:x.cr&&x.cr.id?"cronograma|"+x.cr.id:""}" tabindex="0"><td class="a-t"><b>${esc(x.desc)}</b></td><td>${x.fat?'<span class="cp-fattag">Cartão de crédito</span>':esc(x.orig)}</td>${todos?`<td>${esc(x.quem)}</td>`:""}<td class="${late(x)?"neg":""}"><b>${dd(x)}</b></td><td>${esc(x.forma||"–")}</td><td>${cpPix(x)}</td><td>${x.sol?(hasV(x.valor)?fmtMoney(x.valor):"–"):vin(x)}</td><td class="c">${cpBolCell(x)}</td><td class="c">${ckB(x.comp,`data-cpc="${esc(x.key)}"`,x.comp?"Desmarcar comprovante":"Marcar comprovante recebido")}</td><td class="c"><label class="cpd-w" title="${x.pago?"Clique para mudar a data do pagamento (apagar a data desmarca o pago)":"Informe a data do pagamento: a conta fica marcada como paga"}"><span>${x.pago&&x.dtpg?esc(dm(x.dtpg)):x.pago?'<span class="mut">informar</span>':'<span class="mut">–</span>'}</span><input type="date" class="cpd" data-cpd="${esc(x.key)}" value="${esc(x.pago?x.dtpg||"":"")}" aria-label="Data do pagamento de ${esc(x.desc)}"></label></td><td class="c">${ckB(x.pago,`data-cpk="${esc(x.key)}"`,x.pago?"Desmarcar pago":"Marcar como pago")}</td></tr>`).join("")}</tbody></table></div>`;
   return h+`<div class="foot"><span>Valores em cinza são o valor médio cadastrado; digite o valor real quando souber</span></div></section>`}
 /* ---------- Boleto de cada conta do mês (pedido da Denise, 08/12/2026) ----------
    O PDF vai para o Drive em Pagamentos › Contas a pagar › Boletos/<centro de custo>/<AAAA-MM Mês> e o link fica
@@ -1507,25 +1521,21 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
     if(!confirm("Retirar o boleto “"+(b0.name||"boleto")+"” desta conta?\nO arquivo continua no Drive."))return;await cpSave(key,{boletos:L.filter((_,j)=>j!==+i)});toast("Boleto retirado da conta.");return}
   if(d.cpold){const[id,k]=d.cpold.split("|");const r=(data.cronograma||[]).find(x=>x.id===id);if(!r)return;const x=(r.meses||{})[k]||{};await updStamp("cronograma",id,{meses:{[k]:{s:"Pago",v:hasV(x.v)?x.v:(hasV(r.medio)?+r.medio:null)}}});toast("Pago: "+r.despesa+" de "+fmtMonth(k));return}
   if(d.crk){const r=(data.cronograma||[]).find(x=>x.id===d.crk);if(r)await updRow("cronograma",r.id,{criancas:r.criancas==="Sim"?"Não":"Sim"});return}
-  if(d.cpk||d.cpc){const key=d.cpk||d.cpc,fld=d.cpk?"pago":"comp";
-    if(key.startsWith("sol:")){const s=(data.solicitacoes||[]).find(x=>x.id===key.slice(4));if(!s)return;
-      if(fld==="pago")await updStamp("solicitacoes",s.id,s.status==="Pago"?{status:"Pendente"}:{status:"Pago",dtpg:dLoc(new Date().toISOString())});else await updRow("solicitacoes",s.id,{compOk:!solHas(s,"comp")});return}
-    const km=key.split("_").slice(-2)[0],x=cpLines(/^\d{4}-\d{2}$/.test(km)?km:state.month).find(y=>y.key===key);if(!x)return;const on=!x[fld];const p={[fld]:on};
-    if(fld==="pago"){if(!on)p.dtpg=null;if(on){p.pagoEm=new Date().toISOString();p.dtpg=dLoc(p.pagoEm);if(!hasV(x.k.valor)&&hasV(x.valor))p.valor=+x.valor}}
-    await cpSave(key,p);
-    if(fld==="pago"&&x.cr&&x.cr.reemb==="Sim"){const rid="cp-"+key,ex=(data["reemb-med"]||[]).find(r=>r.id===rid);
-      if(on&&!ex){const v=hasV(p.valor)?p.valor:hasV(x.k.valor)?+x.k.valor:hasV(x.valor)?+x.valor:null;
-        const tit=x.cr.titplano||(x.quem==="Leticia"?"Leticia":"Fernando");
-        await setRow("reemb-med",rid,{titular:tit,solicitante:tit,paciente:x.cr.paciente||x.quem||"",cat:"Consultas",descr:x.cr.esp||x.desc,data:new Date().toISOString().slice(0,10),valor:v,status:"Pendente",coment:"Lançado pelo Contas a pagar: "+x.desc+" ("+fmtMonth(state.month)+"). Falta a nota fiscal."+(x.cr.titplano?"":" Confira o titular do plano."),origem:"contas:"+key});toast("Pago. Lançado em Reembolsos médicos como pendente.")}
-      else if(!on&&ex&&(!ex.status||ex.status==="Pendente")){await delRow("reemb-med",rid);toast("Pagamento desmarcado. Saiu de Reembolsos médicos.")}}
-    return}
+  if(d.cpk||d.cpc){const key=d.cpk||d.cpc;
+    if(d.cpk){const x=cpFind(key);if(x)await cpPago(key,!x.pago,null);return}
+    if(key.startsWith("sol:")){const s=(data.solicitacoes||[]).find(x=>x.id===key.slice(4));if(s)await updRow("solicitacoes",s.id,{compOk:!solHas(s,"comp")});return}
+    const x=cpFind(key);if(x)await cpSave(key,{comp:!x.comp});return}
   if(d.cpadd!==undefined){const rid=document.getElementById("cpa-r").value,dia=parseInt(document.getElementById("cpa-d").value),v=parseNum(document.getElementById("cpa-v").value);
     if(!rid||!dia){toast("Informe a conta e o dia.");return}const r=(data.cronograma||[]).find(x=>x.id===rid)||{};
     const key=cpKey(rid,state.month,dia);await setRow("contas",key,{cr:rid,mes:state.month,dia,extra:true,quem:r.quem||"",desc:r.despesa||"",forma:r.forma||"",valor:v==null?null:v});return}
   }catch(err){console.warn(err);toast("Não foi possível salvar.")}},true);
 document.addEventListener("change",e=>{const t=e.target;if(!t.matches||!t.matches("[data-diasel]"))return;state[t.dataset.diasel]=t.value;render()});
 document.addEventListener("change",async e=>{const t=e.target;if(t.matches&&t.matches("[data-evdconv]")){const v=parseNum(t.value);try{await updRow("rep-evandro",t.dataset.evdconv,{conv:v==null?null:v});toast("Reembolso do convênio salvo")}catch(err){toast("Não foi possível salvar.")}return}
-  if(t.matches&&t.matches("[data-cpd]")){const k=t.dataset.cpd,v=t.value||null;try{if(k.startsWith("sol:"))await updRow("solicitacoes",k.slice(4),{dtpg:v});else await cpSave(k,{dtpg:v});toast("Data do pagamento salva")}catch(err){console.warn(err);toast("Não foi possível salvar.")}return}
+  if(t.matches&&t.matches("[data-cpd]")){const k=t.dataset.cpd,v=t.value||null,x=cpFind(k);try{
+    if(x&&!x.pago&&v){await cpPago(k,true,v);toast("Pago em "+dm(v))}
+    else if(x&&x.pago&&!v){await cpPago(k,false);toast("Data apagada: a conta voltou para a pagar")}
+    else if(v){if(k.startsWith("sol:"))await updRow("solicitacoes",k.slice(4),{dtpg:v});else await cpSave(k,{dtpg:v});toast("Data do pagamento salva")}
+  }catch(err){console.warn(err);toast("Não foi possível salvar.")}return}
   if(!t.matches||!t.matches("[data-cpv]"))return;const v=parseNum(t.value);
   try{await cpSave(t.dataset.cpv,{valor:v==null?null:v});const rm=(data["reemb-med"]||[]).find(r=>r.id==="cp-"+t.dataset.cpv);if(rm&&(!rm.status||rm.status==="Pendente"))await updRow("reemb-med",rm.id,{valor:v==null?null:v})}catch(err){console.warn(err);toast("Não foi possível salvar.")}});
 

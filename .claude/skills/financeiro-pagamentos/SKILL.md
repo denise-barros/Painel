@@ -9,10 +9,13 @@ Leia antes a skill `painel-dados` (acesso ao banco, anexos, regras). Abas no sit
 
 ## 0. Como o processo funciona (definido pela Denise em 08/12/2026)
 
-- **Quem paga é a Tatiana**, a partir de uma lista. Ela **não usa o Painel** por enquanto: a Denise repassa os dados. Hoje a Tatiana não marca o que pagou; o Painel existe para fechar esse ciclo: **boleto/valor chega → pronto para pagar → Tatiana paga → comprovante volta → Claude marca pago**.
-- **Contas a pagar começou a ser usado agora** (dez/2026). Os "atrasados" de antes não são atraso real: não cobre nem liste como pendência o que é anterior ao início do uso, a não ser que a Denise peça.
-- A Denise **não** anexa comprovantes em Contas a pagar. Quem marca pago é o Claude, a partir da pasta de comprovantes (seção 4).
-- **Rotina semanal** (Denise e Claude, depois a Tatiana sozinha): **segunda** — lista do que vence na semana (seção 2), para conferir com a Tatiana; **sexta** — conferência dos comprovantes da semana (seção 4): tudo foi pago?
+- **Quem paga é a Tatiana**, direto pelo Painel (acesso ao Painel inteiro, desde 11/12/2026). Fluxo: **boleto chega → Claude organiza e lança valor e boleto → Tatiana paga, informa a data do pagamento no Painel e salva o comprovante na pasta → Claude confere e marca o comprovante**.
+- **Regra de toda linha**: boleto (quando houver), data do pagamento, pago e comprovante.
+- **Pago e data andam juntos** (Denise, 11/12/2026): na coluna Data do pagamento, informar a data marca a conta como paga; apagar a data desmarca. Clicar no Pago marca com a data de hoje. Quem informa a data é a Tatiana.
+- **Claude** continua buscando e organizando os boletos (seção 3) e faz a **conferência** (seção 4): a data informada pela Tatiana bate com a do comprovante? Valor e favorecido batem? Foi pago depois do vencimento do boleto? Só então marca **Comprovante** (`comp: true`) e anexa o comprovante. O que não bate vai para a Denise.
+- **Não há mais lista da segunda nem conferência da sexta** com a Denise (as planilhas "Pagamentos da semana" de dez/2026 foram as últimas).
+- **Contas a pagar começou a ser usado em dez/2026.** Os "atrasados" de antes não são atraso real: não cobre nem liste como pendência o que é anterior ao início do uso, a não ser que a Denise peça.
+- A Denise **não** anexa comprovantes em Contas a pagar.
 
 ## 1. Como as três abas se ligam
 
@@ -58,8 +61,8 @@ Pasta: Pagamentos › Contas a pagar › **Comprovantes de pagamento** (`1UhhhWb
 
 - A Tatiana salva os comprovantes direto na pasta do centro e do mês, com qualquer nome, diária ou semanalmente. **Crie a pasta do mês seguinte** em todos os centros sempre que estiver no fim do mês (a partir do dia 20) e ela ainda não existir; padrão `AAAA-MM Mês` (ex.: `2027-02 Fevereiro`).
 - Arquivos que ela sobe **não podem ser movidos nem renomeados** pelo conector. Não copie: leia e registre no lugar.
-- Conferência: leia cada comprovante novo (valor, favorecido, data), ache a linha de Contas a pagar ou a solicitação correspondente e grave `pago: true`, `pagoEm` e `dtpg` (data do comprovante), `valor` (o pago) e `comp: true`. Solicitação: `status: "Pago"`, `dtpg`, anexo.
-- Relatório da conferência: **pago e conferido**; **pago sem estar na lista**; **na lista e sem comprovante** (vencido); **valor diferente** do lançado. Comprovante na pasta de centro errado: avise, não mexa.
+- Conferência: leia cada comprovante novo (valor, favorecido, data), ache a linha de Contas a pagar ou a solicitação correspondente. **Confira a `dtpg` que a Tatiana informou contra a data do comprovante** (diferente: corrija para a do comprovante e avise a Denise) e compare com o vencimento do boleto (pago depois do vencimento: avise). Linha ainda sem pago/data: grave `pago: true`, `pagoEm`, `dtpg` (data do comprovante) e avise que a Tatiana não marcou. Depois grave `valor` (o pago, se diferente: avise), `comp: true` e o comprovante em `anexos` (formato da seção 3, com o id do arquivo da pasta de comprovantes). Solicitação: `status: "Pago"`, `dtpg`, `compOk: true`, anexo.
+- Relatório da conferência: **pago e conferido**; **data diferente** da do comprovante; **pago depois do vencimento**; **marcado pago e sem comprovante na pasta** (há mais de 1 dia: cobrar a Tatiana); **comprovante sem linha** (pago sem estar no Painel); **vencido sem pagamento**; **valor diferente** do lançado. Comprovante na pasta de centro errado: avise, não mexa.
 - **Efeito que o site faz sozinho e você precisa repetir**: se a conta tem `reemb: "Sim"`, crie em Reembolsos médicos a linha `abas/reemb-med/linhas/cp-<id da linha de contas>` com `titular` = `titplano` (ou Leticia/Fernando pelo `quem`), `solicitante` = o mesmo, `paciente` (do cadastro ou `quem`), `cat: "Consultas"`, `descr` = `esp` ou a despesa, `data` = hoje, `valor`, `status: "Pendente"`, `coment: "Lançado pelo Contas a pagar: <despesa> (<mês>). Falta a nota fiscal."`, `origem: "contas:<id>"`. Depois o fluxo segue pela skill `reembolso-sulamerica`.
 - Se a conta tem `fdc`, o valor pago entra sozinho na prestação de contas (skill `financeiro-fechamento`): não lance de novo na matriz.
 
@@ -97,5 +100,5 @@ Etapas que o site mostra:
 ## 9. Pendências deste processo
 
 - Script `apps-script/Painel-Boletos.gs` na conta administrativo@leticialyle.com: escrito em 08/12/2026; falta compartilhar a pasta com essa conta, instalar e autorizar.
-- Coluna "Boleto" em Contas a pagar (a estudar) e lista semanal da Tatiana gerada pelo Painel.
+- Conferência diária dos comprovantes como tarefa agendada (a combinar com a Denise).
 - Ligação Solicitações ↔ Operação (seção 5).
