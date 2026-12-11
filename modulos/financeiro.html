@@ -1767,7 +1767,8 @@ function matrixHTML(tab){
   return h+`</tbody></table></div><div class="foot"><span>${rows.length} categoria${rows.length===1?"":"s"} em ${y}</span><span class="mst-leg"><i class="mst ok"></i>Pago <i class="mst ok nc"></i>Pago sem comprovante <i class="mst pend"></i>A pagar <i class="mst"></i>Sem status · clique no ponto para marcar, no valor para editar</span></div>`;
 }
 /* ---------- FDC: valor da célula = lançamentos manuais + contas pagas no Contas a pagar ligadas à linha ---------- */
-const FDC_PES={"fdc-fernando":"Fernando","fdc-luciano":"Luciano"};
+/* Leticia e Camburi também puxam as contas pagas no Contas a pagar (11/12/2026) */
+const FDC_PES={"fdc-fernando":"Fernando","fdc-luciano":"Luciano","fdc-leticia":"Leticia","fdc-camburi":"Camburi"};
 const fdcLbl=(tid,r)=>FDC_PES[tid]+" · "+String(r.cat||"").trim();
 function fdcLinhas(){const y=new Date().getFullYear(),o=[];Object.keys(FDC_PES).forEach(tid=>(data[tid]||[]).filter(r=>+r.ano===y||+r.ano===state.year).sort((a,b)=>String(a.grupo).localeCompare(String(b.grupo))||(a.ordem||0)-(b.ordem||0)).forEach(r=>{const l=fdcLbl(tid,r);if(r.link!=="fdc-luciano"&&!o.includes(l))o.push(l)}));return o}
 let fdcMemo={};
@@ -1788,7 +1789,7 @@ function fdcVal(tid,r,i,y){y=y||state.year;
   const auto=FDC_PES[tid]?fdcAuto(tid,r,i,y):[],parts=man.concat(auto.map(a=>a.v)),tot=parts.length?Math.round(parts.reduce((a,b)=>a+b,0)*100)/100:null;
   const nm=(r.nt||{})[i]||"",note=[nm,auto.map(a=>a.d).join("\n")].filter(Boolean).join("\n");return{total:tot,parts,auto,man,note}}
 const fdcFormula=q=>q.parts.length>1?"="+q.parts.map((v,j)=>(j&&v>=0?"+":"")+String(v)).join(""):null;
-const FDC_COPY={"fdc-fernando":1,"fdc-luciano":1};
+const FDC_COPY={"fdc-fernando":1,"fdc-luciano":1,"fdc-leticia":1,"fdc-camburi":1};
 const brN=v=>String(Math.round(v*100)/100).replace(".",",");
 function fdcCell(tid,r,i){const q=fdcVal(tid,r,i);if(q.total==null)return "";const f=fdcFormula(q);return f&&!q.link?f.replace(/\./g,","):brN(q.total)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}ta.remove();return ok}}
