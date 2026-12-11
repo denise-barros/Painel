@@ -57,6 +57,8 @@ Pasta: Pagamentos › Contas a pagar › **Boletos** (`1Fa8Hkj3ssut0JyX1fwPKCKey
 
 ## 4. Comprovantes e conferência (marcar pago)
 
+**Tarefa agendada** (11/12/2026): "Financeiro: boletos e conferência de comprovantes (de hora em hora)", dias úteis das 8h às 19h, faz a seção 3 (boletos de `00 Recebidos`) e esta seção sozinha e manda o resumo por e-mail para a Denise (só quando há novidade; as pendências de "sem comprovante" e "vencido sem pagamento" vão só na execução das 8h). Quando a conferência for feita aqui na conversa, siga as mesmas regras.
+
 Pasta: Pagamentos › Contas a pagar › **Comprovantes de pagamento** (`1UhhhWb53DWXtg2PT5Y8tA6zbfGRBsNHU`) › `<Centro>` › `<AAAA-MM Mês>`. Centros: Leticia `1rP27Lq_P62G-pxb7pMMJff1IvqjfYEzG`, Fernando `1Kif3Y3bpXzzHx40-tKGiGGT5eco4RzNT`, Luciano `1w9PQrLPiwkTzgM3RWhOl4Z4LUJpvcfEr`, Camburi `1X1T_rZNpdlKSr9mb9xY0CvnXw0qhgrOv`, Mindset `1fbjDEi7cdJ69Q5nv6IIzmrb4KJ3_Z3zA`. Pastas de dez/2026 e jan/2027 criadas em 08/12/2026.
 
 - A Tatiana salva os comprovantes direto na pasta do centro e do mês, com qualquer nome, diária ou semanalmente. **Crie a pasta do mês seguinte** em todos os centros sempre que estiver no fim do mês (a partir do dia 20) e ela ainda não existir; padrão `AAAA-MM Mês` (ex.: `2027-02 Fevereiro`).
@@ -100,5 +102,4 @@ Etapas que o site mostra:
 ## 9. Pendências deste processo
 
 - Script `apps-script/Painel-Boletos.gs` na conta administrativo@leticialyle.com: escrito em 08/12/2026; falta compartilhar a pasta com essa conta, instalar e autorizar.
-- Conferência diária dos comprovantes como tarefa agendada (a combinar com a Denise).
 - Ligação Solicitações ↔ Operação (seção 5).
