@@ -187,7 +187,37 @@ function escreverAba_(ss, ab) {
     (ab.negrito || []).forEach(function (i) { sh.getRange(i + 2, 1, 1, nc).setFontWeight('bold'); });
   }
   if (sh.getFrozenRows() < 1) sh.setFrozenRows(1);
-  if (nova) { try { sh.autoResizeColumns(1, nc); } catch (e) {} }
+  try { padrao_(ss, sh, ab, nc, nl); } catch (e) { Logger.log('Padrão visual de "%s": %s', ab.nome, e.message); }
+}
+/* Padrão visual das planilhas exportadas (o mesmo das tabelas do Painel): cabeçalho verde com texto branco,
+   linhas zebradas, filtro no cabeçalho, conteúdo centralizado e a 1ª coluna (a descrição) à esquerda.
+   É só formatação, feita no lugar: o arquivo, o link e as outras abas não mudam. A largura das colunas é
+   ajustada uma vez por aba (depois fica como você deixar). */
+var COR_CAB = '#3F6B55', COR_ZEBRA = '#F3F6F4';
+function padrao_(ss, sh, ab, nc, nl) {
+  var cab = sh.getRange(1, 1, 1, nc);
+  cab.setBackground(COR_CAB).setFontColor('#FFFFFF').setFontWeight('bold').setVerticalAlignment('middle').setHorizontalAlignment('center').setWrap(true);
+  sh.getRange(1, 1).setHorizontalAlignment('left');
+  sh.setRowHeight(1, 34);
+  sh.setTabColor(COR_CAB);
+  sh.getBandings().forEach(function (b) { b.remove(); });
+  var f = sh.getFilter(); if (f) f.remove();
+  if (nl) {
+    var corpo = sh.getRange(2, 1, nl, nc);
+    corpo.setVerticalAlignment('top').setHorizontalAlignment('center').setFontColor('#1E2D26');
+    sh.getRange(2, 1, nl, 1).setHorizontalAlignment('left');
+    sh.getRange(1, 1, nl + 1, nc).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, true, false)
+      .setHeaderRowColor(COR_CAB).setFirstRowColor('#FFFFFF').setSecondRowColor(COR_ZEBRA);
+    sh.getRange(1, 1, nl + 1, nc).createFilter();
+  }
+  cab.setFontColor('#FFFFFF');
+  sh.getRange(1, 1).setNote('Atualizada pelo Painel em ' + Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'dd/MM/yyyy HH:mm') + '. Esta aba é reescrita todo dia: anote em outra aba.');
+  var props = PropertiesService.getScriptProperties(), k = 'LARG_' + ss.getId().slice(0, 20) + '_' + ab.nome;
+  if (!props.getProperty(k)) {
+    sh.autoResizeColumns(1, nc);
+    for (var j = 1; j <= nc; j++) { var w = sh.getColumnWidth(j); sh.setColumnWidth(j, Math.max(90, Math.min(w + 16, 320))); }
+    props.setProperty(k, '1');
+  }
 }
 function registrar_(linhas) {
   if (!linhas.length) return;
