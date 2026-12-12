@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "geradoEm": "2026-12-10T15:09:57.829Z",
+ "geradoEm": "2026-12-12T01:38:25.241Z",
  "executivos": {
   "fernando": "Fernando",
   "leticia": "Leticia",
@@ -68,6 +68,11 @@
       {
        "k": "fdc",
        "l": "Linha do FDC (prestação de contas)",
+       "t": "text"
+      },
+      {
+       "k": "fdc2",
+       "l": "Também entra no fluxo (2ª linha)",
        "t": "text"
       },
       {
