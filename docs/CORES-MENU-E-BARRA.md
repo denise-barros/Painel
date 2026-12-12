@@ -1,7 +1,7 @@
 # Cores do menu lateral, do Kanban e da barra de cima
 
 Registro para poder voltar a uma versão anterior se a Denise mudar de ideia.
-**Versão em uso: tom B ajustado `#F2F6F0` (desde 12/12/2026), o tom B com um pouquinho mais de verde.** Tudo vale só para o tema claro; o tema escuro não mudou.
+**Versão em uso (desde 12/12/2026): tom B `#F4F7F2` nos menus laterais, no Financeiro e no filtro e botões redondos da barra de cima; tom A `#EFF4ED` nas colunas do Kanban.** No Kanban o tom B ficava branco demais e cansava a leitura, porque os cartões também são brancos. Tudo vale só para o tema claro; o tema escuro não mudou.
 
 ## As três versões
 
@@ -17,11 +17,11 @@ Registro para poder voltar a uma versão anterior se a Denise mudar de ideia.
 
 O que não mudou: o verde do fundo da página (`#E1E9DF`), a seleção dos menus em rosa-claro (`#FBE1EA` com texto `#B0305E`), o rosa do "Todos" e do "+" (`#DB4479`) e o tema escuro.
 
-## Tom B ajustado (em uso desde 12/12/2026)
+## Tom B ajustado (testado em 12/12/2026 e desfeito)
 
-O tom B com um pouquinho mais de verde, entre o B e o A. Troca só as cores abaixo; o resto da tabela do tom B continua igual.
+O tom B com um pouquinho mais de verde, entre o B e o A. Ficou no ar pouco tempo (#367) e foi desfeito no #368: os menus e a barra de cima voltaram ao tom B, e o Kanban passou para o tom A.
 
-| Onde | Tom B | **Tom B ajustado (em uso)** |
+| Onde | Tom B | Tom B ajustado (desfeito) |
 |---|---|---|
 | Fundo dos menus laterais, colunas do Kanban, filtro e botões redondos da barra de cima | `#F4F7F2` | `#F2F6F0` |
 | Borda dos menus laterais e das colunas do Kanban | `#E6EDE3` | `#E4ECE1` |
@@ -50,7 +50,8 @@ Os títulos das páginas com menu lateral (DP, Facilities, Saúde, Rotina e Fam�
 | #365 | Este registro |
 | #366 | Troca para o tom B e títulos das páginas 12px mais baixos |
 | #367 | Tom B ajustado, com um pouquinho mais de verde |
+| #368 | Volta ao tom B nos menus e na barra de cima; Kanban no tom A |
 
 ## Como voltar atrás
 
-Pedir ao Claude, por exemplo: "volte para o tom A", "volte para o tom B sem o ajuste", "volte as cores para a versão original" ou "volte os títulos para a posição anterior" (docs/CORES-MENU-E-BARRA.md). Dá para voltar tudo ou só uma parte. Lembrar de aumentar o `?v=` de `app.css` no `index.html` e dos módulos em `js/00-nucleo.js`, para o navegador buscar os arquivos novos.
+Pedir ao Claude, por exemplo: "volte para o tom A", "volte o Kanban para o tom B", "volte para o tom B ajustado", "volte as cores para a versão original" ou "volte os títulos para a posição anterior" (docs/CORES-MENU-E-BARRA.md). Dá para voltar tudo ou só uma parte. Lembrar de aumentar o `?v=` de `app.css` no `index.html` e dos módulos em `js/00-nucleo.js`, para o navegador buscar os arquivos novos.

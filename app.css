@@ -13,7 +13,7 @@
   --r:16px; --pill:999px;
   --surface-2:#F1F5EF;
   --slate-2:#F1F5EF;
-  --bar:transparent; --bar-line:transparent; --nav-bg:#CBDAC6; --nav-line:#CBDAC6; --nav-ink:#526159; --nav-on:#DB4479; --nav-on-ink:#FFFFFF; --mark:#DB4479; --mark-ink:#FFFFFF; --gexec-line:#D6E0D2; --gexec-bg:#F2F6F0; --gexec-ink:#526159; --new-bg:#DB4479; --new-ink:#FFFFFF;
+  --bar:transparent; --bar-line:transparent; --nav-bg:#CBDAC6; --nav-line:#CBDAC6; --nav-ink:#526159; --nav-on:#DB4479; --nav-on-ink:#FFFFFF; --mark:#DB4479; --mark-ink:#FFFFFF; --gexec-line:#D6E0D2; --gexec-bg:#F4F7F2; --gexec-ink:#526159; --new-bg:#DB4479; --new-ink:#FFFFFF;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bar:var(--surface);--bar-line:var(--line);--nav-bg:var(--sunk);--nav-line:var(--line);--nav-ink:var(--muted);--nav-on:var(--ink);--nav-on-ink:var(--surface);--mark:var(--ink);--mark-ink:var(--surface);--gexec-line:var(--line-strong);--gexec-bg:var(--surface);--gexec-ink:var(--muted);--new-bg:var(--accent);--new-ink:var(--on-accent);
   --bg:#11141a; --surface:#1a1e26; --sunk:#20252f; --line:#272d38; --line-strong:#2f3644;
@@ -1063,13 +1063,13 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 .fields .nt-solck{grid-column:2/-1;display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-top:-4px}.fields .nt-solck input{width:auto!important;flex:none;margin:0}.fields .nt-solck label{width:auto;white-space:nowrap}.nt-solck[hidden]{display:none}.nt-solck label{margin:0!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:500!important;color:var(--ink)!important;cursor:pointer}
 
 /* menus laterais: fundo verdinho sutil no tema claro (definido em 11/12/2026) */
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--menu-bg:#F2F6F0;--menu-line:#E4ECE1;--menu-chip:#FFFFFF;--menu-hover:rgba(255,255,255,.6)}}
-:root[data-theme="light"]{--menu-bg:#F2F6F0;--menu-line:#E4ECE1;--menu-chip:#FFFFFF;--menu-hover:rgba(255,255,255,.6)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--menu-bg:#F4F7F2;--menu-line:#E6EDE3;--menu-chip:#FFFFFF;--menu-hover:rgba(255,255,255,.6)}}
+:root[data-theme="light"]{--menu-bg:#F4F7F2;--menu-line:#E6EDE3;--menu-chip:#FFFFFF;--menu-hover:rgba(255,255,255,.6)}
 #views .neg-menu{background:var(--menu-bg,var(--surface));border-color:var(--menu-line,var(--line))}
 #views .neg-menu .nm-chip{background:var(--menu-chip,#EDF2EE)}
 #views .neg-menu .nm-item:not(.on):hover{background:var(--menu-hover,var(--sunk))}
 /* filtro de executivo e botões redondos da barra de cima no mesmo verdinho dos menus, no tema claro (definido em 12/12/2026) */
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .bar-r .search input:not(:focus),:root:not([data-theme="dark"]) .bar-r .drive-link:not(:hover):not(:focus-visible){background:#F2F6F0;border-color:#D6E0D2}}
-:root[data-theme="light"] .bar-r .search input:not(:focus),:root[data-theme="light"] .bar-r .drive-link:not(:hover):not(:focus-visible){background:#F2F6F0;border-color:#D6E0D2}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .bar-r .search input:not(:focus),:root:not([data-theme="dark"]) .bar-r .drive-link:not(:hover):not(:focus-visible){background:#F4F7F2;border-color:#D6E0D2}}
+:root[data-theme="light"] .bar-r .search input:not(:focus),:root[data-theme="light"] .bar-r .drive-link:not(:hover):not(:focus-visible){background:#F4F7F2;border-color:#D6E0D2}
 /* título das páginas no meio do espaço entre a barra de cima e os indicadores (definido em 12/12/2026): desce 12px e o espaço de baixo diminui 12px, o resto da tela não se mexe */
 @media (min-width:881px){.plan-hero{padding-top:12px}.plan-hero h2:last-child{margin-bottom:calc(1.45 * 12px - 8px)}.plan-hero p:empty{min-height:calc(1.45em - 12px)}}
