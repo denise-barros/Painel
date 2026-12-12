@@ -1080,5 +1080,5 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) :is(.view>.wrap,.side-main)>.seg{background-color:#F4F7F2;border-color:#D6E0D2}}
 :root[data-theme="light"] :is(.view>.wrap,.side-main)>.seg{background-color:#F4F7F2;border-color:#D6E0D2}
 
-/* menus laterais sem a legenda embaixo do nome (definido em 12/12/2026) */
-.neg-menu .nm-head small{display:none}
+/* menus laterais sem a legenda embaixo do nome, menos DP e Facilities (definido em 12/12/2026) */
+.neg-menu:not([aria-label="Departamento pessoal"]):not([aria-label="Facilities"]) .nm-head small{display:none}
