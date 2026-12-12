@@ -58,10 +58,6 @@ Pedir ao Claude, por exemplo: "volte para o tom A", "volte o Kanban para o tom B
 
 ## Fonte dos títulos (12/12/2026)
 
-- **Antes:** Sora (peso 600), carregada do Google Fonts.
-- **Testada e desfeita:** Urbanist (PR #369).
-- **Testada e desfeita:** Outfit (PR #370).
-- **Testada e desfeita:** Bricolage Grotesque (PR #371).
-- **Em teste agora:** Manrope (peso 600), no lugar da Sora em `--f-display` (`app.css`, `modulos/secretariado.html`), `--font-display` (`modulos/financeiro.html`), nos links do Google Fonts desses três arquivos e no cartão de entrada (`js/claude-shim.js`).
-- Os PDFs dos Relatórios continuam com a Sora (arquivo `fonts/Sora_600SemiBold.ttf`).
-- **Para voltar:** trocar `Manrope` por `Sora` nesses lugares e subir as versões (`?v=`) em `index.html` e `js/00-nucleo.js`.
+- **Em uso:** Sora (peso 600), carregada do Google Fonts. Fica em `--f-display` (`app.css`, `modulos/secretariado.html`), `--font-display` (`modulos/financeiro.html`), nos links do Google Fonts desses três arquivos e no cartão de entrada (`js/claude-shim.js`). Os PDFs dos Relatórios usam o arquivo `fonts/Sora_600SemiBold.ttf`.
+- **Testadas e desfeitas no mesmo dia:** Urbanist (PR #369), Outfit (PR #370), Bricolage Grotesque (PR #371) e Manrope (PR #372). A Sora voltou no PR #373 e ficou como preferida.
+- **Para testar outra:** trocar `Sora` pelo nome da fonte nesses lugares e subir as versões (`?v=`) em `index.html` e `js/00-nucleo.js`.
