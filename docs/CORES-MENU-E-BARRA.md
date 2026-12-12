@@ -60,6 +60,7 @@ Pedir ao Claude, por exemplo: "volte para o tom A", "volte o Kanban para o tom B
 
 - **Antes:** Sora (peso 600), carregada do Google Fonts.
 - **Testada e desfeita:** Urbanist (PR #369).
-- **Em teste agora:** Outfit (peso 600), no lugar da Sora em `--f-display` (`app.css`, `modulos/secretariado.html`), `--font-display` (`modulos/financeiro.html`), nos links do Google Fonts desses três arquivos e no cartão de entrada (`js/claude-shim.js`).
+- **Testada e desfeita:** Outfit (PR #370).
+- **Em teste agora:** Bricolage Grotesque (peso 600), no lugar da Sora em `--f-display` (`app.css`, `modulos/secretariado.html`), `--font-display` (`modulos/financeiro.html`), nos links do Google Fonts desses três arquivos e no cartão de entrada (`js/claude-shim.js`).
 - Os PDFs dos Relatórios continuam com a Sora (arquivo `fonts/Sora_600SemiBold.ttf`).
-- **Para voltar:** trocar `Outfit` por `Sora` nesses lugares e subir as versões (`?v=`) em `index.html` e `js/00-nucleo.js`.
+- **Para voltar:** trocar `Bricolage Grotesque` (e `Bricolage+Grotesque` nos links) por `Sora` nesses lugares e subir as versões (`?v=`) em `index.html` e `js/00-nucleo.js`.
