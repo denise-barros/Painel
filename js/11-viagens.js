@@ -789,7 +789,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.viaCidClear!=null){S.viaCid='';return renderVia();}
   if(t.dataset.viaHsub!=null){S.viaHot=t.dataset.viaHsub;return renderVia();}
   if(t.dataset.viaFavf!=null){S.viaFavF=!S.viaFavF;return renderVia();}
-  if(t.dataset.viaTab!=null){S.viaTab=t.dataset.viaTab;saveUi();return renderVia();}
+  if(t.dataset.viaTab!=null){S.viaTab=t.dataset.viaTab;S.viaSel=null;saveUi();return renderVia();}
   if(t.dataset.viaPtsCiente!=null){const id=t.dataset.viaPtsCiente;if(!S.db)return;S.db.collection('abas/pontos/linhas').doc(id).update({cienteVenc:t.dataset.venc,cienteEm:todayISO(),atualizadoEm:new Date().toISOString()}).then(()=>toast('Marcado como ciente')).catch(()=>toast('Não foi possível salvar agora.'));return;}
   if(t.dataset.viaPtsOk!=null){const id=t.dataset.viaPtsOk;if(!S.db)return;S.db.collection('abas/pontos/linhas').doc(id).update({atual:todayISO(),atualizadoEm:new Date().toISOString()}).then(()=>toast('Marcado como conferido hoje')).catch(()=>toast('Não foi possível salvar agora.'));return;}
   if(t.dataset.viaParClear!=null){S.viaPar='';return renderVia();}
