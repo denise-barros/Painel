@@ -5,7 +5,7 @@ description: Repasses entre Fernando e Leticia (aba Repasses) e empréstimos no 
 
 # Repasses e empréstimos
 
-Leia antes a skill `painel-dados`. Site: Financeiro › Empréstimos e repasses › **Repasses** e **Empréstimos**. Anexos: pasta `DRIVE_FIN.repasses` (`12oYGfdMGbnOFf7FSKNNPVDSvhmoCVDNa`) e `DRIVE_FIN.emprestimos` (`1Ssfy4z49tWtKFDBBHlYhstRtbo6luWGp`).
+Leia antes a skill `painel-dados`. Site: Financeiro › Repasses e empréstimos › **Repasses** e **Empréstimos**. Anexos: pasta `DRIVE_FIN.repasses` (`12oYGfdMGbnOFf7FSKNNPVDSvhmoCVDNa`) e `DRIVE_FIN.emprestimos` (`1Ssfy4z49tWtKFDBBHlYhstRtbo6luWGp`).
 
 ## 1. Fechamentos do Fernando
 

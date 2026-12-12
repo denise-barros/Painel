@@ -797,7 +797,7 @@ const GROUPS=[
  {k:"cart",l:"Cartões e assinaturas",d:"Cartões de crédito (parcelas e faturas) e o mapa das assinaturas.",t:"t-amber",tabs:["parcelas","assinaturas"]},
  {k:"reemb",l:"Reembolsos",d:"Reembolsos corporativos (inclusive assinaturas) e médicos.",t:"t-violet",tabs:["reemb-corp","reemb-med"]},
  {k:"fdc",l:"Fluxos de caixa e prestação de contas",d:"Fluxos de caixa (Leticia e Camburi) e prestação de contas (Fernando, Luciano e Crianças).",t:"t-blue",tabs:["fdc-leticia","fdc-camburi","fdc-fernando","fdc-luciano","fdc-criancas"],sub:[{l:"Fluxos de caixa",tabs:["fdc-leticia","fdc-camburi"]},{l:"Prestação de contas",tabs:["fdc-fernando","fdc-luciano","fdc-criancas"]}]},
- {k:"soc",l:"Empréstimos e repasses",d:"Empréstimos de Fernando e Leticia e repasses entre Fernando, Leticia e Luciano.",t:"t-blue",tabs:["emprestimos","repasses"]}];
+ {k:"soc",l:"Repasses e empréstimos",d:"Repasses entre Fernando, Leticia e Luciano e empréstimos de Fernando e Leticia.",t:"t-blue",tabs:["repasses","emprestimos"]}];
 const groupOf=id=>GROUPS.find(g=>g.tabs.includes(id));
 
 
@@ -862,7 +862,8 @@ let rq=false; function scheduleRender(){if(state.editing)return; if(rq)return;rq
 /* ---------- navegação ---------- */
 function tabById(id){return TABS.find(t=>t.id===id)||TABS[0]}
 function tableIds(t){return t.matrix?[t.id]:t.tables.map(x=>x.id)}
-function countFor(t){if(t.id==="contas")return 0;return tableIds(t).reduce((n,id)=>n+((data[id]||[]).length),0)}
+/* número no menu só quando há pendência real (solicitações aguardando pagamento); contagem de registros guardados era ruído (Denise, 12/12/2026) */
+function countFor(t){if(t.id!=="solicitacoes")return 0;return (data.solicitacoes||[]).filter(r=>(r.descr||r.valor)&&!["Pago","Paga","Cancelado"].includes(r.status)).length}
 function tbById(tid){for(const t of TABS)for(const x of (t.tables||[]))if(x.id===tid)return x;return null}
 function navHTML(active){
   const cur=active?state.tab&&state.tab.id:null; let h="";
@@ -2150,7 +2151,7 @@ function fluxSaldo(id,y){const f=FLUXOS[id];const rows=(data[id]||[]).filter(r=>
 
 let finDemAll=false;
 const FEX={fernando:"Fernando",leticia:"Leticia",ambos:"Fernando e Leticia"};
-const FCATN={"p-fin":"Financeiro","c-fin-cron":"Pagamentos","c-fin-ctrl":"Cartões e assinaturas","c-fin-reemb":"Reembolsos","c-fin-fdc":"Fluxos de caixa e prestação de contas","c-fin-cred":"Empréstimos e repasses"};
+const FCATN={"p-fin":"Financeiro","c-fin-cron":"Pagamentos","c-fin-ctrl":"Cartões e assinaturas","c-fin-reemb":"Reembolsos","c-fin-fdc":"Fluxos de caixa e prestação de contas","c-fin-cred":"Repasses e empréstimos"};
 let finDemSub="";let finDemMode="abertas";let finDemMon={};
 window.__openRec=(t,id)=>{try{const tb=tabOfTable(t);go(t==="cronograma"?"contas":(tb&&tb.id)||"visao")}catch(e){}openFicha(t,id)};
 window.__home=()=>{state.subs={};state.encV={};state.empV={};state.encSel=null;state.encDevOpen={};state.encDevEdit=null;state.fxOpen={};finDemSub="";finDemMode="abertas";finDemMon={};finDemAll=false;try{go("visao")}catch(e){}try{document.querySelectorAll("*").forEach(x=>{if(x.scrollTop)x.scrollTop=0})}catch(e){}};
