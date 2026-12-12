@@ -38,7 +38,7 @@
   css.textContent =
     '.sbx-ov{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:#F5F3EF;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif}' +
     '.sbx-card{width:100%;max-width:360px;background:#fff;border:1px solid #E6E1D8;border-radius:16px;padding:28px 24px;box-shadow:0 10px 30px rgba(0,0,0,.06)}' +
-    '.sbx-card h1{font-family:Sora,sans-serif;font-size:22px;margin:0 0 4px;letter-spacing:-.03em;color:#1D1B18}' +
+    '.sbx-card h1{font-family:Urbanist,sans-serif;font-size:22px;margin:0 0 4px;letter-spacing:-.03em;color:#1D1B18}' +
     '.sbx-card p{margin:0 0 18px;color:#6B655C;font-size:13.5px;line-height:1.45}' +
     '.sbx-card label{display:block;font-size:12.5px;font-weight:600;color:#3A3630;margin:12px 0 6px}' +
     '.sbx-card input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #D9D3C8;border-radius:10px;font:inherit;font-size:14px;background:#fff;color:#1D1B18}' +
