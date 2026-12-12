@@ -1073,5 +1073,3 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 :root[data-theme="light"] .bar-r .search input:not(:focus),:root[data-theme="light"] .bar-r .drive-link:not(:hover):not(:focus-visible){background:#F4F7F2;border-color:#D6E0D2}
 /* título das páginas no meio do espaço entre a barra de cima e os indicadores (definido em 12/12/2026): desce 12px e o espaço de baixo diminui 12px, o resto da tela não se mexe */
 @media (min-width:881px){.plan-hero{padding-top:12px}.plan-hero h2:last-child{margin-bottom:calc(1.45 * 12px - 8px)}.plan-hero p:empty{min-height:calc(1.45em - 12px)}}
-/* botões "Voltar para…" acima do conteúdo: só aparecem quando o menu lateral está escondido (celular e tablet na vertical); com o menu à vista, o próprio menu leva de volta (definido em 12/12/2026) */
-@media (min-width:881px){.back-row{display:none}}
