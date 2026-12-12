@@ -13,7 +13,7 @@
   --r:16px; --pill:999px;
   --surface-2:#F1F5EF;
   --slate-2:#F1F5EF;
-  --bar:transparent; --bar-line:transparent; --nav-bg:#CBDAC6; --nav-line:#CBDAC6; --nav-ink:#526159; --nav-on:#DB4479; --nav-on-ink:#FFFFFF; --mark:#DB4479; --mark-ink:#FFFFFF; --gexec-line:#CBDAC6; --gexec-bg:#FFFFFF; --gexec-ink:#526159; --new-bg:#DB4479; --new-ink:#FFFFFF;
+  --bar:transparent; --bar-line:transparent; --nav-bg:#CBDAC6; --nav-line:#CBDAC6; --nav-ink:#526159; --nav-on:#DB4479; --nav-on-ink:#FFFFFF; --mark:#DB4479; --mark-ink:#FFFFFF; --gexec-line:#D6E0D2; --gexec-bg:#EFF4ED; --gexec-ink:#526159; --new-bg:#DB4479; --new-ink:#FFFFFF;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bar:var(--surface);--bar-line:var(--line);--nav-bg:var(--sunk);--nav-line:var(--line);--nav-ink:var(--muted);--nav-on:var(--ink);--nav-on-ink:var(--surface);--mark:var(--ink);--mark-ink:var(--surface);--gexec-line:var(--line-strong);--gexec-bg:var(--surface);--gexec-ink:var(--muted);--new-bg:var(--accent);--new-ink:var(--on-accent);
   --bg:#11141a; --surface:#1a1e26; --sunk:#20252f; --line:#272d38; --line-strong:#2f3644;
@@ -1068,3 +1068,6 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 #views .neg-menu{background:var(--menu-bg,var(--surface));border-color:var(--menu-line,var(--line))}
 #views .neg-menu .nm-chip{background:var(--menu-chip,#EDF2EE)}
 #views .neg-menu .nm-item:not(.on):hover{background:var(--menu-hover,var(--sunk))}
+/* filtro de executivo e botões redondos da barra de cima no mesmo verdinho dos menus, no tema claro (definido em 12/12/2026) */
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .bar-r .search input:not(:focus),:root:not([data-theme="dark"]) .bar-r .drive-link:not(:hover):not(:focus-visible){background:#EFF4ED;border-color:#D6E0D2}}
+:root[data-theme="light"] .bar-r .search input:not(:focus),:root[data-theme="light"] .bar-r .drive-link:not(:hover):not(:focus-visible){background:#EFF4ED;border-color:#D6E0D2}
