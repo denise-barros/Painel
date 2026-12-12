@@ -52,7 +52,7 @@ const IC={
 const NAV=[
   {id:'capa',l:'Capa'},
   {sep:true},
-  {id:'sec',l:'Operação',mod:'modulos/secretariado.html?v=42'},
+  {id:'sec',l:'Operação',mod:'modulos/secretariado.html?v=43'},
   {id:'fin',l:'Financeiro',mod:'modulos/financeiro.html?v=547'},
   {id:'dp',l:'DP',native:true},
   {id:'fac',l:'Facilities',native:true},
