@@ -1776,11 +1776,11 @@ function matrixHTML(tab){
 /* Leticia e Camburi também puxam as contas pagas no Contas a pagar (11/12/2026) */
 const FDC_PES={"fdc-fernando":"Fernando","fdc-luciano":"Luciano","fdc-leticia":"Leticia","fdc-camburi":"Camburi","fdc-criancas":"Crianças"};
 /* uma conta do cronograma pode entrar em dois fluxos (fdc e fdc2). Na prestação das Crianças só entra o pagamento cujo paciente é a Anna ou o Spike
-   (campo pac do pagamento; sem pac, vale o paciente do cadastro se ele for só das crianças) (Denise, 11/12/2026) */
+   (campo pac do pagamento; sem pac, vale o paciente do cadastro: entra se for só das crianças ou se o cadastro não tiver paciente) (Denise, 11/12/2026) */
 const CRI_RE=/\b(anna|ana|spike)\b/i;
 const crFdcs=c=>[c&&c.fdc,c&&c.fdc2].map(v=>String(v||"").trim()).filter(Boolean);
 function fdcPacOk(lbl,cr,k){if(!/^Crianças · /.test(lbl))return true;const p=String((k&&k.pac)||"").trim();if(p)return CRI_RE.test(p);
-  const pc=String((cr&&cr.paciente)||"").split(/[,;\/]|\be\b/).map(x=>x.trim()).filter(Boolean);return pc.length>0&&pc.every(x=>CRI_RE.test(x))}
+  const pc=String((cr&&cr.paciente)||"").split(/[,;\/]|\be\b/).map(x=>x.trim()).filter(Boolean);return !pc.length||pc.every(x=>CRI_RE.test(x))}
 const fdcLbl=(tid,r)=>FDC_PES[tid]+" · "+String(r.cat||"").trim();
 function fdcLinhas(){const y=new Date().getFullYear(),o=[];Object.keys(FDC_PES).forEach(tid=>(data[tid]||[]).filter(r=>+r.ano===y||+r.ano===state.year).sort((a,b)=>String(a.grupo).localeCompare(String(b.grupo))||(a.ordem||0)-(b.ordem||0)).forEach(r=>{const l=fdcLbl(tid,r);if(r.link!=="fdc-luciano"&&!o.includes(l))o.push(l)}));return o}
 let fdcMemo={};
