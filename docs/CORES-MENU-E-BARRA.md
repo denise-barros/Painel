@@ -55,3 +55,10 @@ Os títulos das páginas com menu lateral (DP, Facilities, Saúde, Rotina e Fam�
 ## Como voltar atrás
 
 Pedir ao Claude, por exemplo: "volte para o tom A", "volte o Kanban para o tom B", "volte para o tom B ajustado", "volte as cores para a versão original" ou "volte os títulos para a posição anterior" (docs/CORES-MENU-E-BARRA.md). Dá para voltar tudo ou só uma parte. Lembrar de aumentar o `?v=` de `app.css` no `index.html` e dos módulos em `js/00-nucleo.js`, para o navegador buscar os arquivos novos.
+
+## Fonte dos títulos (12/12/2026)
+
+- **Antes:** Sora (peso 600), carregada do Google Fonts.
+- **Em teste agora:** Urbanist (peso 600), no lugar da Sora em `--f-display` (`app.css`, `modulos/secretariado.html`), `--font-display` (`modulos/financeiro.html`), nos links do Google Fonts desses três arquivos e no cartão de entrada (`js/claude-shim.js`).
+- Os PDFs dos Relatórios continuam com a Sora (arquivo `fonts/Sora_600SemiBold.ttf`).
+- **Para voltar:** trocar `Urbanist` por `Sora` nesses lugares e subir as versões (`?v=`) em `index.html` e `js/00-nucleo.js`.
