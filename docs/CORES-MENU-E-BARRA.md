@@ -56,6 +56,14 @@ Os títulos das páginas com menu lateral (DP, Facilities, Saúde, Rotina e Fam�
 
 Pedir ao Claude, por exemplo: "volte para o tom A", "volte o Kanban para o tom B", "volte para o tom B ajustado", "volte as cores para a versão original" ou "volte os títulos para a posição anterior" (docs/CORES-MENU-E-BARRA.md). Dá para voltar tudo ou só uma parte. Lembrar de aumentar o `?v=` de `app.css` no `index.html` e dos módulos em `js/00-nucleo.js`, para o navegador buscar os arquivos novos.
 
+## Botões, filtros e abas no verdinho (12/12/2026)
+
+O fundo branco dos controles que ficam sobre o fundo verde da página passou para o verdinho do menu lateral (tom B `#F4F7F2`, borda `#D6E0D2`): barra de abas (ex.: Gastos/Contratos, Em aberto/Concluídos), filtros, seletor de mês, busca e os botões redondos (busca, "…"). Vale no Painel inteiro (módulos, Financeiro e Operação), só no tema claro.
+
+O que não mudou: a aba selecionada continua cinza escuro (`#6B7A72`), o botão + continua verde, e os botões e campos de dentro das caixas brancas (fichas, cartões, menus que abrem) continuam brancos.
+
+Onde está no código: bloco "botões, filtros e abas sobre o fundo da página" no fim de `app.css`, no começo do `<style>` de `modulos/financeiro.html` e no fim do `<style>` de `modulos/secretariado.html`. Para voltar atrás, basta apagar esses blocos.
+
 ## Fonte dos títulos (12/12/2026)
 
 - **Em uso:** Sora (peso 600), carregada do Google Fonts. Fica em `--f-display` (`app.css`, `modulos/secretariado.html`), `--font-display` (`modulos/financeiro.html`), nos links do Google Fonts desses três arquivos e no cartão de entrada (`js/claude-shim.js`). Os PDFs dos Relatórios usam o arquivo `fonts/Sora_600SemiBold.ttf`.
