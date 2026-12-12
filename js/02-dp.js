@@ -63,7 +63,7 @@ function dpEquipe(people){
 function initials(n){return String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();}
 function dpPag(people){
   const ym=S.dpMonth;const ids=new Set(people.map(p=>p.id));
-  let h='<div class="toolbar"><div class="seg"><button data-dp-month="-1" aria-label="Mês anterior">‹</button><button class="on" style="min-width:96px">'+esc(fmtYm(ym))+'</button><button data-dp-month="1" aria-label="Próximo mês">›</button></div>'+
+  let h='<div class="toolbar"><div class="seg"><button data-dp-month="-1" aria-label="Mês anterior">‹</button><button class="on" style="min-width:140px">'+esc(fmtYmL(ym))+'</button><button data-dp-month="1" aria-label="Próximo mês">›</button></div>'+
     '<div class="seg"><button data-dp-pagview="mes" class="'+(S.dpPagView==='mes'?'on':'')+'">Mês</button><button data-dp-pagview="hist" class="'+(S.dpPagView==='hist'?'on':'')+'">Histórico mês a mês</button></div>'+
     '</div>';
   if(S.dpPagView==='hist'){

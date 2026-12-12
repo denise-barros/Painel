@@ -111,6 +111,8 @@ function ownerOk(exec){if(!S.exec)return true;return !exec||exec===S.exec||exec=
 function addMonthsISO(s,n){const d=new Date(s+'T12:00:00');const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d);}
 function weekStart(s){const d=new Date(s+'T12:00:00');const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return iso(d);}
 const fmtYm=ym=>{if(!ym)return '';const[y,m]=ym.split('-');return MESES[+m-1]+'/'+y;};
+/* Padrão dos filtros de mês (12/12/2026): "Dezembro de 2026" */
+const fmtYmL=ym=>{if(!ym)return '';const[y,m]=ym.split('-');return MESL[+m-1].replace(/^./,c=>c.toUpperCase())+' de '+y;};
 const fmtDateFull=s=>{if(!s)return '';const[y,m,d]=s.split('-');return d+'/'+m+'/'+y;};
 const prevYm=ym=>{let[y,m]=ym.split('-').map(Number);m--;if(m<1){m=12;y--;}return y+'-'+pad2(m);};
 
