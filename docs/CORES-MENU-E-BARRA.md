@@ -59,6 +59,7 @@ Pedir ao Claude, por exemplo: "volte para o tom A", "volte o Kanban para o tom B
 ## Fonte dos títulos (12/12/2026)
 
 - **Antes:** Sora (peso 600), carregada do Google Fonts.
-- **Em teste agora:** Urbanist (peso 600), no lugar da Sora em `--f-display` (`app.css`, `modulos/secretariado.html`), `--font-display` (`modulos/financeiro.html`), nos links do Google Fonts desses três arquivos e no cartão de entrada (`js/claude-shim.js`).
+- **Testada e desfeita:** Urbanist (PR #369).
+- **Em teste agora:** Outfit (peso 600), no lugar da Sora em `--f-display` (`app.css`, `modulos/secretariado.html`), `--font-display` (`modulos/financeiro.html`), nos links do Google Fonts desses três arquivos e no cartão de entrada (`js/claude-shim.js`).
 - Os PDFs dos Relatórios continuam com a Sora (arquivo `fonts/Sora_600SemiBold.ttf`).
-- **Para voltar:** trocar `Urbanist` por `Sora` nesses lugares e subir as versões (`?v=`) em `index.html` e `js/00-nucleo.js`.
+- **Para voltar:** trocar `Outfit` por `Sora` nesses lugares e subir as versões (`?v=`) em `index.html` e `js/00-nucleo.js`.
