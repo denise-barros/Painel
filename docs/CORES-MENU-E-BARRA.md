@@ -1,11 +1,11 @@
 # Cores do menu lateral, do Kanban e da barra de cima
 
 Registro para poder voltar a uma versão anterior se a Denise mudar de ideia.
-**Versão em uso: tom B (desde 12/12/2026).** Tudo vale só para o tema claro; o tema escuro não mudou.
+**Versão em uso: tom B ajustado `#F2F6F0` (desde 12/12/2026), o tom B com um pouquinho mais de verde.** Tudo vale só para o tema claro; o tema escuro não mudou.
 
 ## As três versões
 
-| Onde | Original (até 11/12/2026) | Tom A (11 e 12/12/2026) | **Tom B (em uso, desde 12/12/2026)** |
+| Onde | Original (até 11/12/2026) | Tom A (11 e 12/12/2026) | Tom B (12/12/2026) |
 |---|---|---|---|
 | Fundo dos menus laterais (todos os módulos e Financeiro) | Branco `#FFFFFF` | Verdinho `#EFF4ED` | Verdinho mais claro `#F4F7F2` |
 | Borda dos menus laterais | `#D3E0D8` | `#E3EBE0` | `#E6EDE3` |
@@ -16,6 +16,15 @@ Registro para poder voltar a uma versão anterior se a Denise mudar de ideia.
 | Botões redondos de busca e pasta do Drive | Branco `#FFFFFF`, borda `#C3D3C9` | `#EFF4ED`, borda `#D6E0D2` | `#F4F7F2`, borda `#D6E0D2` (a busca fica branca enquanto se digita) |
 
 O que não mudou: o verde do fundo da página (`#E1E9DF`), a seleção dos menus em rosa-claro (`#FBE1EA` com texto `#B0305E`), o rosa do "Todos" e do "+" (`#DB4479`) e o tema escuro.
+
+## Tom B ajustado (em uso desde 12/12/2026)
+
+O tom B com um pouquinho mais de verde, entre o B e o A. Troca só as cores abaixo; o resto da tabela do tom B continua igual.
+
+| Onde | Tom B | **Tom B ajustado (em uso)** |
+|---|---|---|
+| Fundo dos menus laterais, colunas do Kanban, filtro e botões redondos da barra de cima | `#F4F7F2` | `#F2F6F0` |
+| Borda dos menus laterais e das colunas do Kanban | `#E6EDE3` | `#E4ECE1` |
 
 ## Posição dos títulos das páginas (12/12/2026)
 
@@ -40,7 +49,8 @@ Os títulos das páginas com menu lateral (DP, Facilities, Saúde, Rotina e Fam�
 | #364 | Filtro e botões redondos da barra de cima no verdinho (tom A) |
 | #365 | Este registro |
 | #366 | Troca para o tom B e títulos das páginas 12px mais baixos |
+| #367 | Tom B ajustado, com um pouquinho mais de verde |
 
 ## Como voltar atrás
 
-Pedir ao Claude, por exemplo: "volte para o tom A", "volte as cores para a versão original" ou "volte os títulos para a posição anterior" (docs/CORES-MENU-E-BARRA.md). Dá para voltar tudo ou só uma parte. Lembrar de aumentar o `?v=` de `app.css` no `index.html` e dos módulos em `js/00-nucleo.js`, para o navegador buscar os arquivos novos.
+Pedir ao Claude, por exemplo: "volte para o tom A", "volte para o tom B sem o ajuste", "volte as cores para a versão original" ou "volte os títulos para a posição anterior" (docs/CORES-MENU-E-BARRA.md). Dá para voltar tudo ou só uma parte. Lembrar de aumentar o `?v=` de `app.css` no `index.html` e dos módulos em `js/00-nucleo.js`, para o navegador buscar os arquivos novos.
