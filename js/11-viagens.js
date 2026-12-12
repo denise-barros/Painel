@@ -317,7 +317,7 @@ function viaFicha(v){
   const ck=viaCheck(v);const pass=viaPassAlerts(v);const d=viaDias(v);
   const totRes=its.filter(i=>i.status!=='Cancelado').reduce((a,i)=>a+(+i.valor||0),0);const totG=gs.reduce((a,g)=>a+(+g.valor||0),0);
   const aReemb=gs.filter(g=>g.reembolsavel==='Sim'&&!g.reembLancado);
-  let h='<div class="wrap"><div class="back-row"><button class="back-home" data-via-sel="">‹ Voltar para as viagens</button></div>';
+  let h='<div class="wrap">';
   h+='<div class="plan-hero"><div><h2>'+esc(v.titulo)+'</h2><p>'+esc([viaLabelDates(v),v.executivo?EXEC[v.executivo]:'',v.tipo,(v.paisNome||(v.pais?refName('paises',v.pais):v.ambito)),v.motivo].filter(Boolean).join(' · '))+(viajantesNomes(v).length?' · Viajam: '+esc(viajantesNomes(v).join(', ')):'')+'</p></div>'+
     '<div class="acts">'+subDrive(v,'via')+'<button class="btn" data-rec="via:'+esc(v.id)+'">Editar viagem</button><button class="btn" data-new-rec="via-gasto" data-pre-viagem="'+esc(v.id)+'">Lançar gasto</button><button class="btn primary" data-new-rec="via-item" data-pre-viagem="'+esc(v.id)+'">Nova reserva</button></div></div>';
   if(pass.length&&viaOpen(v))h+='<div class="banner">'+pass.map(x=>esc(x.p.nome.split(' ')[0]+': '+x.msg)).join(' · ')+'. Para viagens internacionais, o passaporte deve valer pelo menos 6 meses após a volta.</div>';
@@ -789,7 +789,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.viaCidClear!=null){S.viaCid='';return renderVia();}
   if(t.dataset.viaHsub!=null){S.viaHot=t.dataset.viaHsub;return renderVia();}
   if(t.dataset.viaFavf!=null){S.viaFavF=!S.viaFavF;return renderVia();}
-  if(t.dataset.viaTab!=null){S.viaTab=t.dataset.viaTab;saveUi();return renderVia();}
+  if(t.dataset.viaTab!=null){S.viaTab=t.dataset.viaTab;S.viaSel=null;saveUi();return renderVia();}
   if(t.dataset.viaPtsCiente!=null){const id=t.dataset.viaPtsCiente;if(!S.db)return;S.db.collection('abas/pontos/linhas').doc(id).update({cienteVenc:t.dataset.venc,cienteEm:todayISO(),atualizadoEm:new Date().toISOString()}).then(()=>toast('Marcado como ciente')).catch(()=>toast('Não foi possível salvar agora.'));return;}
   if(t.dataset.viaPtsOk!=null){const id=t.dataset.viaPtsOk;if(!S.db)return;S.db.collection('abas/pontos/linhas').doc(id).update({atual:todayISO(),atualizadoEm:new Date().toISOString()}).then(()=>toast('Marcado como conferido hoje')).catch(()=>toast('Não foi possível salvar agora.'));return;}
   if(t.dataset.viaParClear!=null){S.viaPar='';return renderVia();}

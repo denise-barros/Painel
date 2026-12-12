@@ -12,7 +12,7 @@ Leia antes a skill `painel-dados`. Site: Financeiro › Fluxos de caixa e presta
 - **A planilha continua sendo o formato de envio e de compartilhamento.**
   - Fernando e Luciano: a prestação é finalizada na planilha em Excel de cada um, que é o arquivo que a Denise envia. Novembro foi enviado assim em 07/12/2026.
   - Camburi: está em dia na planilha. Passa a ser alimentado também no Painel, e a planilha continua porque é como os envolvidos acompanham.
-  - Leticia: o hábito de fechamento ainda não pegou. O objetivo é fechar dezembro de 2026 pelo Painel.
+  - Leticia: o hábito de fechamento ainda não pegou. O objetivo é fechar dezembro de 2026 pelo Painel. Fluxos de caixa, prestações de contas e Contas a pagar só consideram **dezembro de 2026 em diante** (definido em 11/12/2026): linhas antigas sem uso podem ser apagadas, e o histórico anterior não precisa ser levado para linhas novas. Empréstimos, contratos de reembolso e repasses continuam considerando os meses anteriores. Os pagamentos do mês vêm do Contas a pagar (pagos no mês, pela data do pagamento), cada um na linha da sua categoria; médicos da Leticia vão na linha "Médicos" (os das crianças em "Médicos crianças") e a Romilda tem linha própria. Fatura de cartão entra pelo total pago na linha do cartão.
   - Crianças: ainda a definir.
 - **Extratos**: a Tatiana extrai os extratos bancários, por mês ou por semana, e passa para a Denise.
 - **E-mail de envio**: é tarefa da Denise. O Claude organiza as informações num **rascunho sem destinatário** (seção 3).
