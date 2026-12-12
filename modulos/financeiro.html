@@ -1486,7 +1486,9 @@ function cpTiles(){const m=state.month,q=state.cpQuem||"";if(m<CP_INI)return "";
   h+=`<div class="tiles"><div class="tile"><span>Total do mês</span><b>${fmtMoney(tot)}</b></div><div class="tile"><span>Já pago</span><b class="pos">${fmtMoney(pg)}</b></div><div class="tile"><span>Falta pagar</span><b>${fmtMoney(tot-pg)}</b></div><div class="tile"><span>${at.length?`Atrasadas · ${at.length} ${at.length===1?"conta":"contas"}`:"Atrasadas"}</span><b class="${at.length?"neg":""}">${at.length?fmtMoney(sum(at)):"Nenhuma"}</b></div></div>`;
   return h}
 /* paciente do pagamento (médicos e terapeutas): define se entra também na prestação das Crianças e vai para o reembolso médico */
-const cpTemPac=x=>!!(x&&!x.sol&&x.cr&&(x.cr.paciente||x.cr.reemb==="Sim"||x.cr.tipo==="Sob demanda"&&/m[ée]dic|psiq|pediat|dentist|terap|odont|dermat|ginec|oftalm|ortop|endocr|acupunt|otorrin/i.test((x.cr.esp||"")+" "+(x.cr.despesa||""))));
+/* só pede o paciente quando há escolha: o cadastro não diz quem é ou lista mais de uma pessoa. Profissional que atende uma pessoa só não mostra o campo (Denise, 12/12/2026) */
+const cpPacs=cr=>String((cr&&cr.paciente)||"").split(/[,;\/]|\bou\b|\be\b/i).map(t=>t.trim()).filter(Boolean);
+const cpTemPac=x=>!!(x&&!x.sol&&x.cr&&cpPacs(x.cr).length!==1&&(x.cr.paciente||x.cr.reemb==="Sim"||x.cr.tipo==="Sob demanda"&&/m[ée]dic|psiq|pediat|dentist|terap|odont|dermat|ginec|oftalm|ortop|endocr|acupunt|otorrin/i.test((x.cr.esp||"")+" "+(x.cr.despesa||""))));
 function cpPacCell(x){if(!cpTemPac(x))return"";const p=(x.k&&x.k.pac)||"";return ` <input class="cpp" data-cpp="${esc(x.key)}" list="cpa-pl" value="${esc(p)}" placeholder="${esc(x.cr.paciente?"paciente: "+x.cr.paciente:"paciente")}" title="Paciente deste pagamento. Anna ou Spike: entra também na prestação das Crianças" aria-label="Paciente de ${esc(x.desc)}">`}
 function cpHTML(tb,h){subscribe("faturas");const m=state.month,q=state.cpQuem||"",todos=!q;
   if(m<CP_INI)return h+`<div class="empty-big"><b>O Contas a pagar começa em novembro de 2026.</b>Os pagamentos anteriores ficam no histórico de cada conta do cronograma.</div></section>`;
