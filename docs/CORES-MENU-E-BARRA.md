@@ -64,6 +64,10 @@ O que não mudou: a aba selecionada continua cinza escuro (`#6B7A72`), o botão 
 
 Onde está no código: bloco "botões, filtros e abas sobre o fundo da página" no fim de `app.css`, no começo do `<style>` de `modulos/financeiro.html` e no fim do `<style>` de `modulos/secretariado.html`. Para voltar atrás, basta apagar esses blocos.
 
+## Cor de apoio: azul (12/12/2026)
+
+Quando o Painel precisar de mais uma cor de apoio (além do verde, do cinza e do rosa), usar o azul que já existe: texto `#2E6A9A` sobre fundo `#DCE9F5` (no tema escuro, `#8DB9E0` sobre `#1C2E40`). É o azul das etiquetas "Receita" nos fluxos de caixa (variáveis `--info` e `--info-soft` em `modulos/financeiro.html`). O rosa continua reservado para atenção (atrasado, vencido, com problema) e o verde para ação e "ok".
+
 ## Fonte dos títulos (12/12/2026)
 
 - **Em uso:** Sora (peso 600), carregada do Google Fonts. Fica em `--f-display` (`app.css`, `modulos/secretariado.html`), `--font-display` (`modulos/financeiro.html`), nos links do Google Fonts desses três arquivos e no cartão de entrada (`js/claude-shim.js`). Os PDFs dos Relatórios usam o arquivo `fonts/Sora_600SemiBold.ttf`.
