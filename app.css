@@ -865,6 +865,8 @@ td.dp-desc{max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:elli
 
 /* todas as tabelas do Painel: títulos e conteúdo centralizados (pedido da Denise, 24/11/2026) */
 table th,table td{text-align:center!important}
+/* coluna de descrição (o nome do item) à esquerda, título e texto (09/12/2026) */
+table th.a-t,table td.a-t{text-align:left!important}
 /* ícone (?) de ajuda: texto explicativo só ao passar o mouse ou tocar */
 .qh{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 9.5px/1 inherit;cursor:help;margin-left:6px;vertical-align:middle;flex:none;user-select:none}
 .qh:hover,.qh:focus{color:var(--ink);border-color:var(--muted);outline:none}
