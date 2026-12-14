@@ -442,7 +442,7 @@ table.grid{border-collapse:collapse;width:100%;font-size:10.5px}
 .fdem-row{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:9px 14px 9px 0;color:var(--ink)}.fdem-row:first-child{border-top:0}.fdem-row:hover{background:var(--sunk)}
 .fdem-sev{align-self:stretch;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}.fdem-sev.bad{background:#DB4479}
 .fdem-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.fdem-main b{font-size:11.5px;font-weight:400}.fdem-tags{display:flex;gap:0;flex-wrap:wrap;align-items:baseline}.fdem-row .fdem-tags .tag{background:none;border:0;padding:0;border-radius:0;color:var(--muted);font-size:11px;font-weight:400;font-family:inherit;letter-spacing:0}.fdem-row .fdem-tags .tag::before{display:none}.fdem-row .fdem-tags .tag+.tag::before{content:"·";display:inline;margin:0 6px;color:var(--faint);background:none;width:auto;height:auto}.fdem-due{font-size:11.5px;color:var(--muted);white-space:nowrap}.fdem-due.bad{color:var(--neg);font-weight:600}.fdem-due.ok{color:var(--pos)}.fdem-due.none{color:var(--faint)}.fdem-st{font-weight:400!important}
-.home-t .tile{font:inherit;color:inherit;text-align:left;cursor:pointer}.home-t .tile:hover{border-color:var(--line-strong)}.home-t .tile em{font-style:normal;font-weight:600}
+.home-t .tile{font:inherit;color:inherit;text-align:left;cursor:pointer}.home-t .tile:hover{border-color:var(--line-strong)}.home-t .tile em{font-style:normal;font-weight:600}.home-t .tile.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.home-t .tile small.tl-ab{display:block;font-size:11px;color:var(--faint);font-weight:400;margin-top:2px}.pr-go{color:var(--muted)}.pr-go:hover{color:var(--ink);text-decoration:underline}.hd-box{margin-top:-4px}
 .fdem-sev.warn{background:#D99A2B}.fdem-sev.sum{background:var(--line-strong)}
 .pr-g{border-top:1px solid var(--line)}.pr-g:first-child{border-top:0}
 .pr-gh{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;font:inherit;color:var(--ink);text-align:left;padding:0 16px 0 0;min-height:40px;cursor:pointer}.pr-gh:hover{background:var(--sunk)}.pr-gh .fdem-sev{align-self:stretch}
@@ -2242,7 +2242,9 @@ function finM(mo){try{const P=window.parent;if(P&&P!==window&&P.CEFIN)return P.C
    Estatísticas e detalhes ficam nas próprias abas. */
 const HOME_FDC={"fdc-fernando":["fernando","dia 04"],"fdc-luciano":["fernando","dia 04"],"fdc-leticia":["leticia","mensal"],"fdc-camburi":["leticia","mensal"],"fdc-criancas":["leticia","mensal"]};
 const homeGrp={},homeGrpAll={};
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-prg],[data-prgall]");if(!t)return;const d=t.dataset;
+let homeTile="";
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-prg],[data-prgall],[data-hometile]");if(!t)return;const d=t.dataset;
+  if(d.hometile){homeTile=homeTile===d.hometile?"":d.hometile;render();return}
   if(d.prg){homeGrp[d.prg]=t.getAttribute("aria-expanded")!=="true";render();return}homeGrpAll[d.prgall]=!homeGrpAll[d.prgall];render()});
 function homeHTML(){
   subscribe("faturas");
@@ -2261,13 +2263,25 @@ function homeHTML(){
     return sumBy(rc.filter(r=>r.status!=="Pago"&&r.status!=="Negado"),r=>r.brl)+sumBy(rm.filter(r=>r.status!=="Pago"&&r.status!=="Negado"),r=>r.valor)})();
   const FX=fxMeses(),falta=FX.reduce((a,x)=>a+Math.max(0,x.fe-x.cob),0),cred=FX.reduce((a,x)=>a+x.cred,0),fx=falta>0.005?falta-cred:0;
   let h=`<div class="tiles home-t">
-    <button class="tile" data-tab="contas"><b>${fmtMoney(vSum(open))||"0,00"}${venc.length?`<small class="tl2 neg"> · ${fmtMoney(vSum(venc))||"0,00"} vencido</small>`:""}</b><span>A pagar em ${esc(mon)}${venc.length?` · ${venc.length} vencida${venc.length>1?"s":""}`:""}</span></button>
-    <button class="tile" data-tab="reemb-corp"><b class="${aRec==null?"na":""}">${aRec==null?"—":fmtMoney(aRec)||"0,00"}</b><span>Reembolsos a receber</span></button>
-    <button class="tile" data-gotab="repasses|fech"><b class="${fx?"neg":cred>0.005?"pos":""}">${fx?fmtMoney(fx):cred>0.005?fmtMoney(cred):"Em dia"}</b><span>${fx?"Falta receber do Fernando":cred>0.005?"Crédito do Fernando":"Repasses do Fernando"}</span></button></div>`;
+    <button class="tile${homeTile==="contas"?" on":""}" data-hometile="contas" aria-expanded="${homeTile==="contas"}"><b>${fmtMoney(vSum(open))||"0,00"}${venc.length?`<small class="tl2 neg"> · ${fmtMoney(vSum(venc))||"0,00"} vencido</small>`:""}</b><span>A pagar em ${esc(mon)}${venc.length?` · ${venc.length} vencida${venc.length>1?"s":""}`:""}</span></button>
+    <button class="tile${homeTile==="reemb"?" on":""}" data-hometile="reemb" aria-expanded="${homeTile==="reemb"}"><b class="${aRec==null?"na":""}">${aRec==null?"—":fmtMoney(aRec)||"0,00"}</b><span>Reembolsos a receber</span></button>
+    <button class="tile${homeTile==="rep"?" on":""}" data-hometile="rep" aria-expanded="${homeTile==="rep"}"><b class="${fx?"neg":cred>0.005?"pos":""}">${fx?fmtMoney(fx):cred>0.005?fmtMoney(cred):"Em dia"}</b><span>${fx?"Falta receber do Fernando":cred>0.005?"Crédito do Fernando":"Repasses do Fernando"}</span></button></div>`;
+  /* clicar num número mostra o detalhe aqui mesmo; a aba fica no link do fim da lista (Denise, 14/12/2026) */
+  const detBox=(tt,L,go,gl,none)=>`<section class="fdem hd-box"><div class="fdem-h"><h3>${esc(tt)}</h3></div><div class="fdem-list pr"><div class="pr-g"><div class="pr-gl" style="padding-left:16px">${L.length?L.map(i=>`<button type="button" class="pr-li" ${i.a||""}><span class="pr-t">${esc(i.t)}${i.tags&&i.tags.length?`<i>${i.tags.map(esc).join(" · ")}</i>`:""}</span><span class="pr-v">${i.vt!=null?esc(i.vt):hasV(i.v)?fmtMoney(i.v):"–"}</span></button>`).join(""):`<div class="mut" style="padding:8px 0">${esc(none)}</div>`}<button type="button" class="pr-more pr-go" ${go}>Abrir ${esc(gl)} ›</button></div></div></div></section>`;
+  const dmy0=s=>s?s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(2,4):"";
+  if(homeTile==="contas"){const T=open.slice().sort((a,b)=>String(a.dt||"9").localeCompare(String(b.dt||"9")));
+    h+=detBox("A pagar em "+mon+" ("+T.length+")",T.map(x=>({t:x.desc,tags:[x.quem,x.orig,x.ref?"de "+fmtMonth(x.ref):"",x.dt?(x.dt<td?"venceu ":x.dt===td?"vence hoje":"vence ")+(x.dt===td?"":dm(x.dt)):"sem vencimento"].filter(Boolean),v:x.valor,a:x.sol?`data-open="solicitacoes|${esc(x.sol.id)}"`:x.cr&&x.cr.id?`data-open="cronograma|${esc(x.cr.id)}"`:`data-tab="contas"`})),`data-tab="contas"`,"Contas a pagar","Nada em aberto neste mês.")}
+  if(homeTile==="reemb"){const st=r=>r.status!=="Pago"&&r.status!=="Negado";
+    const A=(data["reemb-corp"]||[]).filter(r=>execOk(r)&&st(r)&&(r.descr||r.brl)).map(r=>({d:r.data,t:r.descr||r.cat||"Gasto",tags:["Corporativo",r.pessoa,r.status||"A solicitar",dmy0(r.data)].filter(Boolean),v:r.brl,a:`data-open="reemb-corp|${esc(r.id)}"`}))
+      .concat((data["reemb-med"]||[]).filter(r=>execOk(r)&&st(r)&&(r.descr||r.valor||r.paciente)).map(r=>({d:r.data,t:[r.paciente,r.descr].filter(Boolean).join(" · ")||"Reembolso médico",tags:["Médico",r.status||"Pendente",dmy0(r.data)].filter(Boolean),v:r.valor,a:`data-open="reemb-med|${esc(r.id)}"`})))
+      .sort((a,b)=>String(a.d||"").localeCompare(String(b.d||"")));
+    h+=detBox("Reembolsos a receber ("+A.length+")",A,`data-tab="reemb-corp"`,"Reembolsos corporativos","Nenhum reembolso a receber.")}
+  if(homeTile==="rep"){const R=FX.filter(x=>x.fe-x.cob>0.005||x.cred>0.005||x.rec>x.fe+0.005).map(x=>({t:fmtMonthL(x.m),tags:["fechamento "+(fmtMoney(x.fe)||"0,00"),"recebido "+(fmtMoney(x.rec)||"0,00")],vt:x.fe-x.cob>0.005?"falta "+fmtMoney(x.fe-x.cob):x.cred>0.005?"crédito "+fmtMoney(x.cred):"em dia",a:`style="cursor:default"`}));
+    h+=detBox("Repasses do Fernando",R,`data-gotab="repasses|fech"`,"Repasses","Todos os meses estão em dia.")}
   h+=finDemBlock();
   /* Para resolver (opção 1, escolhida em 10/12/2026): uma linha por assunto com quantidade e soma; clicar abre a lista daquele assunto */
   const cpTag=x=>[x.quem,x.orig,x.ref?"de "+fmtMonth(x.ref):""].filter(Boolean);
-  const cpAttr=x=>x.sol?`data-open="solicitacoes|${esc(x.sol.id)}"`:`data-tab="contas"`;
+  const cpAttr=x=>x.sol?`data-open="solicitacoes|${esc(x.sol.id)}"`:x.cr&&x.cr.id?`data-open="cronograma|${esc(x.cr.id)}"`:`data-tab="contas"`;
   const due=x=>x.dt<td?"venceu "+dm(x.dt):x.dt===td?"vence hoje":"vence "+dm(x.dt);
   const item=(x,showDue)=>({t:x.desc,tags:cpTag(x).concat(cpBolFalta(x)?["boleto não chegou"]:[]).concat(showDue&&x.dt?[due(x)]:[]),v:x.valor,a:cpAttr(x)});
   const nxt=open.filter(x=>x.dt&&x.dt>td&&x.dt<=lim);
@@ -2275,28 +2289,28 @@ function homeHTML(){
   const hoje=open.filter(x=>x.dt===td),bol=open.concat(nxt.filter(x=>!open.includes(x))).filter(x=>x.dt&&x.dt<=lim&&cpBolFalta(x));
   const sols=(data.solicitacoes||[]).filter(r=>execOk(r)&&r.status!=="Pago"&&r.status!=="Cancelado").sort((a,b)=>String(a.venc||"9").localeCompare(String(b.venc||"9")));
   const G=[
-    {k:"venc",l:"Vencidas",sev:"bad",L:venc.map(x=>item(x,true))},
-    {k:"hoje",l:"Vencem hoje",sev:"warn",L:hoje.map(x=>item(x,false))},
-    {k:"prox",l:"Próximos 7 dias",sev:"",L:nxt.map(x=>item(x,true))},
-    {k:"bol",l:"Boletos que não chegaram",sev:"warn",L:bol.map(x=>Object.assign(item(x,true),{tags:cpTag(x).concat(x.dt?[due(x)]:[])}))},
-    {k:"sol",l:"Solicitações de pagamento em aberto",sev:"",L:sols.map(r=>{const e=solEtapa(r);return{t:r.descr||"Solicitação de pagamento",tags:[e.l+(e.falta&&e.falta.length?": falta "+e.falta.join(", "):""),r.venc?(r.venc<td?"venceu ":"vence ")+dm(r.venc):"sem vencimento"],v:r.valor,a:`data-open="solicitacoes|${esc(r.id)}"`}})}].filter(g=>g.L.length);
+    {k:"venc",l:"Vencidas",sev:"bad",go:`data-tab="contas"`,gl:"Contas a pagar",L:venc.map(x=>item(x,true))},
+    {k:"hoje",l:"Vencem hoje",sev:"warn",go:`data-tab="contas"`,gl:"Contas a pagar",L:hoje.map(x=>item(x,false))},
+    {k:"prox",l:"Próximos 7 dias",sev:"",go:`data-tab="contas"`,gl:"Contas a pagar",L:nxt.map(x=>item(x,true))},
+    {k:"bol",l:"Boletos que não chegaram",sev:"warn",go:`data-tab="contas"`,gl:"Contas a pagar",L:bol.map(x=>Object.assign(item(x,true),{tags:cpTag(x).concat(x.dt?[due(x)]:[])}))},
+    {k:"sol",l:"Solicitações de pagamento em aberto",sev:"",go:`data-tab="solicitacoes"`,gl:"Solicitações de pagamento",L:sols.map(r=>{const e=solEtapa(r);return{t:r.descr||"Solicitação de pagamento",tags:[e.l+(e.falta&&e.falta.length?": falta "+e.falta.join(", "):""),r.venc?(r.venc<td?"venceu ":"vence ")+dm(r.venc):"sem vencimento"],v:r.valor,a:`data-open="solicitacoes|${esc(r.id)}"`}})}].filter(g=>g.L.length);
   /* reembolsos a solicitar e pagamentos sem comprovante: abrem a lista aqui mesmo; cada item abre a ficha, sem sair da Visão geral (Denise, 14/12/2026) */
   const dmy=s=>s?dm(s)+"/"+s.slice(2,4):"";
   const rc=(data["reemb-corp"]||[]).filter(r=>execOk(r)&&(r.descr||r.brl)&&(!r.status||r.status==="A solicitar")).sort((a,b)=>String(a.data||"").localeCompare(String(b.data||"")));
-  if(rc.length)G.push({k:"rc",l:"Reembolsos corporativos a solicitar",sev:"",L:rc.map(r=>({t:r.descr||r.cat||"Gasto",tags:[r.pessoa,r.cat,r.ref,dmy(r.data)].filter(Boolean),v:r.brl,a:`data-open="reemb-corp|${esc(r.id)}"`}))});
+  if(rc.length)G.push({k:"rc",l:"Reembolsos corporativos a solicitar",sev:"",go:`data-tab="reemb-corp"`,gl:"Reembolsos corporativos",L:rc.map(r=>({t:r.descr||r.cat||"Gasto",tags:[r.pessoa,r.cat,r.ref,dmy(r.data)].filter(Boolean),v:r.brl,a:`data-open="reemb-corp|${esc(r.id)}"`}))});
   const rm=(data["reemb-med"]||[]).filter(r=>execOk(r)&&(r.descr||r.valor||r.paciente)&&(!r.status||r.status==="Pendente")).sort((a,b)=>String(a.data||"").localeCompare(String(b.data||"")));
-  if(rm.length)G.push({k:"rm",l:"Reembolsos médicos a enviar à SulAmérica",sev:"",L:rm.map(r=>({t:[r.paciente,r.descr].filter(Boolean).join(" · ")||"Reembolso médico",tags:[r.cat,r.solicitante?"solicitado por "+r.solicitante:"",dmy(r.data)].filter(Boolean),v:r.valor,a:`data-open="reemb-med|${esc(r.id)}"`}))});
+  if(rm.length)G.push({k:"rm",l:"Reembolsos médicos a enviar à SulAmérica",sev:"",go:`data-tab="reemb-med"`,gl:"Reembolsos médicos",L:rm.map(r=>({t:[r.paciente,r.descr].filter(Boolean).join(" · ")||"Reembolso médico",tags:[r.cat,r.solicitante?"solicitado por "+r.solicitante:"",dmy(r.data)].filter(Boolean),v:r.valor,a:`data-open="reemb-med|${esc(r.id)}"`}))});
   const pr=(data.parcelas||[]).filter(r=>execOk(r)&&r.reemb==="Sim"&&r.solic==="Não").sort((a,b)=>String(a.data||"").localeCompare(String(b.data||"")));
-  if(pr.length)G.push({k:"pr",l:"Compras no cartão reembolsáveis ainda não solicitadas",sev:"",L:pr.map(r=>({t:r.descr||"Compra no cartão",tags:[r.cartao,r.total?(r.atual||0)+"/"+r.total:"",dmy(r.data)].filter(Boolean),v:hasV(r.vparc)?(+r.vparc)*(+r.total||1):"",a:`data-open="parcelas|${esc(r.id)}"`}))});
+  if(pr.length)G.push({k:"pr",l:"Compras no cartão reembolsáveis ainda não solicitadas",sev:"",go:`data-tab="parcelas"`,gl:"Cartões de crédito",L:pr.map(r=>({t:r.descr||"Compra no cartão",tags:[r.cartao,r.total?(r.atual||0)+"/"+r.total:"",dmy(r.data)].filter(Boolean),v:hasV(r.vparc)?(+r.vparc)*(+r.total||1):"",a:`data-open="parcelas|${esc(r.id)}"`}))});
   const sc=L.filter(x=>x.pago&&!x.nh&&!x.comp);
-  if(sc.length)G.push({k:"sc",l:"Pagamentos de "+mon+" sem comprovante",sev:"",L:sc.map(x=>item(x,false))});
+  if(sc.length)G.push({k:"sc",l:"Pagamentos de "+mon+" sem comprovante",sev:"",go:`data-tab="contas"`,gl:"Contas a pagar",L:sc.map(x=>item(x,false))});
   const PRN=8;
   h+=`<section class="fdem"><div class="fdem-h"><h3>Para resolver</h3></div>`;
   if(!G.length)h+=`<div class="fdem-empty"><b>Nada para resolver</b>Contas vencidas ou vencendo em 7 dias, boletos que não chegaram, solicitações em aberto, reembolsos a solicitar e pagamentos sem comprovante aparecem aqui.</div>`;
   else{h+=`<div class="fdem-list pr">`;
     G.forEach(g=>{const op=g.k in homeGrp?homeGrp[g.k]:g.k==="hoje",all=homeGrpAll[g.k],ver=all||g.L.length<=PRN+2?g.L:g.L.slice(0,PRN);
       h+=`<div class="pr-g"><button type="button" class="pr-gh" data-prg="${g.k}" aria-expanded="${op}"><span class="fdem-sev ${g.sev||"sum"}"></span><span class="pr-car">${op?"▾":"▸"}</span><b>${esc(g.l)}</b><span class="pr-n">${g.L.length}</span><span class="pr-sp"></span><span class="pr-v">${fmtMoney(vSum(g.L.map(i=>({valor:i.v}))))||"sem valor"}</span></button>`;
-      if(op)h+=`<div class="pr-gl">${ver.map(i=>`<button type="button" class="pr-li" ${i.a}><span class="pr-t">${esc(i.t)}${i.tags.length?`<i>${i.tags.map(esc).join(" · ")}</i>`:""}</span><span class="pr-v">${hasV(i.v)?fmtMoney(i.v):"–"}</span></button>`).join("")}${g.L.length>ver.length||all&&g.L.length>PRN+2?`<button type="button" class="pr-more" data-prgall="${g.k}">${all?"Mostrar menos":"Mostrar todas ("+g.L.length+")"}</button>`:""}</div>`;
+      if(op)h+=`<div class="pr-gl">${ver.map(i=>`<button type="button" class="pr-li" ${i.a}><span class="pr-t">${esc(i.t)}${i.tags.length?`<i>${i.tags.map(esc).join(" · ")}</i>`:""}</span><span class="pr-v">${hasV(i.v)?fmtMoney(i.v):"–"}</span></button>`).join("")}${g.L.length>ver.length||all&&g.L.length>PRN+2?`<button type="button" class="pr-more" data-prgall="${g.k}">${all?"Mostrar menos":"Mostrar todas ("+g.L.length+")"}</button>`:""}${g.go?`<button type="button" class="pr-more pr-go" ${g.go}>Abrir ${esc(g.gl)} ›</button>`:""}</div>`;
       h+=`</div>`});
     h+=`</div>`}
   h+=`</section>`;
