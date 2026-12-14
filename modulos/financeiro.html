@@ -698,6 +698,8 @@ const TB_CONTRATOS={id:"reemb-contratos",title:"Contratos",sort:"numero",cols:[S
 const TB_EMP_CONTRATOS={id:"emp-contratos",title:"Contratos",sort:"numero",cols:[SE("pessoa","Pessoa",["Leticia","Fernando"],{f:false}),TX("numero","Número do contrato",{w:110}),TX("nome","Contrato",{w:220}),SE("empresa","Empresa",["CS","KIND","CLOE","CGE","Seeds","Associação"]),
     M("valor","Valor do empréstimo"),DT("inicio","Início do pagamento"),TX("cond","Condição",{w:120}),{k:"parc",l:"Parcelas",t:"num",w:80},M("vparc","Valor da parcela",{sum:false}),DT("quit","Data da quitação"),LG("obs","Observações",{w:200})],
     kpis:rows=>{let n=0,v=0;rows.forEach(r=>{if(!solHas(r,"quit")){n++;v+=+r.valor||0}});return n?[{l:"Empréstimos em aberto",v:n+" · "+fmtMoney(v)}]:[]}};
+/* Business Units (empresas) dos reembolsos e assinaturas */
+const BU_LIST=["CS","KIND","CLOE","CGE","IC","Seeds","Associação","Chase Growth","Mindset","Mistaria"];
 const TABS=[
  {id:"contas",g:"Pagamentos",l:"Contas a pagar",title:"Contas a pagar",desc:"O check do mês: as contas cadastradas entram sozinhas, as sob demanda quando você lança; as faturas dos cartões aparecem na mesma lista, em azul (o detalhe fica em Cartões de crédito).",src:[],mpick:true,
   tables:[{id:"contas",title:"Contas a pagar",cols:[TX("desc","Descrição"),M("valor","Valor")]}]},
@@ -728,7 +730,7 @@ const TABS=[
   tables:[{id:"reemb-corp",title:"Gastos",sort:"data",cols:[
     SE("pessoa","Pessoa",["Leticia","Fernando"],{f:false}),TX("ref","Referência e mês",{w:160,f:true,t:"text"}),
     SE("cat","Categoria",["Hotel","Aéreo","Aluguel de veículos","Alimentação","Rodoviário","Material de trabalho","Estacionamento","Pedágio","Postagens","Táxi","Assinatura de software"]),
-    TX("descr","Descrição",{w:170}),DT("data","Data de emissão"),SE("moeda","Moeda",["BRL","USD","EUR","GBP"],{f:false}),
+    TX("descr","Descrição",{w:170}),SE("bu","Business Unit",BU_LIST),DT("data","Data de emissão"),SE("moeda","Moeda",["BRL","USD","EUR","GBP"],{f:false}),
     M("vme","Valor em moeda estrangeira",{sum:false}),{k:"cot",l:"Cotação",t:"num",w:80},M("brl","Valor em BRL"),
     SE("formapg","Forma de pagamento",["C6","Itaú The One","Itaú LATAM","Itaú Personnalité","Santander","Pix"],{f:false}),TX("comp","Comprovante",{w:140}),TX("contrato","Contrato (número)",{w:90}),
     SE("status","Status",["A solicitar","Solicitado","Pago","Negado"]),DT("datareemb","Data do reembolso"),LG("coment","Comentários",{w:160})],
@@ -788,7 +790,7 @@ const TABS=[
   tables:[{id:"assinaturas",title:"Cobranças",sort:"data",cols:[
     DT("data","Data"),TX("descr","Descrição",{w:170,f:true}),SE("moeda","Moeda",["BRL","USD","EUR"]),M("vme","Valor em moeda estrangeira",{sum:false}),M("brl","Valor em BRL"),
     TX("cc","Centro de custo",{f:true}),TX("gestor","Gestor",{f:true}),SE("rec","Recorrência",["Mensal","Anual","Pagamento único"]),
-    SE("cartao","Titular do Cartão",["Fernando","Leticia"]),TX("final","Final do Cartão",{w:90,f:true}),SE("sit","Situação",["Ativa","Reduzir","Cancelada"]),SE("reemb","Reembolso da companhia",["Sim","Não"],{f:false}),SE("bu","Business Unit",["CS","KIND","CLOE","Seeds","Associação","Chase Growth","Mindset","Mistaria"],{f:false}),LG("obs","Observações",{w:240})],
+    SE("cartao","Titular do Cartão",["Fernando","Leticia"]),TX("final","Final do Cartão",{w:90,f:true}),SE("sit","Situação",["Ativa","Reduzir","Cancelada"]),SE("reemb","Reembolso da companhia",["Sim","Não"],{f:false}),SE("bu","Business Unit",BU_LIST,{f:false}),LG("obs","Observações",{w:240})],
     kpis:rows=>{let m=0,a=0;rows.forEach(r=>{if(r.sit==="Cancelada")return;if(r.rec==="Mensal")m+=+r.brl||0;if(r.rec==="Anual")a+=+r.brl||0});return[{l:"Lançamentos mensais (soma)",v:fmtMoney(m)},{l:"Lançamentos anuais (soma)",v:fmtMoney(a)}]}}]},
  {id:"pontos",g:"Solicitações",l:"Programas de pontos",desc:"Saldos, vencimentos e parcerias dos programas de pontos. As senhas ficam no gerenciador de senhas; aqui fica só onde encontrá-las.",
   src:[["Programas de Pontos",DRIVE+"1zd0TsTP_aAuzQ8iIpPpGFrrP4Vux2W7iARfbyq-WtvM/edit"]],
@@ -1156,14 +1158,14 @@ function tkBtn(tid,r,k,t){const b=solHas(r,k);return `<button type="button" clas
 function rbHTML(tb,rows,h){const tid=tb.id,med=tid==="reemb-med";if(!med)subscribe("reemb-contratos");if(!med){subscribe("assinaturas");asnSync()}
   const aberto=r=>{const n=rbN(tid,r);return n>0&&n<3},mv=v=>hasV(v)?fmtMoney(v):"";
   const head=med?["Data","Paciente","Especialidade","Categoria","Valor pago","Reembolsado","% reembolsado","Nota fiscal","Comprovante","Etapa"]
-    :["Data","Descrição","Categoria","Referência","Valor em R$","Forma de pagamento","Contrato","Comprovante","Etapa"];
+    :["Data","Descrição","Business Unit","Categoria","Referência","Valor em R$","Forma de pagamento","Contrato","Comprovante","Etapa"];
   const tr=r=>{const off=rbN(tid,r)<0;
     const cells=med?[esc(dm(r.data)||""),`<b>${esc(r.paciente||"")}</b>`,esc(r.descr||""),esc(r.cat||""),mv(r.valor),mv(r.vreemb),
         hasV(r.vreemb)&&+r.valor?Math.round(r.vreemb/r.valor*100)+"%":"",off?"":tkBtn(tid,r,"nf","Nota fiscal"),off?"":tkBtn(tid,r,"comp","Comprovante"),rbBar(tid,r)]
-      :[esc(dm(r.data)||""),`<b>${esc(r.descr||r.cat||"Sem descrição")}</b>`,esc(r.cat||""),esc(r.ref||""),mv(r.brl),esc(r.formapg||""),ctSel(r),off?"":tkBtn(tid,r,"comp","Comprovante"),rbBar(tid,r)];
+      :[esc(dm(r.data)||""),`<b>${esc(r.descr||r.cat||"Sem descrição")}</b>`,r.asnbu?`<span title="Definida na aba Assinaturas">${esc(r.bu||"a definir")}</span>`:buSel(r.bu||"",`data-rcbu="${r.id}"`),esc(r.cat||""),esc(r.ref||""),mv(r.brl),esc(r.formapg||""),ctSel(r),off?"":tkBtn(tid,r,"comp","Comprovante"),rbBar(tid,r)];
     const tip=med&&(r.protocolo||r.sr)?[r.protocolo?"Protocolo "+r.protocolo:"",r.sr?"SR "+r.sr:""].filter(Boolean).join(" · "):"";
     return `<tr class="atr ${off?"off":""}" data-open="${tid}|${r.id}" tabindex="0">${cells.map((c,i)=>`<td${i===1?' class="a-t"':""}${i===cells.length-1&&tip?` title="${esc(tip)}"`:""}>${c}</td>`).join("")}</tr>`};
-  return ppSections(tb,h,{rows,own:r=>med?ownMed(r):ownP(r.pessoa),isOpen:aberto,val:r=>r[RB_CFG[tid].val],tr,vi:4,secs:med?[["fernando","Fernando"],["cristiana","Cristiana"],["leticia","Leticia"]]:null,concL:"Concluídos",addL:"+ Novo reembolso",head,cls:"rb",
+  return ppSections(tb,h,{rows,own:r=>med?ownMed(r):ownP(r.pessoa),isOpen:aberto,val:r=>r[RB_CFG[tid].val],tr,vi:med?4:5,secs:med?[["fernando","Fernando"],["cristiana","Cristiana"],["leticia","Leticia"]]:null,concL:"Concluídos",addL:"+ Novo reembolso",head,cls:"rb",
     emptyAb:pn=>"Nenhum reembolso em aberto de "+pn+".",emptyCo:pn=>"Nenhum reembolso concluído de "+pn+"."})}
 /* contratos de reembolso corporativo: vínculo dos gastos ao número do contrato */
 const ctNum=v=>String(v||"").replace(/^\s*contrato\s*/i,"").trim();
@@ -1398,7 +1400,6 @@ function crHTML(tb,rows,h){const all=data.cronograma||[];if(!all.length)return h
 const ASN_ET=["A solicitar","Solicitado","Recebido"];
 const asnKey=r=>String(r.descr||"Sem descrição").trim().toLowerCase();
 const asnReemb=r=>r.reemb!=="Não";
-const BU_LIST=["CS","KIND","CLOE","Seeds","Associação","Chase Growth","Mindset","Mistaria"];
 const asnPes=r=>/let[ií]cia/i.test(r.cartao||"")?"Leticia":"Fernando";
 const asnGid=r=>{const m=(r.data||"").slice(0,7);return "asnbu-"+m+"-"+asnPes(r).toLowerCase()+"-"+String(r.bu||"a-definir").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-")};
 const asnRc=r=>(data["reemb-corp"]||[]).find(x=>x.id===asnGid(r));
@@ -1432,7 +1433,9 @@ function asnMapaHTML(tb,h){const L=asnServicos(),at=L.filter(x=>x.sit!=="Cancela
   h+=`<div class="wrap"><table class="grid atb asn-map"><thead><tr><th>Serviço</th><th>Recorrência</th><th>Cartão</th><th>Valor médio</th><th>Última cobrança</th><th>Business Unit</th><th>Situação</th><th>Reembolso</th></tr></thead><tbody>`;
   L.forEach(x=>{h+=`<tr class="atr ${x.sit==="Cancelada"?"done":""}" data-open="assinaturas|${x.ult.id}" tabindex="0"><td class="a-t"><b>${esc(x.nome)}</b></td><td>${esc(x.rec||"–")}</td><td>${esc(x.cartao||"–")}</td><td>${x.medio?fmtMoney(x.medio):"–"}</td><td>${esc(dm(x.data)||"–")}${x.data?"/"+x.data.slice(2,4):""}</td><td>${buSel(x.ult.bu,`data-asnbus="${esc(x.key)}"`)}</td><td>${esc(x.sit)}</td><td class="c">${ckB(x.reemb,`data-asnr="${esc(x.key)}"`,x.reemb?"Não é reembolso":"Marcar como reembolso da companhia")}</td></tr>`});
   return h+`</tbody></table></div><div class="foot"><span>${L.length} serviço${L.length===1?"":"s"}</span></div></section>`}
-const buSel=(cur,attr)=>`<select class="bu-sel ${cur?"on":""}" ${attr} aria-label="Business Unit" onclick="event.stopPropagation()"><option value="">a definir</option>${BU_LIST.concat(cur&&!BU_LIST.includes(cur)?[cur]:[]).map(b=>`<option ${b===cur?"selected":""}>${esc(b)}</option>`).join("")}</select>`;
+const buSel=(cur,attr)=>`<select class="bu-sel ${cur?"on":""}" ${attr} data-cur="${esc(cur||"")}" aria-label="Business Unit" onclick="event.stopPropagation()"><option value="">a definir</option>${BU_LIST.concat(cur&&!BU_LIST.includes(cur)?[cur]:[]).map(b=>`<option ${b===cur?"selected":""}>${esc(b)}</option>`).join("")}<option value="__outro">Outro…</option></select>`;
+/* "Outro…" na Business Unit: pergunta o nome da nova */
+const buVal=t=>{if(t.value!=="__outro")return t.value;const v=(prompt("Nome da Business Unit:")||"").trim();if(!v){t.value=t.dataset.cur||"";return null}return v};
 function asnReembHTML(tb,rows,h){const fl=state.filters.assinaturas||{},m=asnMon(data.assinaturas||[],fl);
   const R=rows.filter(asnReemb),sum=l=>l.reduce((n,r)=>n+(+r.brl||0),0),by=e=>R.filter(r=>asnEt(r)===e);
   const ant=(data.assinaturas||[]).filter(r=>execOk(r)&&asnReemb(r)&&asnEt(r)!=="Recebido"&&m&&(r.data||"").slice(0,7)<m);
@@ -1447,7 +1450,9 @@ function asnReembHTML(tb,rows,h){const fl=state.filters.assinaturas||{},m=asnMon
   rs.forEach(r=>{const e=asnEt(r);h+=`<tr class="atr ${e==="Recebido"?"done":""}" data-open="assinaturas|${r.id}" tabindex="0"><td class="a-t"><b>${esc(r.descr||"Sem descrição")}</b></td><td>${esc(fmtDate(r.data)||"–")}</td><td>${esc([r.cartao,r.final].filter(Boolean).join(" · ")||"–")}</td><td>${hasV(r.brl)?fmtMoney(r.brl):"–"}</td><td>${buSel(r.bu||"",`data-asnbu="${r.id}"`)}</td><td><span class="asn-tx et-${ASN_ET.indexOf(e)}">${e}</span></td></tr>`});
   return h+`</tbody></table></div><div class="foot"><span>${rs.length} cobrança${rs.length===1?"":"s"}</span></div></section>`}
 document.addEventListener("change",async e=>{const t=e.target;if(!t.matches)return;
-  try{if(t.matches("[data-asnbu]")){await updRow("assinaturas",t.dataset.asnbu,{bu:t.value});return}
+  try{if(t.matches("[data-asnbu],[data-asnbus],[data-rcbu]")&&t.value==="__outro"){const v=buVal(t);if(v==null)return;const o=document.createElement("option");o.textContent=v;t.insertBefore(o,t.lastChild);t.value=v}
+  if(t.matches("[data-rcbu]")){await updRow("reemb-corp",t.dataset.rcbu,{bu:t.value});return}
+  if(t.matches("[data-asnbu]")){await updRow("assinaturas",t.dataset.asnbu,{bu:t.value});return}
   if(t.matches("[data-asnbus]")){const rs=(data.assinaturas||[]).filter(r=>asnKey(r)===t.dataset.asnbus);for(const r of rs)await updRow("assinaturas",r.id,{bu:t.value});toast("Business Unit aplicada às "+rs.length+" cobranças de "+(rs[0]&&rs[0].descr||"")+".");return}}catch(err){console.warn(err);toast("Não foi possível salvar.")}});
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-asnv],[data-asnr],[data-asnge],[data-asngo]");if(!b)return;e.stopPropagation();const d=b.dataset;
   try{if(d.asnv){state.asnView=d.asnv;render();return}
