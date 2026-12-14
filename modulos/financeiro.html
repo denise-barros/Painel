@@ -2280,24 +2280,24 @@ function homeHTML(){
     {k:"prox",l:"Próximos 7 dias",sev:"",L:nxt.map(x=>item(x,true))},
     {k:"bol",l:"Boletos que não chegaram",sev:"warn",L:bol.map(x=>Object.assign(item(x,true),{tags:cpTag(x).concat(x.dt?[due(x)]:[])}))},
     {k:"sol",l:"Solicitações de pagamento em aberto",sev:"",L:sols.map(r=>{const e=solEtapa(r);return{t:r.descr||"Solicitação de pagamento",tags:[e.l+(e.falta&&e.falta.length?": falta "+e.falta.join(", "):""),r.venc?(r.venc<td?"venceu ":"vence ")+dm(r.venc):"sem vencimento"],v:r.valor,a:`data-open="solicitacoes|${esc(r.id)}"`}})}].filter(g=>g.L.length);
-  const rs=[];const nv=(n,v)=>n+" · "+(fmtMoney(v)||"sem valor");
-  const rc=(data["reemb-corp"]||[]).filter(r=>execOk(r)&&(r.descr||r.brl)&&(!r.status||r.status==="A solicitar"));
-  if(rc.length)rs.push({l:"Reembolsos corporativos a solicitar",v:nv(rc.length,sumBy(rc,r=>r.brl)),a:`data-tab="reemb-corp"`});
-  const rm=(data["reemb-med"]||[]).filter(r=>execOk(r)&&(r.descr||r.valor||r.paciente)&&(!r.status||r.status==="Pendente"));
-  if(rm.length)rs.push({l:"Reembolsos médicos a enviar à SulAmérica",v:nv(rm.length,sumBy(rm,r=>r.valor)),a:`data-tab="reemb-med"`});
-  const pr=(data.parcelas||[]).filter(r=>execOk(r)&&r.reemb==="Sim"&&r.solic==="Não");
-  if(pr.length)rs.push({l:"Compras no cartão reembolsáveis ainda não solicitadas",v:String(pr.length),a:`data-tab="parcelas"`});
+  /* reembolsos a solicitar e pagamentos sem comprovante: abrem a lista aqui mesmo; cada item abre a ficha, sem sair da Visão geral (Denise, 14/12/2026) */
+  const dmy=s=>s?dm(s)+"/"+s.slice(2,4):"";
+  const rc=(data["reemb-corp"]||[]).filter(r=>execOk(r)&&(r.descr||r.brl)&&(!r.status||r.status==="A solicitar")).sort((a,b)=>String(a.data||"").localeCompare(String(b.data||"")));
+  if(rc.length)G.push({k:"rc",l:"Reembolsos corporativos a solicitar",sev:"",L:rc.map(r=>({t:r.descr||r.cat||"Gasto",tags:[r.pessoa,r.cat,r.ref,dmy(r.data)].filter(Boolean),v:r.brl,a:`data-open="reemb-corp|${esc(r.id)}"`}))});
+  const rm=(data["reemb-med"]||[]).filter(r=>execOk(r)&&(r.descr||r.valor||r.paciente)&&(!r.status||r.status==="Pendente")).sort((a,b)=>String(a.data||"").localeCompare(String(b.data||"")));
+  if(rm.length)G.push({k:"rm",l:"Reembolsos médicos a enviar à SulAmérica",sev:"",L:rm.map(r=>({t:[r.paciente,r.descr].filter(Boolean).join(" · ")||"Reembolso médico",tags:[r.cat,r.solicitante?"solicitado por "+r.solicitante:"",dmy(r.data)].filter(Boolean),v:r.valor,a:`data-open="reemb-med|${esc(r.id)}"`}))});
+  const pr=(data.parcelas||[]).filter(r=>execOk(r)&&r.reemb==="Sim"&&r.solic==="Não").sort((a,b)=>String(a.data||"").localeCompare(String(b.data||"")));
+  if(pr.length)G.push({k:"pr",l:"Compras no cartão reembolsáveis ainda não solicitadas",sev:"",L:pr.map(r=>({t:r.descr||"Compra no cartão",tags:[r.cartao,r.total?(r.atual||0)+"/"+r.total:"",dmy(r.data)].filter(Boolean),v:hasV(r.vparc)?(+r.vparc)*(+r.total||1):"",a:`data-open="parcelas|${esc(r.id)}"`}))});
   const sc=L.filter(x=>x.pago&&!x.nh&&!x.comp);
-  if(sc.length)rs.push({l:"Pagamentos de "+mon+" sem comprovante",v:String(sc.length),a:`data-tab="contas"`});
+  if(sc.length)G.push({k:"sc",l:"Pagamentos de "+mon+" sem comprovante",sev:"",L:sc.map(x=>item(x,false))});
   const PRN=8;
   h+=`<section class="fdem"><div class="fdem-h"><h3>Para resolver</h3></div>`;
-  if(!G.length&&!rs.length)h+=`<div class="fdem-empty"><b>Nada para resolver</b>Contas vencidas ou vencendo em 7 dias, boletos que não chegaram, solicitações em aberto, reembolsos a solicitar e pagamentos sem comprovante aparecem aqui.</div>`;
+  if(!G.length)h+=`<div class="fdem-empty"><b>Nada para resolver</b>Contas vencidas ou vencendo em 7 dias, boletos que não chegaram, solicitações em aberto, reembolsos a solicitar e pagamentos sem comprovante aparecem aqui.</div>`;
   else{h+=`<div class="fdem-list pr">`;
     G.forEach(g=>{const op=g.k in homeGrp?homeGrp[g.k]:g.k==="hoje",all=homeGrpAll[g.k],ver=all||g.L.length<=PRN+2?g.L:g.L.slice(0,PRN);
       h+=`<div class="pr-g"><button type="button" class="pr-gh" data-prg="${g.k}" aria-expanded="${op}"><span class="fdem-sev ${g.sev||"sum"}"></span><span class="pr-car">${op?"▾":"▸"}</span><b>${esc(g.l)}</b><span class="pr-n">${g.L.length}</span><span class="pr-sp"></span><span class="pr-v">${fmtMoney(vSum(g.L.map(i=>({valor:i.v}))))||"sem valor"}</span></button>`;
       if(op)h+=`<div class="pr-gl">${ver.map(i=>`<button type="button" class="pr-li" ${i.a}><span class="pr-t">${esc(i.t)}${i.tags.length?`<i>${i.tags.map(esc).join(" · ")}</i>`:""}</span><span class="pr-v">${hasV(i.v)?fmtMoney(i.v):"–"}</span></button>`).join("")}${g.L.length>ver.length||all&&g.L.length>PRN+2?`<button type="button" class="pr-more" data-prgall="${g.k}">${all?"Mostrar menos":"Mostrar todas ("+g.L.length+")"}</button>`:""}</div>`;
       h+=`</div>`});
-    rs.forEach(r=>{h+=`<div class="pr-g"><button type="button" class="pr-gh" ${r.a}><span class="fdem-sev sum"></span><span class="pr-car">›</span><b>${esc(r.l)}</b><span class="pr-sp"></span><span class="pr-v">${esc(r.v)}</span></button></div>`});
     h+=`</div>`}
   h+=`</section>`;
   /* Rotinas do mês: fechamentos da competência anterior, levantamento Fernando x Luciano e cartões */
