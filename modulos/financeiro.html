@@ -1399,24 +1399,28 @@ function crHTML(tb,rows,h){const all=data.cronograma||[];if(!all.length)return h
 /* ---------- Assinaturas: mapa (uma linha por serviço) e reembolso da companhia ---------- */
 const ASN_ET=["A solicitar","Solicitado","Recebido"];
 const asnKey=r=>String(r.descr||"Sem descrição").trim().toLowerCase();
-const asnReemb=r=>r.reemb!=="Não";
+/* só entra em Reembolsos corporativos o que estiver marcado como reembolso (campo vazio não conta; Denise, 14/12/2026) */
+const asnReemb=r=>r.reemb==="Sim";
 const asnPes=r=>/let[ií]cia/i.test(r.cartao||"")?"Leticia":"Fernando";
-const asnGid=r=>{const m=(r.data||"").slice(0,7);return "asnbu-"+m+"-"+asnPes(r).toLowerCase()+"-"+String(r.bu||"a-definir").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-")};
+/* uma linha em Reembolsos corporativos para cada cobrança (id asnbu-<id da cobrança>); o resumo da aba agrupa por mês × titular × Business Unit */
+const asnGid=r=>"asnbu-"+r.id;
+const asnGrp=r=>(r.data||"").slice(0,7)+"|"+asnPes(r)+"|"+(r.bu||"");
+const asnNome=r=>String(r.descr||"Assinatura").trim()+" · "+fmtMonthL((r.data||"").slice(0,7));
 const asnRc=r=>(data["reemb-corp"]||[]).find(x=>x.id===asnGid(r));
 const RC2ET={"A solicitar":"A solicitar","Solicitado":"Solicitado","Pago":"Recebido","Negado":"Recebido"},ET2RC={"A solicitar":"A solicitar","Solicitado":"Solicitado","Recebido":"Pago"};
 const asnEt=r=>{const c=asnRc(r);return c?RC2ET[c.status||"A solicitar"]||"A solicitar":"A solicitar"};
-/* reembolso das assinaturas: uma linha por mês × titular do cartão × Business Unit em Reembolsos corporativos (id asnbu-…) */
+/* reembolso das assinaturas: uma linha por cobrança em Reembolsos corporativos (id asnbu-…), com o nome do serviço e o mês na descrição */
 const asnBusy=new Set();
 const asnLater=(id,p)=>{asnBusy.add(id);p.catch(e=>console.warn(e)).finally(()=>setTimeout(()=>{asnBusy.delete(id);scheduleRender()},1500))};
 /* linha de assinaturas excluída à mão em Reembolsos corporativos: fica registrada para a sincronização não recriá-la */
 async function asnIgnore(t,id){if(t!=="reemb-corp"||!String(id).startsWith("asnbu-"))return;cfg.asnIgn=Object.assign({},cfg.asnIgn||{},{[id]:new Date().toISOString().slice(0,10)});await saveCfg()}
 function asnSync(){if(db&&!cfgOk)return;if(!subs["reemb-corp"]||!subs.assinaturas||!isLoaded("reemb-corp")||!isLoaded("assinaturas"))return;const A=data.assinaturas||[],RC=data["reemb-corp"]||[];
-  const G={};A.filter(r=>asnReemb(r)&&r.data).forEach(r=>{const id=asnGid(r);(G[id]=G[id]||[]).push(r)});
-  Object.entries(G).forEach(([id,l])=>{if(asnBusy.has(id)||(cfg.asnIgn||{})[id])return;const u=l[0],m=u.data.slice(0,7),bu=u.bu||"",tot=Math.round(l.reduce((n,r)=>n+(+r.brl||0),0)*100)/100;
-    const want={asnbu:1,bu,pessoa:asnPes(u),data:l.map(r=>r.data).sort().pop(),descr:"Assinaturas "+(bu||"(Business Unit a definir)")+" · "+fmtMonth(m),cat:"Assinaturas de software",ref:fmtMonth(m),brl:tot,formapg:"Cartão de crédito",qtd:l.length};
+  const G={};A.filter(r=>asnReemb(r)&&r.data).forEach(r=>{G[asnGid(r)]=r});
+  Object.entries(G).forEach(([id,r])=>{if(asnBusy.has(id)||(cfg.asnIgn||{})[id])return;const m=r.data.slice(0,7),bu=r.bu||"",brl=hasV(r.brl)?Math.round(+r.brl*100)/100:null;
+    const want={asnbu:1,asn:r.id,bu,pessoa:asnPes(r),data:r.data,descr:asnNome(r),cat:"Assinaturas de software",ref:fmtMonthL(m),moeda:r.moeda||"BRL",vme:hasV(r.vme)?+r.vme:null,brl,formapg:"Cartão de crédito",qtd:1};
     const c=RC.find(x=>x.id===id);
     if(!c)asnLater(id,setRow("reemb-corp",id,Object.assign({status:"A solicitar"},want)));
-    else if((c.status||"A solicitar")==="A solicitar"&&(+c.brl!==tot||c.descr!==want.descr||c.qtd!==l.length))asnLater(id,updRow("reemb-corp",id,{brl:tot,descr:want.descr,qtd:l.length,data:want.data}))});
+    else if((c.status||"A solicitar")==="A solicitar"&&(c.brl!==brl||c.descr!==want.descr||(c.bu||"")!==bu||c.data!==r.data||c.vme!==want.vme))asnLater(id,updRow("reemb-corp",id,{brl,descr:want.descr,bu,data:r.data,moeda:want.moeda,vme:want.vme,qtd:1}))});
   RC.forEach(c=>{if(asnBusy.has(c.id))return;const old=String(c.id).startsWith("asn-"),grp=c.asnbu&&String(c.id).startsWith("asnbu-");
     if((old||(grp&&!G[c.id]))&&(c.status||"A solicitar")==="A solicitar")asnLater(c.id,delRow("reemb-corp",c.id))})}
 function asnServicos(){const q=(state.qs.assinaturas||"").toLowerCase().trim();const G={};
@@ -1442,9 +1446,9 @@ function asnReembHTML(tb,rows,h){const fl=state.filters.assinaturas||{},m=asnMon
   h+=`<div class="tiles"><div class="tile"><span>Cobrado${m?" em "+fmtMonth(m):""}</span><b>${fmtMoney(sum(R))}</b></div><div class="tile"><span>A solicitar</span><b class="${by("A solicitar").length?"neg":""}">${fmtMoney(sum(by("A solicitar")))}</b></div><div class="tile"><span>Solicitado</span><b>${fmtMoney(sum(by("Solicitado")))}</b></div><div class="tile"><span>Recebido</span><b class="pos">${fmtMoney(sum(by("Recebido")))}</b></div></div>`;
   if(ant.length)h+=`<p class="sumline asn-ant"><span>Meses anteriores ainda não recebidos: <b>${ant.length} cobrança${ant.length===1?"":"s"} · ${fmtMoney(sum(ant))}</b></span><span>Escolha "Todos os meses" para ver todas</span></p>`;
   if(!R.length)return h+`<div class="empty-big">Nenhuma cobrança de reembolso${m?" em "+fmtMonth(m):""}.</div></section>`;
-  const G={};R.forEach(r=>{const id=asnGid(r);(G[id]=G[id]||[]).push(r)});
-  h+=`<h4 class="cc-h">Por Business Unit <span>· é isto que entra em Reembolsos corporativos</span></h4><div class="wrap"><table class="grid atb asn-map"><thead><tr><th>Business Unit</th><th>Mês</th><th>Titular do cartão</th><th>Cobranças</th><th>Total</th><th>Etapa do reembolso</th></tr></thead><tbody>${Object.entries(G).sort((a,b)=>a[0].localeCompare(b[0])).map(([id,l])=>{const u=l[0],e=asnEt(u),c=asnRc(u);
-    return `<tr><td><b class="${u.bu?"":"neg"}">${esc(u.bu||"a definir")}</b></td><td>${esc(fmtMonth(u.data.slice(0,7)))}</td><td>${esc(asnPes(u))}</td><td>${l.length}</td><td>${fmtMoney(sum(l))}</td><td>${c?`<button type="button" class="asn-et et-${ASN_ET.indexOf(e)}" data-asnge="${esc(id)}" title="Clique para avançar a etapa">${e}</button>`:'<span class="mut">criando…</span>'}</td></tr>`}).join("")}</tbody></table></div>`;
+  const G={};R.forEach(r=>{const k=asnGrp(r);(G[k]=G[k]||[]).push(r)});
+  h+=`<h4 class="cc-h">Por Business Unit <span>· é isto que entra em Reembolsos corporativos</span></h4><div class="wrap"><table class="grid atb asn-map"><thead><tr><th>Business Unit</th><th>Mês</th><th>Titular do cartão</th><th>Cobranças</th><th>Total</th><th>Etapa do reembolso</th></tr></thead><tbody>${Object.entries(G).sort((a,b)=>a[0].localeCompare(b[0])).map(([gk,l])=>{const u=l[0],e=asnEt(u),c=asnRc(u);
+    return `<tr><td><b class="${u.bu?"":"neg"}">${esc(u.bu||"a definir")}</b></td><td>${esc(fmtMonth(u.data.slice(0,7)))}</td><td>${esc(asnPes(u))}</td><td>${l.length}</td><td>${fmtMoney(sum(l))}</td><td>${c?`<button type="button" class="asn-et et-${ASN_ET.indexOf(e)}" data-asnge="${esc(gk)}" title="Clique para avançar a etapa">${e}</button>`:'<span class="mut">criando…</span>'}</td></tr>`}).join("")}</tbody></table></div>`;
   const rs=R.slice().sort((a,b)=>String(a.data||"").localeCompare(String(b.data||""))||String(a.descr||"").localeCompare(String(b.descr||""),"pt"));
   h+=`<h4 class="cc-h" style="margin-top:16px">Cobranças <span>· escolha a Business Unit de cada uma</span></h4><div class="wrap"><table class="grid atb asn-map"><thead><tr><th>Serviço</th><th>Data da cobrança</th><th>Cartão</th><th>Valor</th><th>Business Unit</th><th>Etapa</th></tr></thead><tbody>`;
   rs.forEach(r=>{const e=asnEt(r);h+=`<tr class="atr ${e==="Recebido"?"done":""}" data-open="assinaturas|${r.id}" tabindex="0"><td class="a-t"><b>${esc(r.descr||"Sem descrição")}</b></td><td>${esc(fmtDate(r.data)||"–")}</td><td>${esc([r.cartao,r.final].filter(Boolean).join(" · ")||"–")}</td><td>${hasV(r.brl)?fmtMoney(r.brl):"–"}</td><td>${buSel(r.bu||"",`data-asnbu="${r.id}"`)}</td><td><span class="asn-tx et-${ASN_ET.indexOf(e)}">${e}</span></td></tr>`});
@@ -1458,7 +1462,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   try{if(d.asnv){state.asnView=d.asnv;render();return}
   if(d.asngo!==undefined){state.asnView="reemb";if(d.asngo)(state.filters.assinaturas=state.filters.assinaturas||{})._mes=d.asngo;go("assinaturas");return}
   if(d.asnr){const rs=(data.assinaturas||[]).filter(r=>asnKey(r)===d.asnr);const on=!asnReemb(rs.sort((a,b)=>String(b.data||"").localeCompare(String(a.data||"")))[0]);for(const r of rs)await updRow("assinaturas",r.id,{reemb:on?"Sim":"Não"});toast(on?"Marcada como reembolso da companhia":"Marcada como não reembolsável");return}
-  if(d.asnge){const c=(data["reemb-corp"]||[]).find(x=>x.id===d.asnge);if(!c)return;const nx=ASN_ET[(ASN_ET.indexOf(RC2ET[c.status||"A solicitar"]||"A solicitar")+1)%ASN_ET.length];await updStamp("reemb-corp",c.id,{status:ET2RC[nx]});return}
+  if(d.asnge){const cs=(data.assinaturas||[]).filter(r=>asnReemb(r)&&asnGrp(r)===d.asnge).map(asnRc).filter(Boolean);if(!cs.length)return;const nx=ASN_ET[(ASN_ET.indexOf(RC2ET[cs[0].status||"A solicitar"]||"A solicitar")+1)%ASN_ET.length];for(const c of cs)await updStamp("reemb-corp",c.id,{status:ET2RC[nx]});return}
   }catch(err){console.warn(err);toast("Não foi possível salvar.")}},true);
 /* ---------- Cartões: próximos meses, por motivo e fechamento do mês ---------- */
 const CC_LIST=["Itaú The One","Itaú LATAM","Itaú Personnalité","Santander Black","C6 Bank"];
