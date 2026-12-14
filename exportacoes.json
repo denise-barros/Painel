@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "geradoEm": "2026-12-14T13:29:43.120Z",
+ "geradoEm": "2026-12-14T17:37:00.642Z",
  "executivos": {
   "fernando": "Fernando",
   "leticia": "Leticia",
@@ -878,6 +878,11 @@
       {
        "k": "status",
        "l": "Situação",
+       "t": "text"
+      },
+      {
+       "k": "reemb",
+       "l": "Quanto o Luciano reembolsa",
        "t": "text"
       },
       {
