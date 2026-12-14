@@ -2777,7 +2777,10 @@ function render(){
     if(sub&&sub.custom){}
     else if(tab.monthly&&state.cronView==="cal")h+=calendarHTML();
     else tbs.forEach(tb=>h+=tb.encontro?encontroHTML(tb):listHTML(tb,ctx,tab.solo?tbs.length>1:tab.tables.length>1))}
-  $("#fin-content").innerHTML=h;renderNav();
+  /* guarda a rolagem da página e das tabelas com rolagem própria: sem isso, cada gravação (ex.: escolher a Business Unit no menu) redesenha a tela e a tabela volta para o topo (Denise, 14/12/2026) */
+  const fc=$("#fin-content"),scK=tab.id+"|"+(state.subs&&state.subs[tab.id]||""),scW=fc.__scK===scK?[...fc.querySelectorAll(".wrap,.asn-sc")].map(w=>[w.scrollTop,w.scrollLeft]):null,scT=fc.scrollTop;
+  fc.innerHTML=h;renderNav();fc.__scK=scK;
+  if(scW){const ws=fc.querySelectorAll(".wrap,.asn-sc");if(ws.length===scW.length){ws.forEach((w,i)=>{w.scrollTop=scW[i][0];w.scrollLeft=scW[i][1]});fc.scrollTop=scT}}
   if(state.encSel){const a=document.querySelector("[data-encpickall]");if(a)a.textContent=encAllTxt()}
   if(aid&&!aid.startsWith("fi-")){const el=document.getElementById(aid);if(el){el.focus();try{if(sel!=null)el.setSelectionRange(sel,sel)}catch(e){}}}
 }
