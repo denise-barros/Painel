@@ -181,7 +181,7 @@ function syncCats(){
     const n={id,name,order:sib(parent),parentId:parent,sphere:'pessoal'};nodes.push(n);byId.set(id,n);changed=true;};
   const emps=S.cad.empresas.filter(e=>e.menu!=='nao');
   emps.filter(e=>!e.pai||!emps.some(x=>x.id===e.pai)).concat(emps.filter(e=>e.pai&&emps.some(x=>x.id===e.pai))).forEach(e=>want('c-'+e.id,e.nome,e.pai&&emps.some(x=>x.id===e.pai)?'c-'+e.pai:'p-neg'));
-  want('c-via-pontos','Programas de pontos','k-via');want('c-via-creditos','Créditos e estornos','k-via');
+  want('c-via-pontos','Programas de pontos','k-via');want('c-via-creditos','Créditos e estornos','k-via');want('c-via-hoteis','Preferência de hotéis','k-via');
   want('c-fac-escritorios','Escritórios','p-fac');want('c-fac-servicos','Serviços','p-fac');
   want('c-fam-pets','Pets','p-fam');(S.rec['fam-pet']||[]).forEach(p=>want('c-'+p.id,p.nome,'c-fam-pets'));
   S.cad.ativos.forEach(a=>want('c-'+a.id,a.nome,a.tipo==='Casa'?'c-fac-casas':a.tipo==='Escritório'?'c-fac-escritorios':a.tipo==='Serviço'?'c-fac-servicos':'c-fac-carros'));
