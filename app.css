@@ -565,7 +565,7 @@ details.more .more-m .btn{justify-content:flex-start;border:0;width:100%}
 .rot-t th{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;background:var(--sunk)}
 .rot-t .l{text-align:left}.rot-t .mut{color:var(--muted);white-space:normal;max-width:240px}
 .rot-t tr.grp td{text-align:left;font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted);background:#F6F9F5;padding:5px 12px}
-.rot-t tr.off td{opacity:.55}.rot-t tr:last-child td{border-bottom:0}
+.rot-t tr>:is(th,td):first-child{padding-left:14px}.rot-t tr>:is(th,td):last-child{padding-right:14px}.rot-t tr.off td{opacity:.55}.rot-t tr:last-child td{border-bottom:0}
 .rot-t th.cur,.rot-t td.cur{background:#FBEFF3}
 .rot-n{border:0;background:none;padding:0;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}.rot-n:hover{text-decoration:underline}
 .rot-c{width:24px;height:24px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);font-size:12px;font-weight:700;line-height:1;cursor:pointer;color:var(--ink)}
