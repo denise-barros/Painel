@@ -55,7 +55,8 @@ Para gravar um mês: leia a linha, troque só as chaves daquele mês em `m`, `it
 3. **Lançar** cada categoria com itens (descrição como no extrato, valor, data). Diferença pequena para bater com o extrato/planilha: item "Ajuste para bater com a planilha" (padrão já usado) e avise.
 4. **Conferir**: para cada linha com valor no mês, compare com a fonte; marque `ck` só nas que você conferiu de fato. O site mostra "Conferidas X de Y".
 5. **Pendências**: liste categorias recorrentes sem valor no mês (compare com os meses anteriores), contas pagas sem comprovante e valores muito diferentes da média (± 30%).
-6. **Leticia**: o saldo inicial do caixa fica em `config/painel.fdcCaixa`; não altere sem a Denise pedir.
+6. **Vivo do Fernando = metade da Vivo da Leticia** (regra da Denise, 14/12/2026). A Vivo da Leticia (`cr095-vivo`, débito automático no dia 1º) é dividida com o Fernando. Todo mês, a linha Vivo da prestação de contas do Fernando recebe **metade do valor pago naquele mês** (fórmula `=<valor>/2` em `mf`, nota dizendo de onde veio). O mesmo valor vai no item Vivo de Repasses (Fernando x Leticia, `enckb0bfnt87x`, mês em `m`). O valor da Vivo muda nos próximos meses: nunca copie o do mês anterior; use sempre o pago no mês.
+7. **Leticia**: o saldo inicial do caixa fica em `config/painel.fdcCaixa`; não altere sem a Denise pedir.
 
 ## 3. Envio
 
