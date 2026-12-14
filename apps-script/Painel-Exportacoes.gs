@@ -184,6 +184,16 @@ function escreverAba_(ss, ab) {
   if (nl) {
     ab.formatos.forEach(function (f, j) { sh.getRange(2, j + 1, nl, 1).setNumberFormat(FORMATO[f] || '@'); });
     sh.getRange(2, 1, nl, nc).setValues(ab.linhas);
+    /* coluna de link (ex.: Fatura em PDF): mostra "Abrir" clicável em vez do endereço */
+    ab.formatos.forEach(function (f, j) {
+      if (f !== 'link') return;
+      sh.getRange(2, j + 1, nl, 1).setRichTextValues(ab.linhas.map(function (l) {
+        var u = String(l[j] || ''), t = /^https?:\/\//.test(u) ? (ab.rotuloLink || 'Abrir') : u;
+        var r = SpreadsheetApp.newRichTextValue().setText(t);
+        if (t && t !== u) r.setLinkUrl(u);
+        return [r.build()];
+      }));
+    });
     (ab.negrito || []).forEach(function (i) { sh.getRange(i + 2, 1, 1, nc).setFontWeight('bold'); });
   }
   if (sh.getFrozenRows() < 1) sh.setFrozenRows(1);
@@ -447,7 +457,7 @@ var ESPECIAL = {
     var n = linhas.length;
     linhas.push(['Total', '', '', r2_(t[0]), r2_(t[1]), r2_(t[2]), r2_(t[3]), '']);
     return { nome: ab.nome, cabecalho: ['Cartão', 'Titular', 'Vencimento', 'Total da fatura', 'Parcelas nesta fatura', 'À vista e outros', 'Parcelas a vencer', 'Fatura em PDF'],
-      formatos: ['text', 'text', 'date', 'money', 'money', 'money', 'money', 'text'], linhas: linhas, negrito: [n] };
+      formatos: ['text', 'text', 'date', 'money', 'money', 'money', 'money', 'link'], rotuloLink: 'Abrir fatura', linhas: linhas, negrito: [n] };
   },
   /* Cartões: previsão das parcelas nos próximos 6 meses (a mesma conta da tela) */
   previsao: function (c, ab) {
