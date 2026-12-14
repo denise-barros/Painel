@@ -19,7 +19,7 @@ Leia antes a skill `painel-dados`. Site: Financeiro › Repasses e empréstimos 
 
 - `abas/rep-contas/linhas` (ids `enc…`): cada pendência — `lado` (Fernando deve | Leticia deve), `item`, `tipo` (Fixo | Parcelado | Avulso), `parc` (total de parcelas), `m` (`{"AAAA-MM": valor}` por mês), `status` (Devolver | Cobrança | Recusado | Devolvido), `nofech` (Sim = entra no fechamento do Fernando), `obs`, `ordem`, `criado`.
 - Gasto pago por um e que é do outro (ex.: parcela de viagem no cartão da Leticia que é do Fernando): acrescente o mês/valor em `m` do item existente ou crie item novo. Confirme o lado com a Denise.
-- **Vivo**: desde dez/2026 a metade da Vivo da Leticia que é do Fernando entra **no fechamento do Fernando** (linha Vivo da prestação de contas dele; skill `financeiro-fechamento`), não aqui. O item Vivo (`enckb0bfnt87x`) fica só com o histórico até nov/2026: não acrescente meses novos nele.
+- **Vivo**: o item Vivo (`enckb0bfnt87x`, Fernando deve) recebe todo mês **metade da Vivo da Leticia paga no mês** (`cr095-vivo` em Contas a pagar). Regra da Denise, 14/12/2026. A mesma metade entra na linha Vivo do fechamento do Fernando (skill `financeiro-fechamento`). O valor muda de um mês para outro: recalcule todo mês, nunca repita o anterior.
 - `abas/rep-dev/linhas`: devoluções — `data`, `quem` (Fernando | Leticia), `ref` (item ou "Saldo geral"), `valor`, `obs`, `anexos` (memorando assinado, comprovante) e, em abatimentos, `cob` = lista dos meses/itens quitados `[{ "m": "AAAA-MM", "v": 1250, "id": "<id do item>", "item": "<nome>" }]`. Com a devolução, passe os itens quitados a `status: "Devolvido"` (+ `devolvidoEm`).
 
 ## 3. Empréstimos
