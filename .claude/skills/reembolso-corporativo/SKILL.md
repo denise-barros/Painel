@@ -17,6 +17,8 @@ Como funciona (definido pela Denise em 03/12/2026). São duas fases:
 3. Gerar o contrato e **parar**: quem sobe no Lexio Sign é a Denise (seção 4).
 4. Contrato assinado → **Solicitado**. Pagamento recebido → **Pago** (seção 5).
 
+Cartão C6: a fatura sai no nome da Leticia, mas o cartão é do Fernando e quem paga é ele. Gastos do C6 vão para o reembolso do **Fernando** (planilha Reembolsos | Shayer), sem perguntar.
+
 BU (empresa), classificação e valor final são definidos pela Denise, Daniel ou Aline. Nunca invente esses dados: pergunte.
 
 ## 1. Lançar gastos no Painel (fase 1)
