@@ -133,6 +133,8 @@ Para gravar um mês: leia a linha, troque só as chaves daquele mês em `m`, `it
 
 Extras e adiantamento ficam em linhas separadas porque os comprovantes são separados. Os extras são diárias de domingos, feriados e cobertura de atestado. Linha sem comprovante não entra; deixe pendente e avise. O mesmo pagamento nunca entra em duas competências: confira as linhas já lançadas nos meses vizinhos.
 
+**Competência agosto/2026 (antes da regra):** foi o e-mail "Levantamento de despesas do Luciano + dados bancários" de 25/09/2026. O Luciano reembolsou o **valor integral**, sem dividir ao meio, na TEF de 30/09/2026 (R$ 93.275,80 = R$ 28.473,38 de despesas + R$ 64.802,42 do inventário). Na ficha da competência (`rle-2608`), o campo `reemb` = "Valor integral" faz a tela usar o total em vez da metade. O padrão continua "Metade" (campo vazio). O vale, o VT e o remédio de setembro que entraram nesse e-mail ficaram na competência agosto, para não serem cobrados de novo.
+
 **Metade:** divisão correta, arredondando o centavo. Exemplo: R$ 32.063,11 → R$ 16.031,56. Em setembro/2026 o e-mail saiu com R$ 16.031,55; isso está registrado em `informado`.
 
 **PDF de comprovantes:**
