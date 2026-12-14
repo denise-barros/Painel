@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "geradoEm": "2026-12-14T17:37:00.642Z",
+ "geradoEm": "2026-12-14T17:42:12.404Z",
  "executivos": {
   "fernando": "Fernando",
   "leticia": "Leticia",
@@ -878,6 +878,11 @@
       {
        "k": "status",
        "l": "Situação",
+       "t": "text"
+      },
+      {
+       "k": "rotulo",
+       "l": "Nome na coluna Competência (se diferente do mês)",
        "t": "text"
       },
       {
