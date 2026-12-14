@@ -225,6 +225,7 @@ function renderVia(){
     const cids=[...new Set(daAba.map(x=>String(x.cidade||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
     if(S.viaCid&&!cids.includes(S.viaCid))S.viaCid='';
     h+='<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="seg tabs" role="tablist"><button role="tab" data-via-hsub="Nacional" class="'+(S.viaHot==='Nacional'?'on':'')+'">Nacionais <span class="num" style="opacity:.6">'+nN+'</span></button><button role="tab" data-via-hsub="Internacional" class="'+(S.viaHot==='Internacional'?'on':'')+'">Internacionais <span class="num" style="opacity:.6">'+nI+'</span></button></div>'+selHtml('via-cid',S.viaCid,[['','Todas as cidades']].concat(cids.map(c=>[c,c])),'Filtrar por cidade')+'<button type="button" class="btn sm'+(S.viaFavF?' primary':' ghost')+'" data-via-favf="1" aria-pressed="'+(!!S.viaFavF)+'" title="Mostrar só os favoritos"><svg width="12" height="12" viewBox="0 0 24 24" fill="'+(S.viaFavF?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="vertical-align:-1px;margin-right:5px"><path d="m12 4 2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.8 5.4-.7z"/></svg>Só favoritos <span class="num" style="opacity:.6">'+daAba.filter(x=>x.situacao==='Favorito').length+'</span></button>'+(S.viaCid?'<button class="btn sm ghost" data-via-cid-clear="1">Limpar filtro</button>':'')+'</div>';
+h+=demBlock('c-via-hoteis',null,{title:'Demandas de preferência de hotéis',newLbl:'+ Nova demanda'});
     const hf=daAba.filter(x=>(!S.viaCid||String(x.cidade||'').trim()===S.viaCid)&&(!S.viaFavF||x.situacao==='Favorito'));
     h+=(S.viaFavF&&daAba.length&&!hf.length)?'<ul class="list"><li><div class="empty"><b>Nenhum favorito aqui</b>Marque a estrela ao lado do hotel para ele aparecer neste filtro.</div></li></ul>':viaHoteis(hf);
   }
@@ -287,7 +288,7 @@ function viaCard(v){
 /* demandas de viagem ainda sem viagem cadastrada: entram em "Próximas e em andamento" até virarem viagem */
 function viaDemCat(){return catById('c-via-viagens')?'c-via-viagens':null;}
 function viaIsDem(t){const c=viaDemCat();if(c)return descendants(c).has(t.categoryId);
-  if(!descendants('k-via').has(t.categoryId))return false;return !['c-via-pontos','c-via-creditos','c-via-visitantes'].some(x=>catById(x)&&descendants(x).has(t.categoryId));}
+  if(!descendants('k-via').has(t.categoryId))return false;return !['c-via-pontos','c-via-creditos','c-via-visitantes','c-via-hoteis'].some(x=>catById(x)&&descendants(x).has(t.categoryId));}
 function viaDaDem(t){return recs('via').find(v=>v.taskId===t.id)||null;}
 function viaDemPend(){return [...S.tasks.values()].filter(t=>isOpen(t)&&taskExec(t)&&viaIsDem(t)&&!viaDaDem(t)).sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999'))||(a.num||0)-(b.num||0));}
 function viaDemCard(t){const t0=todayISO();const late=t.due&&t.due<t0;
