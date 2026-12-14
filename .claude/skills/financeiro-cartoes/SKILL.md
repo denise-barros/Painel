@@ -9,6 +9,8 @@ Leia antes a skill `painel-dados`. Abas no site: Financeiro › Cartões e assin
 
 Cartões: Itaú The One, Itaú LATAM, Itaú Personnalité e Santander Black (Leticia); C6 Bank (Fernando; há também um C6 da Mistaria). Confira o titular na fatura: os subcartões aparecem como "Final NNNN".
 
+**C6 do Fernando (definido pela Denise):** a fatura e os cartões (ex.: C6 Carbon Final 2361) saem no nome de **LETICIA LYLE/ALBERNAZ**, mas o cartão é do **Fernando: quem paga é ele**. Os gastos contam como do Fernando (fechamento, reembolso corporativo na planilha Reembolsos | Shayer etc.). Não trate isso como dúvida nem pergunte de novo.
+
 ## 1. Fatura nova
 
 **Para que serve** (definido com a Denise em 09/12/2026): todos os cartões estão em **débito automático**, então ninguém paga fatura. O trabalho é de controle:
