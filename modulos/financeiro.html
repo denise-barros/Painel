@@ -512,6 +512,11 @@ tr.fm-exp>td{height:auto;background:var(--accent-soft);padding:4px 16px 14px;bor
 .fy{font-size:9.5px}.fy th{padding:8px 2px!important;letter-spacing:.03em!important}.fy td .cell{padding:6px 2px}.fy td:first-child,.fy th:first-child{min-width:130px}.fy td.hs .cell{padding-left:12px}.fy-c{display:flex;align-items:center;justify-content:space-between;gap:2px}.fy td:first-child,.fy th:first-child{text-align:left!important;padding-left:12px!important}.fy td:first-child .cell{padding-left:0}.fy-c .x{padding:2px 4px;font-size:9px;opacity:0}.fy tr:hover .fy-c .x,.fy-c .x:focus{opacity:1}.fy tr.tot td,.fy tr.tot td:first-child{background:var(--sunk);color:var(--ink)}.fy .fc-in{width:74px;min-width:0;font-size:9.5px;padding:0 4px}.fy tr.fc-s td{background:var(--surface)}.fy tr.fy-g{cursor:pointer}.fy tr.fy-g td{background:var(--surface)}.fy tr.fy-g:hover td{background:var(--sunk)}
 @media (max-width:640px){.fm-lh{display:none}.fm-lr{grid-template-columns:70px minmax(0,1fr) 90px 28px}.fm-lr .fm-li[data-fdcl$="|pc"]{display:none}}
 
+/* Respiro entre a borda da tabela e o texto (14/12/2026): primeira e última coluna nunca encostam na borda */
+table tr>:is(th,td):first-child:not([colspan]){padding-left:14px!important}
+table tr>:is(th,td):last-child:not([colspan]){padding-right:14px!important}
+table tr>td:first-child:not([colspan]):has(>.cell){padding-left:4px!important}
+table tr>td:last-child:not([colspan]):has(>.cell){padding-right:4px!important}
 </style>
 
 <div id="fin" style="display:contents">
@@ -1475,7 +1480,7 @@ function ccHTML(v,rows,h){subscribe("faturas");
       return `<td class="cc-m"><button type="button" class="cc-v" data-fated="${esc(m+"|"+c)}" title="${v!=null?"Corrigir":"Informar"} o total da fatura de ${esc(fmtMonth(m))} · ${esc(c)}">${v!=null?fmtMoney(v):"–"}</button>${pdf?` <a class="cc-pdf" href="${esc(pdf)}" target="_blank" rel="noopener" title="Abrir a fatura em PDF">${IC_ARQ}</a>`:""}${f&&f.obs?`<button type="button" class="cc-obs" data-fatobs="${esc(m+"|"+c)}" title="${esc(f.obs)} (clique para editar)" aria-label="Observação: ${esc(f.obs)}">i</button>`:""}</td>`};
     const varia=c=>{const a=val(c,ult),b=val(c,addMonths(ult,-1));if(a==null||!b)return'<span class="mut">–</span>';const p=Math.round((a-b)/b*100);return `<span class="${p>15?"cc-up":p<-15?"cc-dn":""}">${p>0?"+":""}${p}%</span>`};
     h+=`<p class="sumline"><span>Fatura de ${esc(fmtMonth(ult))} <b>${fmtMoney(tot(ult))}</b></span><span>Cartões lançados <b>${nLanc(ult)} de ${cards.length}</b></span></p>`;
-    h+=`<div class="wrap"><table class="grid atb cc-fat"><colgroup><col style="width:12%"><col style="width:8%"><col style="width:8%">${ms.map(()=>`<col style="width:11%">`).join("")}<col style="width:6%"></colgroup><thead><tr><th>Cartão</th><th>Titular</th><th>Vencimento</th>${ms.map(m=>`<th>${esc(fmtMonth(m))}</th>`).join("")}<th>Variação</th></tr></thead><tbody>`;
+    h+=`<div class="wrap"><table class="grid atb cc-fat"><colgroup><col style="width:12%"><col style="width:7.2%"><col style="width:8%">${ms.map(()=>`<col style="width:10.8%">`).join("")}<col style="width:8%"></colgroup><thead><tr><th>Cartão</th><th>Titular</th><th>Vencimento</th>${ms.map(m=>`<th>${esc(fmtMonth(m))}</th>`).join("")}<th>Variação</th></tr></thead><tbody>`;
     cards.forEach(c=>{h+=`<tr><td class="a-t"><b>${esc(c)}</b></td><td>${esc(tit(c)||"–")}</td><td>${esc(venc(c))}</td>${ms.map(m=>cel(c,m)).join("")}<td>${varia(c)}</td></tr>`});
     h+=`<tr class="cc-tot"><td class="a-t"><b>Total</b></td><td></td><td></td>${ms.map(m=>`<td><b>${nLanc(m)?fmtMoney(tot(m)):"–"}</b></td>`).join("")}<td></td></tr></tbody></table></div></section>`;return h}
   if(v==="prev"){const ref=pRef(),ms=Array.from({length:6},(_,i)=>addMonths(ref,i)),act=rows.filter(r=>(+r.total||0)>0&&(+r.atual||0)<=+r.total);
