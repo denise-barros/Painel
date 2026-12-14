@@ -1256,7 +1256,7 @@ function listHTML(tb,ctx,multi){
   if(tb.id==="contas")return cpHTML(tb,h);
   if(tb.id==="cronograma")return crHTML(tb,rows,h);
   if(tb.id==="emprestimos")return empHTML(tb,ctx,all,rows,h);
-  if(tb.kpis&&all.length&&tb.id!=="assinaturas"&&tb.id!=="parcelas"){const k=tb.kpis(all,ctx);h+=`<p class="sumline">${k.map(x=>`<span>${esc(x.l)} <b class="${x.c||""}">${x.v}</b></span>`).join("")}</p>`}
+  if(tb.kpis&&all.length&&tb.id!=="assinaturas"&&tb.id!=="parcelas"){/* Reembolsos: o resumo segue o filtro da tela (Denise, 14/12/2026) */const kr=/^reemb-(corp|med)$/.test(tb.id)?rows:all;const k=kr.length?tb.kpis(kr,ctx):[];if(k.length)h+=`<p class="sumline">${k.map(x=>`<span>${esc(x.l)} <b class="${x.c||""}">${x.v}</b></span>`).join("")}</p>`}
   if(tb.id==="solicitacoes")return solHTML(tb,rows,h);
   if(tb.id==="reemb-corp"||tb.id==="reemb-med")return rbHTML(tb,rows,h);
   if(tb.id==="reemb-contratos")return ctHTML(tb,rows,h);
