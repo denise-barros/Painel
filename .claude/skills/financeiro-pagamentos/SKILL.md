@@ -103,5 +103,5 @@ Etapas que o site mostra:
 
 ## 9. Pendências deste processo
 
-- Script `apps-script/Painel-Boletos.gs` na conta administrativo@leticialyle.com: escrito em 08/12/2026; falta compartilhar a pasta com essa conta, instalar e autorizar.
+- Script `apps-script/Painel-Boletos.gs` na conta administrativo@leticialyle.com: instalado e rodando (salva em Boletos › 00 Recebidos desde 09/12/2026).
 - Ligação Solicitações ↔ Operação (seção 5).
