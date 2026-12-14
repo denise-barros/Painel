@@ -3,7 +3,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=455">
+<style id="pv-hide">.app{visibility:hidden}</style>
 
 <div class="app">
   <header class="bar">
@@ -39,26 +39,47 @@
 <div id="drawer"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="js/vendor/supabase.js?v=2.99.3"></script>
-<script src="js/supabase-config.js?v=4"></script>
-<script src="js/claude-shim.js?v=7"></script>
-<script src="js/00-nucleo.js?v=624"></script>
-<script src="js/01-registros.js?v=368"></script>
-<script src="js/02-dp.js?v=393"></script>
-<script src="js/03-facilities.js?v=365"></script>
-<script src="js/04-gaveta.js?v=371"></script>
-<script src="js/05-capa.js?v=367"></script>
-<script src="js/06-saude-negocios.js?v=431"></script>
-<script src="js/07-agenda.js?v=392"></script>
-<script src="js/08-boards.js?v=389"></script>
-<script src="js/09-familia.js?v=369"></script>
-<script src="js/10-drive.js?v=377"></script>
-<script src="js/11-viagens.js?v=450"></script>
-<script src="js/12-menus.js?v=366"></script>
-<script src="js/13-demandas.js?v=367"></script>
-<script src="js/14-relatorios.js?v=391"></script>
-<script src="js/14b-financas.js?v=376"></script>
-<script src="js/15-inicio.js?v=365"></script>
-<script src="js/16-edicao.js?v=362"></script>
+<!-- Versão sempre atual (Denise, 14/12/2026): o Painel pergunta ao servidor a versão de cada arquivo antes de carregar
+     (não depende mais de alguém trocar o ?v=) e, com a página aberta, confere de tempos em tempos se algo mudou:
+     módulo escondido é recarregado na próxima abertura; o resto mostra a faixa "O Painel foi atualizado" (ou atualiza sozinho com a aba em segundo plano). -->
+<script>
+(function(){
+  var JS=["js/vendor/supabase.js?v=2.99.3","js/supabase-config.js","js/claude-shim.js","js/00-nucleo.js","js/01-registros.js","js/02-dp.js","js/03-facilities.js","js/04-gaveta.js","js/05-capa.js","js/06-saude-negocios.js","js/07-agenda.js","js/08-boards.js","js/09-familia.js","js/10-drive.js","js/11-viagens.js","js/12-menus.js","js/13-demandas.js","js/14-relatorios.js","js/14b-financas.js","js/15-inicio.js","js/16-edicao.js"],CSS=["app.css"];
+  var ver={},stamp=function(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)};
+  var tag=function(r){return r&&r.ok?(r.headers.get("etag")||r.headers.get("last-modified")||""):""};
+  var head=function(u){return fetch(u.split("?")[0],{method:"HEAD",cache:"no-cache"}).then(tag).catch(function(){return ""})};
+  var url=function(u,t){return u.indexOf("?")>0?u:(t?u+"?v="+stamp(t):u+"?t="+Date.now())};
+  var all=JS.concat(CSS,["index.html"]);
+  setTimeout(function(){var h=document.getElementById("pv-hide");if(h)h.remove()},5000);
+  Promise.all(all.map(head)).then(function(T){
+    all.forEach(function(u,i){ver[u]=T[i]});
+    var l=document.createElement("link");l.rel="stylesheet";l.href=url("app.css",ver["app.css"]);
+    l.onload=l.onerror=function(){var h=document.getElementById("pv-hide");if(h)h.remove()};document.head.appendChild(l);
+    JS.forEach(function(u){var s=document.createElement("script");s.src=url(u,ver[u]);s.async=false;document.body.appendChild(s)});
+  });
+  /* módulos (iframe): a moldura grava aqui a versão que abriu */
+  window.__pvMod={};
+  window.__pvFetch=function(u){return fetch(u.split("?")[0],{cache:"no-cache"}).then(function(r){window.__pvMod[u.split("?")[0]]=tag(r);return r})};
+  var busy=function(){if(document.querySelector("#drawer .drawer"))return true;var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;
+    var fs=document.querySelectorAll("#v-mod iframe");for(var i=0;i<fs.length;i++){try{var d=fs[i].contentDocument;if(!d)continue;if(d.querySelector("#fin-drawer:not([hidden]),.drawer,[role=dialog]"))return true;var b=d.activeElement;if(b&&/^(INPUT|TEXTAREA|SELECT)$/.test(b.tagName))return true}catch(e){}}return false};
+  var bar=function(){if(document.getElementById("pv-bar"))return;var d=document.createElement("div");d.id="pv-bar";d.setAttribute("role","status");
+    d.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#fff;border:1px solid #d9d9d9;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.12);padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;font-size:13px;line-height:1.3;color:#222";
+    d.innerHTML='<span>O Painel foi atualizado.</span><button type="button" class="btn primary sm">Atualizar agora</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)};
+  var last=0,check=function(){var now=Date.now();if(now-last<60000)return;last=now;
+    var mods=Object.keys(window.__pvMod);
+    Promise.all(all.map(head).concat(mods.map(head))).then(function(T){
+      var main=all.some(function(u,i){return T[i]&&ver[u]&&T[i]!==ver[u]});
+      mods.forEach(function(u,j){var t=T[all.length+j];if(!t||!window.__pvMod[u]||t===window.__pvMod[u])return;
+        var f=window.__pvFrame&&window.__pvFrame(u);if(!f)return;if(f.hidden||f.closest("[hidden]"))window.__pvDrop(u);else if(!busy())window.__pvDrop(u,true);else main=true});
+      if(!main)return;
+      if(document.hidden&&!busy())location.reload();else bar();
+    });
+  };
+  setInterval(check,5*60000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});
+  window.addEventListener("focus",check);
+  window.__pvCheck=function(){if(Date.now()-last>15000){last=0;check()}};
+})();
+</script>
 
 </body></html>
