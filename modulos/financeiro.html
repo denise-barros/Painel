@@ -2656,7 +2656,7 @@ function lucDet(m){const L=lucRows(m),t=lucTot(m);
 function lucHTML(){subscribe("rep-luc");subscribe("rep-luc-env");
   const all=lucMeses().slice().reverse(),y=String(state.year||new Date().getFullYear());
   const open=state.lucOpen||"";
-  let ab=0,tr=0;all.forEach(m=>{const e=lucEnv(m)||{},h=lucHalf(lucTot(m));if(e.status==="Transferido")tr+=hasV(e.vtransf)?+e.vtransf:h;else ab+=h});
+  let ab=0,tr=0;all.forEach(m=>{const e=lucEnv(m)||{},h=lucHalf(lucTot(m));if(e.status==="Transferido")tr+=hasV(e.vtransf)?+e.vtransf:h;else if(e.status==="Enviado"||e.status==="Aprovado")ab+=h});
   let h=`<section class="tbl luc"><div class="luc-top"><p class="sumline"><span>Falta transferir <b class="${ab>0.004?"neg":""}">${fmtMoney(ab)}</b></span><span>Já transferido <b class="pos">${fmtMoney(tr)}</b></span></p></div>`;
   if(!all.length)return h+`<div class="empty-big"><b>Nenhuma competência ainda</b>Clique no + do topo e em “Nova competência”: as linhas de sempre (Claro, Enel, salários, aluguel…) entram em branco para você preencher os valores.</div></section>`;
   const ck=(m,i,k)=>{const e=lucEnv(m)||{},on=lucStI(m)>=i;return `<button type="button" class="luc-ck ${on?"on":""}" data-lucstep="${m}|${i}" aria-pressed="${on}" title="Clique para marcar ou desmarcar">${on?(e[k]?dm(e[k])+" ":"")+"✓":"–"}</button>`};
