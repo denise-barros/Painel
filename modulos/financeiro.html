@@ -927,10 +927,9 @@ function visibleRows(tb,ctx,noPeriod){
     const q=(state.qs[state.tab.id]||"").toLowerCase().trim();
   if(q)rows=rows.filter(r=>tb.cols.some(c=>{const v=getVal(r,c,ctx);return v!=null&&String(c.t==="date"?fmtDate(v):v).toLowerCase().includes(q)}));
   const fl=state.filters[tb.id]||{};
-  for(const k in fl){if(fl[k]&&k!=="_dia"&&k!=="_sem"&&k!=="_pend"&&k!=="_gestor"&&k!=="_mes"&&k!=="_ct"){const col=tb.cols.find(c=>c.k===k);rows=rows.filter(r=>((col&&col.month?getVal(r,col,ctx||ctxFor()):r[k])||"")===fl[k])}}
+  for(const k in fl){if(fl[k]&&k!=="_dia"&&k!=="_sem"&&k!=="_pend"&&k!=="_gestor"&&k!=="_mes"){const col=tb.cols.find(c=>c.k===k);rows=rows.filter(r=>((col&&col.month?getVal(r,col,ctx||ctxFor()):r[k])||"")===fl[k])}}
   if(tb.id==="assinaturas"&&!q){const m=asnMon(data[tb.id]||[],fl);if(m)rows=rows.filter(r=>(r.data||"").slice(0,7)===m)}
   if(tb.id==="solicitacoes"&&!q){const m=asnMon(data[tb.id]||[],fl);if(m)rows=rows.filter(r=>solMes(r)===m)}
-  if(fl._ct&&tb.id==="reemb-corp")rows=rows.filter(r=>fl._ct==="-"?!ctNum(r.contrato):ctNum(r.contrato)===fl._ct);
   if(fl._gestor&&tb.id==="assinaturas")rows=rows.filter(r=>String(r.gestor||"").split(/\s*\/\s*/).includes(fl._gestor));
   if(tb.id==="cronograma"&&crEncTab())return rows.filter(crEnc);
   if(tb.id==="cronograma"&&state.tab&&state.tab.id==="cronograma"){rows=rows.filter(r=>!crEnc(r));if(state.crQuem)rows=rows.filter(r=>r.quem===state.crQuem);return rows}
@@ -1007,12 +1006,9 @@ function filtersHTML(tb,semMes){
   const diaF=tb.id==="cronograma"&&state.cronView==="cal"?(()=>{const hj=new Date().getDate();return `<label class="sr" for="f-dia">Vencimento (dia)</label><select class="sel" id="f-dia" data-f="${tb.id}|_dia"><option value="">Vence no dia: todos</option>${Array.from({length:31},(_,i)=>i+1).map(d=>`<option value="${d}" ${+fl._dia===d?"selected":""}>Dia ${d}${d===hj?" (hoje)":""}</option>`).join("")}</select>`})():"";
   const gestF=tb.id==="assinaturas"?(()=>{const gs=[...new Set(all.flatMap(r=>String(r.gestor||"").split(/\s*\/\s*/)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt"));return `<label class="sr" for="f-gest">Gestor</label><select class="sel" id="f-gest" data-f="${tb.id}|_gestor"><option value="">Gestor: todos</option>${gs.map(o=>`<option ${fl._gestor===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`})():"";
   const mesF=(tb.id==="assinaturas"&&(state.asnView||"mapa")!=="mapa")||tb.id==="solicitacoes"?(()=>{const ms=[...new Set(all.map(r=>tb.id==="solicitacoes"?solMes(r):(r.data||"").slice(0,7)).filter(Boolean).concat([today()]))].sort();const cur=asnMon(all,fl);return `<label class="sr" for="f-mes">Mês</label><select class="sel" id="f-mes" data-f="${tb.id}|_mes"><option value="" ${cur===""?"selected":""}>Todos os meses</option>${ms.map(m=>`<option value="${m}" ${cur===m?"selected":""}>${esc(fmtMonthL(m))}</option>`).join("")}</select>`})():"";
-  /* Gastos de reembolso corporativo: filtro pelo contrato em que o gasto entra (ou sem contrato) */
-  const ctF=tb.id==="reemb-corp"?(()=>{const C=data["reemb-contratos"]||[],qt=new Set(C.filter(c=>ctSt(c)==="Quitado").map(c=>ctNum(c.numero))),ns=[...new Set(C.map(c=>ctNum(c.numero)).concat(all.map(r=>ctNum(r.contrato))).filter(n=>n&&(!qt.has(n)||n===fl._ct)))].sort((a,b)=>a.localeCompare(b,"pt",{numeric:true}));
-    return `<label class="sr" for="f-ct">Contrato</label><select class="sel" id="f-ct" data-f="${tb.id}|_ct"><option value="">Contrato: todos</option><option value="-" ${fl._ct==="-"?"selected":""}>Sem contrato</option>${ns.map(n=>`<option value="${esc(n)}" ${fl._ct===n?"selected":""}>${esc(n)}</option>`).join("")}</select>`})():"";
   if(semMes==="so")return mesF;const mF=semMes?"":mesF;
   if(tb.id==="assinaturas")return mF+gestF;
-  return diaF+mF+gestF+ctF+tb.cols.filter(c=>c.f&&c.t==="select").map(c=>{const vals=[...new Set(all.map(r=>c.month?getVal(r,c,ctxFor()):r[c.k]).filter(Boolean))];const opts=[...new Set([...c.opts,...vals])];
+  return diaF+mF+gestF+tb.cols.filter(c=>c.f&&c.t==="select").map(c=>{const vals=[...new Set(all.map(r=>c.month?getVal(r,c,ctxFor()):r[c.k]).filter(Boolean))];const opts=[...new Set([...c.opts,...vals])];
     return `<label class="sr" for="f-${tb.id}-${c.k}">${esc(c.l)}</label><select class="sel" id="f-${tb.id}-${c.k}" data-f="${tb.id}|${c.k}"><option value="">${esc(c.l)}: todos</option>${opts.map(o=>`<option ${fl[c.k]===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`}).join("");
 }
 function pasteHTML(tb){
