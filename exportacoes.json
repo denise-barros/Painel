@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "geradoEm": "2026-12-14T17:36:25.677Z",
+ "geradoEm": "2026-12-14T17:37:00.642Z",
  "executivos": {
   "fernando": "Fernando",
   "leticia": "Leticia",
@@ -571,6 +571,11 @@
       {
        "k": "descr",
        "l": "Descrição",
+       "t": "text"
+      },
+      {
+       "k": "bu",
+       "l": "Business Unit",
        "t": "text"
       },
       {

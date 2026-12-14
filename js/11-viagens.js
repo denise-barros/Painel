@@ -433,13 +433,17 @@ const SHIM='<script>(function(){var P=null;try{P=window.parent;}catch(e){}'+
  'document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a||e.defaultPrevented)return;var u=a.href||"";if(!/^https?:/i.test(u)||a.hasAttribute("download"))return;e.preventDefault();try{var x=P.document.createElement("a");x.href=u;x.target="_blank";x.rel="noopener";x.style.display="none";P.document.body.appendChild(x);x.click();x.remove();}catch(err){try{window.open(u,"_blank","noopener");}catch(e2){}}},true);'+
  '})();<\/script>';
 const frames={};
+/* versão sempre atual (ver index.html): módulo que mudou no servidor e está escondido é descartado e reabre com a versão nova */
+const pvId=u=>{const n=NAV.find(x=>x.mod&&x.mod.split('?')[0]===u);return n&&n.id;};
+window.__pvFrame=u=>{const id=pvId(u);return id?frames[id]:null;};
+window.__pvDrop=(u,reabrir)=>{const id=pvId(u);if(id&&frames[id]){frames[id].remove();delete frames[id];if(reabrir)showModule(id);}};
 async function showModule(id){
   const host=$('#v-mod');const n=NAV.find(x=>x.id===id);
   Object.entries(frames).forEach(([k,f])=>{f.hidden=k!==id;});
-  if(frames[id])return;
+  if(frames[id]){if(window.__pvCheck)window.__pvCheck();return;}
   const f=document.createElement('iframe');f.title=n.l;frames[id]=f;host.appendChild(f);
   try{
-    const r=await fetch(n.mod);if(!r.ok)throw new Error(r.status);
+    const r=await (window.__pvFetch?window.__pvFetch(n.mod):fetch(n.mod));if(!r.ok)throw new Error(r.status);
     let html=await r.text();
     html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+SHIM):SHIM+html;
     f.addEventListener('load',()=>{try{f.contentWindow.__setExec&&f.contentWindow.__setExec(S.exec||'')}catch(e){}});
