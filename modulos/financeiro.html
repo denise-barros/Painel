@@ -1162,7 +1162,7 @@ function rbHTML(tb,rows,h){const tid=tb.id,med=tid==="reemb-med";if(!med)subscri
   const tr=r=>{const off=rbN(tid,r)<0;
     const cells=med?[esc(dm(r.data)||""),`<b>${esc(r.paciente||"")}</b>`,esc(r.descr||""),esc(r.cat||""),mv(r.valor),mv(r.vreemb),
         hasV(r.vreemb)&&+r.valor?Math.round(r.vreemb/r.valor*100)+"%":"",off?"":tkBtn(tid,r,"nf","Nota fiscal"),off?"":tkBtn(tid,r,"comp","Comprovante"),rbBar(tid,r)]
-      :[esc(dm(r.data)||""),`<b>${esc(r.descr||r.cat||"Sem descrição")}</b>`,r.asnbu?`<span title="Definida na aba Assinaturas">${esc(r.bu||"a definir")}</span>`:buSel(r.bu||"",`data-rcbu="${r.id}"`),esc(r.cat||""),esc(r.ref||""),mv(r.brl),esc(r.formapg||""),ctSel(r),off?"":tkBtn(tid,r,"comp","Comprovante"),rbBar(tid,r)];
+      :[esc(dm(r.data)||""),`<b>${esc(r.descr||r.cat||"Sem descrição")}</b>`,buSel(r.bu||"",`data-rcbu="${r.id}"`),esc(r.cat||""),esc(r.ref||""),mv(r.brl),esc(r.formapg||""),ctSel(r),off?"":tkBtn(tid,r,"comp","Comprovante"),rbBar(tid,r)];
     const tip=med&&(r.protocolo||r.sr)?[r.protocolo?"Protocolo "+r.protocolo:"",r.sr?"SR "+r.sr:""].filter(Boolean).join(" · "):"";
     return `<tr class="atr ${off?"off":""}" data-open="${tid}|${r.id}" tabindex="0">${cells.map((c,i)=>`<td${i===1?' class="a-t"':""}${i===cells.length-1&&tip?` title="${esc(tip)}"`:""}>${c}</td>`).join("")}</tr>`};
   return ppSections(tb,h,{rows,own:r=>med?ownMed(r):ownP(r.pessoa),isOpen:aberto,val:r=>r[RB_CFG[tid].val],tr,vi:med?4:5,secs:med?[["fernando","Fernando"],["cristiana","Cristiana"],["leticia","Leticia"]]:null,concL:"Concluídos",addL:"+ Novo reembolso",head,cls:"rb",
@@ -1405,6 +1405,8 @@ const asnPes=r=>/let[ií]cia/i.test(r.cartao||"")?"Leticia":"Fernando";
 /* uma linha em Reembolsos corporativos para cada cobrança (id asnbu-<id da cobrança>); o resumo da aba agrupa por mês × titular × Business Unit */
 const asnGid=r=>"asnbu-"+r.id;
 const asnGrp=r=>(r.data||"").slice(0,7)+"|"+asnPes(r)+"|"+(r.bu||"");
+/* cartão da cobrança vai em Forma de pagamento (Denise, 14/12/2026); o nome vem do início das observações da assinatura */
+const asnFpg=r=>{const o=String(r.obs||"");return ["Itaú The One","Itaú LATAM","Itaú Personnalité","Santander","C6"].find(c=>o.startsWith(c))||"Cartão de crédito"};
 const asnNome=r=>String(r.descr||"Assinatura").trim()+" · "+fmtMonthL((r.data||"").slice(0,7));
 const asnRc=r=>(data["reemb-corp"]||[]).find(x=>x.id===asnGid(r));
 const RC2ET={"A solicitar":"A solicitar","Solicitado":"Solicitado","Pago":"Recebido","Negado":"Recebido"},ET2RC={"A solicitar":"A solicitar","Solicitado":"Solicitado","Recebido":"Pago"};
@@ -1417,10 +1419,10 @@ async function asnIgnore(t,id){if(t!=="reemb-corp"||!String(id).startsWith("asnb
 function asnSync(){if(db&&!cfgOk)return;if(!subs["reemb-corp"]||!subs.assinaturas||!isLoaded("reemb-corp")||!isLoaded("assinaturas"))return;const A=data.assinaturas||[],RC=data["reemb-corp"]||[];
   const G={};A.filter(r=>asnReemb(r)&&r.data).forEach(r=>{G[asnGid(r)]=r});
   Object.entries(G).forEach(([id,r])=>{if(asnBusy.has(id)||(cfg.asnIgn||{})[id])return;const m=r.data.slice(0,7),bu=r.bu||"",brl=hasV(r.brl)?Math.round(+r.brl*100)/100:null;
-    const want={asnbu:1,asn:r.id,bu,pessoa:asnPes(r),data:r.data,descr:asnNome(r),cat:"Assinaturas de software",ref:fmtMonthL(m),moeda:r.moeda||"BRL",vme:hasV(r.vme)?+r.vme:null,brl,formapg:"Cartão de crédito",qtd:1};
+    const want={asnbu:1,asn:r.id,bu,pessoa:asnPes(r),data:r.data,descr:asnNome(r),cat:"Assinaturas de software",ref:fmtMonthL(m),moeda:r.moeda||"BRL",vme:hasV(r.vme)?+r.vme:null,brl,formapg:asnFpg(r),qtd:1};
     const c=RC.find(x=>x.id===id);
     if(!c)asnLater(id,setRow("reemb-corp",id,Object.assign({status:"A solicitar"},want)));
-    else if((c.status||"A solicitar")==="A solicitar"&&(c.brl!==brl||c.descr!==want.descr||(c.bu||"")!==bu||c.data!==r.data||c.vme!==want.vme))asnLater(id,updRow("reemb-corp",id,{brl,descr:want.descr,bu,data:r.data,moeda:want.moeda,vme:want.vme,qtd:1}))});
+    else if((c.status||"A solicitar")==="A solicitar"&&(c.brl!==brl||c.descr!==want.descr||(c.bu||"")!==bu||c.data!==r.data||c.vme!==want.vme||c.formapg!==want.formapg))asnLater(id,updRow("reemb-corp",id,{brl,descr:want.descr,bu,data:r.data,moeda:want.moeda,vme:want.vme,formapg:want.formapg,qtd:1}))});
   RC.forEach(c=>{if(asnBusy.has(c.id))return;const old=String(c.id).startsWith("asn-"),grp=c.asnbu&&String(c.id).startsWith("asnbu-");
     if((old||(grp&&!G[c.id]))&&(c.status||"A solicitar")==="A solicitar")asnLater(c.id,delRow("reemb-corp",c.id))})}
 function asnServicos(){const q=(state.qs.assinaturas||"").toLowerCase().trim();const G={};
@@ -1455,7 +1457,7 @@ function asnReembHTML(tb,rows,h){const fl=state.filters.assinaturas||{},m=asnMon
   return h+`</tbody></table></div><div class="foot"><span>${rs.length} cobrança${rs.length===1?"":"s"}</span></div></section>`}
 document.addEventListener("change",async e=>{const t=e.target;if(!t.matches)return;
   try{if(t.matches("[data-asnbu],[data-asnbus],[data-rcbu]")&&t.value==="__outro"){const v=buVal(t);if(v==null)return;const o=document.createElement("option");o.textContent=v;t.insertBefore(o,t.lastChild);t.value=v}
-  if(t.matches("[data-rcbu]")){await updRow("reemb-corp",t.dataset.rcbu,{bu:t.value});return}
+  if(t.matches("[data-rcbu]")){const c=(data["reemb-corp"]||[]).find(x=>x.id===t.dataset.rcbu);/* gasto vindo de Assinaturas: grava a BU também na cobrança de origem, senão a sincronização volta a BU antiga */if(c&&c.asnbu&&c.asn&&(data.assinaturas||[]).some(x=>x.id===c.asn))await updRow("assinaturas",c.asn,{bu:t.value});await updRow("reemb-corp",t.dataset.rcbu,{bu:t.value});return}
   if(t.matches("[data-asnbu]")){await updRow("assinaturas",t.dataset.asnbu,{bu:t.value});return}
   if(t.matches("[data-asnbus]")){const rs=(data.assinaturas||[]).filter(r=>asnKey(r)===t.dataset.asnbus);for(const r of rs)await updRow("assinaturas",r.id,{bu:t.value});toast("Business Unit aplicada às "+rs.length+" cobranças de "+(rs[0]&&rs[0].descr||"")+".");return}}catch(err){console.warn(err);toast("Não foi possível salvar.")}});
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-asnv],[data-asnr],[data-asnge],[data-asngo]");if(!b)return;e.stopPropagation();const d=b.dataset;
