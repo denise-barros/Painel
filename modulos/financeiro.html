@@ -2102,9 +2102,22 @@ async function fdcSaveL(dk,L){const[tid,id,i]=dk.split("|"),y=state.year;
   if(state.fdcDraft)delete state.fdcDraft[dk];
   try{await updRow(tid,id,{m:{[i]:L.length?tot:null},mf:{[i]:f},it:{[i]:L.length?L:null},nt:{[i]:nt}})}catch(e){toast("Não foi possível salvar. Tente de novo.")}}
 /* ao marcar o FDC do Fernando como enviado, o total do mês vai para Repasses › Fechamentos do Fernando */
-async function fdcFechar(ym){const tid="fdc-fernando",[y,m]=ym.split("-").map(Number);fdcMemo={};
+/* envio do fechamento: escolhe a data (hoje por padrão), muda a data ou desmarca (Denise, 15/12/2026) */
+function envPop(anchor,k){document.querySelectorAll(".obs-pop").forEach(x=>x.remove());const cur=(cfg.fdcEnv||{})[k]||"",[tid,ym]=k.split("|"),f=FLUXOS[tid]||{};
+  const p=document.createElement("div");p.className="obs-pop";p.setAttribute("role","dialog");p.setAttribute("aria-label","Data do envio");
+  p.innerHTML=`<b>${esc(f.t||"Fechamento")} · ${esc(fmtMonthL(ym))}</b><label for="env-dt">Data do envio${f.env?" para "+esc(f.env):""}</label><input type="date" class="sel" id="env-dt" value="${esc(cur||dLoc(new Date().toISOString()))}"><div class="obs-acts">${cur?'<button type="button" class="btn sm" data-o="del">Desmarcar envio</button>':""}<span style="flex:1"></span><button type="button" class="btn sm" data-o="x">Cancelar</button><button type="button" class="btn sm primary" data-o="ok">${cur?"Salvar":"Marcar como enviado"}</button></div>`;
+  document.body.appendChild(p);const r=anchor.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
+  p.style.left=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8)+"px";let y=r.bottom+8;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-8);p.style.top=y+"px";
+  const inp=p.querySelector("input");inp.focus();
+  const fecha=()=>{p.remove();document.removeEventListener("mousedown",fora,true);document.removeEventListener("keydown",tecla,true)};
+  const salvar=async v=>{cfg.fdcEnv=Object.assign({},cfg.fdcEnv||{});if(v)cfg.fdcEnv[k]=v;else delete cfg.fdcEnv[k];await saveCfg();
+    if(v&&tid==="fdc-fernando"&&ym>=FDC_FECH_INI)await fdcFechar(ym,v);toast(v?"Enviado em "+fmtDate(v):"Envio desmarcado");render()};
+  const fora=e=>{if(!p.contains(e.target))fecha()},tecla=e=>{if(e.key==="Escape"){e.stopPropagation();fecha()}else if(e.key==="Enter"){e.preventDefault();const v=inp.value;fecha();if(v)salvar(v)}};
+  document.addEventListener("mousedown",fora,true);document.addEventListener("keydown",tecla,true);
+  p.addEventListener("click",e=>{const o=e.target.closest("[data-o]");if(!o)return;const c=o.dataset.o,v=inp.value;if(c==="ok"&&!v){toast("Informe a data do envio.");return}fecha();if(c==="ok")salvar(v);else if(c==="del")salvar("")})}
+async function fdcFechar(ym,dt){const tid="fdc-fernando",[y,m]=ym.split("-").map(Number);fdcMemo={};
   const tot=Math.round((data[tid]||[]).filter(r=>+r.ano===y&&fdcNome(r)).reduce((a,r)=>{const s=fdcRow(tid,r,m);return a+(s.total||0)},0)*100)/100;
-  const hoje=new Date().toLocaleDateString("pt-BR"),orig="FDC do Fernando · enviado em "+hoje;
+  const hoje=dt?fmtDate(dt):new Date().toLocaleDateString("pt-BR"),orig="FDC do Fernando · enviado em "+hoje;
   const ex=(data["rep-fech"]||[]).filter(r=>r.mes===ym&&!/^ajuste/i.test(r.origem||"")),cur=ex.find(r=>r.fdc)||ex.sort((a,b)=>Math.abs(+b.valor||0)-Math.abs(+a.valor||0))[0];
   try{if(cur){if(Math.abs((+cur.valor||0)-tot)>0.005||cur.origem!==orig)await updRow("rep-fech",cur.id,{valor:tot,origem:orig,fdc:true})}
     else await addRow("rep-fech",{mes:ym,valor:tot,obs:"",origem:orig,fdc:true,criado:Date.now()});
@@ -2116,8 +2129,7 @@ function fdcFlush(){const d=state.fdcDraft||{};Object.keys(d).forEach(dk=>fdcSav
 document.addEventListener("click",async e=>{const t=e.target;if(!t.closest||!t.closest("#fin-content"))return;
   const vw=t.closest("[data-fdcview]");if(vw){e.stopPropagation();fdcFlush();state.fdcView=vw.dataset.fdcview;state.fdcOpen=null;render();return}
   if(t.closest("[data-fdctip]")){e.stopPropagation();state.fdcTip=!state.fdcTip;render();return}
-  const en=t.closest("[data-fdcenv]");if(en){e.stopPropagation();const k=en.dataset.fdcenv;cfg.fdcEnv=Object.assign({},cfg.fdcEnv||{});const on=!cfg.fdcEnv[k];if(on)cfg.fdcEnv[k]=new Date().toISOString().slice(0,10);else delete cfg.fdcEnv[k];await saveCfg();
-    if(on&&k.startsWith("fdc-fernando|")&&k.split("|")[1]>=FDC_FECH_INI)await fdcFechar(k.split("|")[1]);render();return}
+  const en=t.closest("[data-fdcenv]");if(en){e.stopPropagation();envPop(en,en.dataset.fdcenv);return}
   const ca=t.closest("[data-fdccopyall]");if(ca){e.stopPropagation();const dd=ca.closest("details");if(dd)dd.open=false;fdcMemo={};const[tid,ra,rb]=ca.dataset.fdccopyall.split("|"),i=fdcMesSel(),rows=(data[tid]||[]).filter(r=>+r.ano===state.year&&+r.lin);if(!rows.length){toast("Nenhuma linha da planilha neste ano.");return}
     const lins=rows.map(r=>+r.lin),a=ra?+ra:Math.min(...lins),b=rb?+rb:Math.max(...lins),out=[];for(let l=a;l<=b;l++){const r=rows.find(x=>+x.lin===l);out.push(r?fdcCell(tid,r,i):"")}
     const ok=await copyText(out.join("\n"));toast(ok?`Copiado: linhas ${a} a ${b} de ${MESL[i-1].toLowerCase()}. Cole na linha ${a} da planilha.`:"Não foi possível copiar.");return}
@@ -2362,7 +2374,7 @@ function homeHTML(){
   const ck=(on,attr,tip)=>`<button type="button" class="rt-ck ${on?"on":""}" ${attr} title="${esc(tip)}" aria-label="${esc(tip)}">${on?"✓":"–"}</button>`;
   const R=[];
   Object.keys(HOME_FDC).filter(id=>FLUXOS[id]&&exOk(HOME_FDC[id][0])).forEach(id=>{const k=id+"|"+cm,dt=(cfg.fdcEnv||{})[k],f=FLUXOS[id],fern=HOME_FDC[id][1]==="dia 04";
-    R.push({l:f.t,sub:cml+" · enviar para "+f.env,prazo:fern?"até 04/"+mm:"mensal",late:fern&&!dt&&m+"-04"<td,soon:fern&&!dt&&m+"-04"===td,ok:!!dt,info:dt?"enviado "+dm(dt):"",mark:ck(!!dt,`data-fdcenv="${esc(k)}"`,dt?"Enviado em "+fmtDate(dt)+" · clique para desmarcar":"Marcar como enviado hoje"),tab:`data-tab="${id}"`})});
+    R.push({l:f.t,sub:cml+" · enviar para "+f.env,prazo:fern?"até 04/"+mm:"mensal",late:fern&&!dt&&m+"-04"<td,soon:fern&&!dt&&m+"-04"===td,ok:!!dt,info:dt?"enviado "+dm(dt):"",mark:ck(!!dt,`data-fdcenv="${esc(k)}"`,dt?"Enviado em "+fmtDate(dt)+" · clique para mudar a data ou desmarcar":"Marcar como enviado (escolha a data)"),tab:`data-tab="${id}"`})});
   if(exOk("fernando")){const e=lucEnv(cm)||{},i=LUC_ST.indexOf(e.status),ok=i>=1;
     R.push({l:"Levantamento Fernando x Luciano",sub:cml+" · metade das despesas do Luciano",prazo:"dias 5 a 10",late:!ok&&m+"-10"<td,soon:!ok&&m+"-10"===td,ok,info:ok?e.status.toLowerCase()+(e.envio?" "+dm(e.envio):""):"",mark:ok?`<button type="button" class="rt-ck on" data-gotab="repasses|luc" title="Situação: ${esc(e.status)} · abrir Fernando x Luciano">✓</button>`:ck(false,`data-lucstep="${esc(cm)}|1"`,"Marcar como enviado ao Fernando hoje"),tab:`data-gotab="repasses|luc"`})}
   {const F=(data.faturas||[]),cards=CC_LIST.filter(c=>{const t=ccTit(c);if(!gExec||gExec==="ambos"||!t)return true;return PF&&PF.dono?PF.dono(t)===gExec:true});
