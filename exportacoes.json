@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "geradoEm": "2026-12-14T17:42:12.404Z",
+ "geradoEm": "2026-12-15T19:18:58.796Z",
  "executivos": {
   "fernando": "Fernando",
   "leticia": "Leticia",
@@ -434,6 +434,11 @@
       {
        "k": "paciente",
        "l": "Paciente (reembolso SulAmérica)",
+       "t": "text"
+      },
+      {
+       "k": "fdc",
+       "l": "Linha do fluxo de caixa",
        "t": "text"
       },
       {
