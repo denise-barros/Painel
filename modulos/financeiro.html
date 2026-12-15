@@ -781,7 +781,7 @@ const TABS=[
     M("valor","Valor"),SE("forma","Forma de pagamento",["PIX","Boleto","Transferência","Cartão de crédito","Dinheiro"],{f:false}),TX("nf","Documento de cobrança (NF, boleto ou chave PIX)",{w:180}),DT("venc","Vencimento (se houver)"),
     SE("pagador","Pagador (de quem é o dinheiro)",["Leticia","Shayer"],{f:false}),SE("aprovacao","Aprovação do pagador",["Aguardando","Aprovada"],{f:false}),
     SE("status","Situação",["Pendente","Pago","Cancelado"]),DT("dtpg","Data do pagamento"),TX("comp","Comprovante de pagamento",{w:160}),
-    SE("reemb","Reembolso",["N/A","SulAmérica","Camino School"]),TX("paciente","Paciente (reembolso SulAmérica)",{w:150}),LG("obs","Observações",{w:200})],
+    SE("reemb","Reembolso",["N/A","SulAmérica","Camino School"]),TX("paciente","Paciente (reembolso SulAmérica)",{w:150}),Object.defineProperty(SE("fdc","Linha do fluxo de caixa",[],{f:false}),"opts",{get:()=>fdcLinhas(),enumerable:true}),LG("obs","Observações",{w:200})],
     kpis:rows=>{const E=rows.map(r=>[r,solEtapa(r)]),n=k=>E.filter(([,e])=>e.k===k),sv=l=>fmtMoney(l.reduce((a,[r])=>a+(+r.valor||0),0));
       const rec=n("recebida"),pr=n("pronta"),sc=E.filter(([,e])=>e.semComp),ra=E.filter(([,e])=>e.reembAberto),vc=E.filter(([,e])=>e.vencida);
       return[pr.length?{l:"Prontas para pagar",v:pr.length+" · "+sv(pr)}:null,vc.length?{l:"Vencidas",v:String(vc.length),c:"neg"}:null,rec.length?{l:"Faltam dados",v:String(rec.length)}:null,
@@ -1884,15 +1884,18 @@ const FDC_PES={"fdc-fernando":"Fernando","fdc-luciano":"Luciano","fdc-leticia":"
    (campo pac do pagamento; sem pac, vale o paciente do cadastro: entra se for só das crianças ou se o cadastro não tiver paciente) (Denise, 11/12/2026) */
 const CRI_RE=/\b(anna|ana|spike)\b/i;
 const crFdcs=c=>[c&&c.fdc,c&&c.fdc2].map(v=>String(v||"").trim()).filter(Boolean);
+/* solicitação de pagamento paga também entra no fluxo, na linha escolhida na ficha (campo fdc) (Denise, 15/12/2026) */
+const lnFdcs=x=>x.sol?[String(x.sol.fdc||"").trim()].filter(Boolean):crFdcs(x.cr);
+const lnCr=x=>x.sol?{paciente:x.sol.paciente||""}:x.cr,lnK=x=>x.sol?{pac:x.sol.paciente||"",valor:x.sol.valor,dtpg:x.sol.dtpg,pagoEm:x.sol.pagoEm}:x.k;
 function fdcPacOk(lbl,cr,k){if(!/^Crianças · /.test(lbl))return true;const p=String((k&&k.pac)||"").trim();if(p)return CRI_RE.test(p);
   const pc=String((cr&&cr.paciente)||"").split(/[,;\/]|\be\b/).map(x=>x.trim()).filter(Boolean);return !pc.length||pc.every(x=>CRI_RE.test(x))}
 const fdcLbl=(tid,r)=>FDC_PES[tid]+" · "+String(r.cat||"").trim();
 function fdcLinhas(){const y=new Date().getFullYear(),o=[];Object.keys(FDC_PES).forEach(tid=>(data[tid]||[]).filter(r=>+r.ano===y||+r.ano===state.year).sort((a,b)=>String(a.grupo).localeCompare(String(b.grupo))||(a.ordem||0)-(b.ordem||0)).forEach(r=>{const l=fdcLbl(tid,r);if(r.link!=="fdc-luciano"&&!o.includes(l))o.push(l)}));return o}
 let fdcMemo={};
 function fdcAuto(tid,r,i,y){const ym=y+"-"+String(i).padStart(2,"0");if(ym<CP_INI)return[];const lbs=[fdcLbl(tid,r)].concat((r.alias||[]).map(a=>FDC_PES[tid]+" · "+a));
-  if(!fdcMemo[ym])fdcMemo[ym]=cpLines(ym).filter(x=>x.pago&&!x.nh&&x.cr&&crFdcs(x.cr).length);
+  if(!fdcMemo[ym])fdcMemo[ym]=cpLines(ym).filter(x=>x.pago&&!x.nh&&(x.cr||x.sol)&&lnFdcs(x).length);
   const oldP=(data.cronograma||[]).filter(c=>crFdcs(c).some(l=>lbs.includes(l)&&fdcPacOk(l,c,null))).flatMap(c=>Object.entries(c.meses||{}).filter(([k,x])=>k<CP_INI&&x&&x.s==="Pago"&&x.pagoEm&&String(x.pagoEm).slice(0,7)===ym&&ym>=CP_INI).map(([k,x])=>{const v=+x.v||0,pd=new Date(x.pagoEm);return{v:Math.round(v*100)/100,d:`${String(pd.getDate()).padStart(2,"0")}.${String(pd.getMonth()+1).padStart(2,"0")} R$ ${fmtMoney(v)} ${c.despesa} (ref. ${fmtMonth(k)})`,key:"old:"+c.id+"|"+k}}));
-  return oldP.concat(fdcMemo[ym].filter(x=>crFdcs(x.cr).some(l=>lbs.includes(l)&&fdcPacOk(l,x.cr,x.k))).map(x=>{const v=hasV(x.k&&x.k.valor)?+x.k.valor:+x.valor||0;const pd=x.k&&x.k.dtpg?new Date(x.k.dtpg+"T12:00"):x.k&&x.k.pagoEm?new Date(x.k.pagoEm):null;
+  return oldP.concat(fdcMemo[ym].filter(x=>lnFdcs(x).some(l=>lbs.includes(l)&&fdcPacOk(l,lnCr(x),lnK(x)))).map(x=>{const xk=lnK(x),v=hasV(xk&&xk.valor)?+xk.valor:+x.valor||0;const pd=xk&&xk.dtpg?new Date(String(xk.dtpg).slice(0,10)+"T12:00"):xk&&xk.pagoEm?new Date(xk.pagoEm):null;
     const dd=pd?String(pd.getDate()).padStart(2,"0")+"."+String(pd.getMonth()+1).padStart(2,"0"):String(x.d||"").padStart(2,"0")+"."+String(i).padStart(2,"0");
     return{v:Math.round(v*100)/100,d:`${dd} R$ ${fmtMoney(v)} ${x.desc}`,key:x.key}}))}
 /* a partir de novembro de 2026 o fechamento é feito só pelo Painel; antes disso valem os números das planilhas */
