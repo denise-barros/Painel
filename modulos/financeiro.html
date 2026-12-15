@@ -1885,8 +1885,14 @@ const FDC_PES={"fdc-fernando":"Fernando","fdc-luciano":"Luciano","fdc-leticia":"
 const CRI_RE=/\b(anna|ana|spike)\b/i;
 const crFdcs=c=>[c&&c.fdc,c&&c.fdc2].map(v=>String(v||"").trim()).filter(Boolean);
 /* solicitação de pagamento paga também entra no fluxo, na linha escolhida na ficha (campo fdc) (Denise, 15/12/2026) */
-const lnFdcs=x=>x.sol?[String(x.sol.fdc||"").trim()].filter(Boolean):crFdcs(x.cr);
 const lnCr=x=>x.sol?{paciente:x.sol.paciente||""}:x.cr,lnK=x=>x.sol?{pac:x.sol.paciente||"",valor:x.sol.valor,dtpg:x.sol.dtpg,pagoEm:x.sol.pagoEm}:x.k;
+/* o que é das crianças entra no fluxo da Leticia e reflete na prestação de contas das Crianças (combinado com a Denise): pagamento de
+   Anna ou Spike (paciente do pagamento; sem ele, cadastro marcado Crianças ou com paciente só das crianças) ligado a "Leticia · X" também
+   entra em "Crianças · X", mesmo sem a 2ª linha no cadastro (15/12/2026) */
+function lnKids(x){const k=lnK(x),c=lnCr(x)||{},p=String((k&&k.pac)||"").trim();if(p)return CRI_RE.test(p);if(c.criancas==="Sim")return true;
+  const pc=String(c.paciente||"").split(/[,;\/]|\be\b/).map(v=>v.trim()).filter(Boolean);return pc.length>0&&pc.every(v=>CRI_RE.test(v))}
+function lnFdcs(x){const o=x.sol?[String(x.sol.fdc||"").trim()].filter(Boolean):crFdcs(x.cr);
+  if(lnKids(x))o.slice().forEach(l=>{if(/^Leticia · /.test(l)){const c="Crianças · "+l.slice(10);if(!o.includes(c))o.push(c)}});return o}
 function fdcPacOk(lbl,cr,k){if(!/^Crianças · /.test(lbl))return true;const p=String((k&&k.pac)||"").trim();if(p)return CRI_RE.test(p);
   const pc=String((cr&&cr.paciente)||"").split(/[,;\/]|\be\b/).map(x=>x.trim()).filter(Boolean);return !pc.length||pc.every(x=>CRI_RE.test(x))}
 const fdcLbl=(tid,r)=>FDC_PES[tid]+" · "+String(r.cat||"").trim();
