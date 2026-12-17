@@ -28,7 +28,7 @@ function sideNav(o){
     const tail=(x.soon?'<span class="soon">'+esc(x.soon)+'</span>':'')+(x.cnt?'<span class="cnt'+(x.alert?' alert':'')+'">'+x.cnt+'</span>':'');
     return x.child?'<button class="nm-item nm-c'+(x.on?' on':'')+'" data-snav="'+esc(x.nav)+'"><span class="lbl">'+esc(x.l)+'</span>'+tail+'</button>'
       :'<div class="nm-grp"><button class="nm-item nm-g'+(x.on?' on':'')+'" data-snav="'+esc(x.nav)+'">'+MI(x.ic||MIC.geral)+'<b class="lbl">'+esc(x.l)+'</b>'+tail+'</button></div>';};
-  return '<nav class="neg-menu" aria-label="'+esc(o.title)+'"><div class="nm-head"><div class="nm-mark">'+esc(o.mark)+'</div><div><b>'+esc(o.title)+'</b><small>'+esc(o.sub)+'</small></div></div><div class="nm-list">'+o.items.map(it).join('')+'</div></nav>';
+  return '<nav class="neg-menu" aria-label="'+esc(o.title)+'"><div class="nm-head"><div><b>'+esc(o.title)+'</b><small>'+esc(o.sub)+'</small></div></div><div class="nm-list">'+o.items.map(it).join('')+'</div></nav>';
 }
 const sideWrap=(menu,body)=>'<div class="wrap"><div class="side-layout">'+menu+'<div class="side-main">'+body+'</div></div></div>';
 document.addEventListener('click',e=>{

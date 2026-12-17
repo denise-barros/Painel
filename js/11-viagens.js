@@ -185,7 +185,7 @@ function viaMenu(){
   const STAR='<svg viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.8 5.4-.7z"/></svg>';
   const BED='<svg viewBox="0 0 24 24"><path d="M4 18V7M4 14h16v4M20 14v-2a3 3 0 0 0-3-3h-6v5"/><circle cx="7.5" cy="11" r="1.5"/></svg>';
   const PERS='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg>';
-  return '<nav class="neg-menu" aria-label="Viagens"><div class="nm-head"><div class="nm-mark">VI</div><div><b>Viagens</b><small>Deles e de quem visita</small></div></div><div class="nm-list">'+
+  return '<nav class="neg-menu" aria-label="Viagens"><div class="nm-head"><div><b>Viagens</b><small>Deles e de quem visita</small></div></div><div class="nm-list">'+
     '<button class="nm-item nm-g'+on('ger')+'" data-via-tab="ger"><span class="nm-chip">'+CHK+'</span><b class="lbl">Visão geral</b>'+cnt(nd)+'</button>'+
     '<div class="nm-grp"><button class="nm-item nm-g'+on('viagens')+'" data-via-tab="viagens"><span class="nm-chip">'+IC.via+'</span><b class="lbl">Executivos e família</b>'+cnt(n1)+'</button></div>'+
     '<div class="nm-grp"><button class="nm-item nm-g'+on('vis')+'" data-via-tab="vis"><span class="nm-chip">'+PERS+'</span><b class="lbl">Visitantes</b>'+cnt(n3)+'</button></div>'+
