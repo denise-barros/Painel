@@ -92,6 +92,7 @@ Object.assign(REC,{
     {k:'situacao',l:'Situação',opts:['Disponível','Usado parcialmente','Usado','Expirado','Em andamento','Recebido'],hint:'Crédito: Disponível, Usado parcialmente, Usado ou Expirado. Estorno: Em andamento ou Recebido.'},
     {k:'obs',l:'Observações',long:true}]},
   'via-pts':{one:'programa de pontos',col:'abas/pontos/linhas',fem:false,fields:[
+    {k:'cia',l:'Companhia aérea',ph:'Ex.: LATAM',hint:'Deixe em branco se o programa não é de uma companhia aérea (banco, cartão, hotel).'},
     {k:'prog',l:'Programa',req:true,ph:'Ex.: Programa de milhas A'},
     {k:'titular',l:'Titular',opts:['Leticia','Fernando']},
     {k:'codigo',l:'Código ou número do programa'},
@@ -203,8 +204,7 @@ function renderVia(){
   const creds=recs('via-cred').filter(credExecOk);const vis=recs('via-vis').filter(visExecOk);
   if(!['ger','viagens','vis','cred','pts','hot'].includes(S.viaTab))S.viaTab='ger';
   const HERO={ger:['Viagens','Viagens, visitantes, pontos e créditos, e as demandas de viagem.'],viagens:['Executivos e família','Viagens dos executivos e da família.'],cred:['Créditos e estornos de viagem','Créditos de companhias aéreas e hotéis e estornos a receber, com validade.'],paises:['Requisitos por país','Requisitos de entrada, com fonte e data da verificação.'],pts:['Programas de pontos','Saldos, vencimentos e parcerias. As senhas ficam no gerenciador de senhas; aqui fica só onde encontrá-las.'],hot:['Preferência de hotéis','Hotéis em que já se hospedaram, para consultar quando houver uma nova viagem.'],vis:['Visitantes','Quem vem de fora: hospedagem, transfers, agenda e orçamento. Tudo vai para o reembolso.']}[S.viaTab];
-  const ACT={ger:'',viagens:'<button class="btn primary" data-new-rec="via">Nova viagem</button>',cred:'<button class="btn primary" data-new-rec="via-cred">Crédito ou estorno</button>',pts:'<button class="btn primary" data-new-rec="via-pts">Programa</button>',hot:'<button class="btn primary" data-new-rec="via-hotel">Hotel</button>',paises:'',vis:'<button class="btn primary" data-new-rec="via-vis">Visitante</button>'}[S.viaTab];
-  const K4='<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">';
+  const ACT={ger:'',viagens:'<button class="btn primary" data-new-rec="via">Nova viagem</button>',cred:'<button class="btn primary" data-new-rec="via-cred">Crédito ou estorno</button>',pts:'<input class="sel qsearch" id="via-pts-q" type="search" placeholder="Buscar companhia ou programa" value="'+esc(S.viaPtsQ||'')+'" aria-label="Buscar companhia aérea ou programa"><button class="btn primary" data-new-rec="via-pts">Programa</button>',hot:'<button class="btn primary" data-new-rec="via-hotel">Hotel</button>',paises:'',vis:'<button class="btn primary" data-new-rec="via-vis">Visitante</button>'}[S.viaTab];
   let h='<div class="wrap"><div class="side-layout">'+viaMenu()+'<div class="side-main"><div class="plan-hero"><div><h2>'+HERO[0]+'</h2></div><div class="acts">'+ACT+'</div></div>';
   if(S.viaTab==='ger'){
     const lim30=addDays(t0,30);
@@ -213,8 +213,13 @@ function renderVia(){
     const pp=recs('via-pts').filter(ptsExecOk);
     const pVen=pp.filter(r=>r.venc&&r.venc>=t0&&r.venc<=lim30).length,pVenc=pp.filter(r=>r.venc&&r.venc<t0&&!ptsCiente(r)).length;
     const cOk=creds.filter(c=>!credEst(c)&&!CRED_FECH.includes(c.situacao)),cEs=creds.filter(c=>credEst(c)&&!CRED_FECH.includes(c.situacao));
-    h+='<div class="kpis" style="grid-template-columns:repeat(5,minmax(0,1fr))">'+kpi('Viagens em 30 dias',String(prox),prox?'warn':'','executivos e família')+kpi('Visitantes em 30 dias',String(vProx),vProx?'warn':'')+
-      kpi('Pontos vencendo',String(pVen+pVenc),pVenc?'neg':pVen?'warn':'',pVenc?pVenc+' já vencido'+(pVenc>1?'s':''):'em 30 dias')+kpi('Créditos disponíveis',String(cOk.length))+kpi('Estornos em andamento',String(cEs.length),cEs.length?'warn':'')+'</div>';
+    const vAgora=vAb.filter(x=>x.chegada&&x.chegada<=t0&&(x.partida||x.chegada)>=t0).length;
+    const cVen=cOk.filter(c=>credSoon(c)||credLate(c)),cAtr=cOk.filter(credLate);
+    const vPend=vis.filter(x=>!x.reembLancado&&+x.orcamento&&x.status!=='Cancelada');
+    const rTot=reembPend.reduce((a,g)=>a+(+g.valor||0),0)+vPend.reduce((a,x)=>a+(+x.orcamento||0),0),rN=reembPend.length+vPend.length;
+    h+='<div class="kpis" style="grid-template-columns:repeat(6,minmax(0,1fr))">'+kpi('Viagens em 30 dias',String(prox),prox?'warn':'',andamento?andamento+' em andamento agora':'executivos e família')+kpi('Visitantes em 30 dias',String(vProx),vProx?'warn':'',vAgora?vAgora+' recebendo agora':'')+
+      kpi('Pontos vencendo',String(pVen+pVenc),pVenc?'neg':pVen?'warn':'',pVenc?pVenc+' já vencido'+(pVenc>1?'s':''):'em 30 dias')+kpi('Créditos vencendo',String(cVen.length),cAtr.length?'neg':cVen.length?'warn':'',cAtr.length?cAtr.length+' vencido'+(cAtr.length>1?'s':'')+' sem uso':cOk.length+' disponíve'+(cOk.length===1?'l':'is'))+
+      kpi('Estornos em andamento',String(cEs.length),cEs.length?'warn':'')+kpi('A lançar no reembolso',fmtMoney(rTot),rN?'warn':'',rN?rN+' sem lançar':'nada pendente')+'</div>';
     h+=demBlock('k-via');
   }
   else if(S.viaTab==='hot'){
@@ -233,34 +238,15 @@ function renderVia(){
     const uni={};base.forEach(r=>ptsParcs(r).forEach(x=>{const k=x.toLowerCase();if(!uni[k])uni[k]=x;}));
     const opts=Object.keys(uni).sort((a,b)=>uni[a].localeCompare(uni[b],'pt')).map(k=>[k,uni[k]]);
     if(S.viaPar&&!uni[S.viaPar])S.viaPar='';
-    const rs=S.viaPar?base.filter(r=>ptsParcs(r).some(x=>x.toLowerCase()===S.viaPar)):base;
-    const lim=addDays(t0,30);
-    h+=K4+kpi('Programas',String(rs.length))+kpi('Com saldo',String(rs.filter(r=>+r.pts>0).length))+kpi('Vencem em 30 dias',String(rs.filter(r=>r.venc&&r.venc>=t0&&r.venc<=lim).length),rs.some(r=>r.venc&&r.venc>=t0&&r.venc<=lim)?'warn':'')+kpi('Vencidos',String(rs.filter(r=>r.venc&&r.venc<t0&&!ptsCiente(r)).length),rs.some(r=>r.venc&&r.venc<t0&&!ptsCiente(r))?'neg':'')+'</div>';
-h+=demBlock('c-via-pontos',null,{title:'Demandas de programas de pontos',newLbl:'+ Nova demanda'});
+    const nq=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const q=nq(S.viaPtsQ).trim();
+    const rs=(S.viaPar?base.filter(r=>ptsParcs(r).some(x=>x.toLowerCase()===S.viaPar)):base).filter(r=>!q||[r.cia,r.prog,r.codigo,r.parc].some(x=>nq(x).includes(q)));
     h+='<div class="filters">'+selHtml('via-par',S.viaPar,[['','Todas as parcerias']].concat(opts),'Filtrar por parceria')+(S.viaPar?'<button class="btn sm ghost" data-via-par-clear="1">Limpar filtro</button>':'')+'</div>';
-    h+=viaPontos(rs);
+    h+=(q&&base.length&&!rs.length)?'<ul class="list"><li><div class="empty"><b>Nada encontrado</b>Nenhuma companhia aérea ou programa com “'+esc(S.viaPtsQ.trim())+'”. Confira a busca ou limpe o filtro de parceria.</div></li></ul>':viaPontos(rs);
   }else if(S.viaTab==='cred'){
-    const money=l=>{const b=l.filter(c=>!c.moeda||c.moeda==='BRL').reduce((a,c)=>a+(+c.valor||0),0);const ext={};l.filter(c=>c.moeda&&c.moeda!=='BRL').forEach(c=>{ext[c.moeda]=(ext[c.moeda]||0)+(+c.valor||0);});return [fmtMoney(b)].concat(Object.entries(ext).map(([m,v])=>m+' '+fmtMoney(v).replace('R$','').trim())).join(' + ');};
-    const cr=creds.filter(c=>!credEst(c)&&!CRED_FECH.includes(c.situacao));
-    const es=creds.filter(c=>credEst(c)&&!CRED_FECH.includes(c.situacao));
-    const prox=cr.filter(c=>c.validade&&c.validade>=t0).sort((a,b)=>a.validade.localeCompare(b.validade))[0];
-    const atr=cr.filter(credLate);
-    h+=K4+kpi('Créditos disponíveis',String(cr.length),'',cr.length?money(cr):'nenhum')+kpi('Estornos em andamento',String(es.length),es.length?'warn':'',es.length?money(es):'nenhum')+
-      kpi('Próximo vencimento',prox?fmtDateFull(prox.validade):'—',prox&&credSoon(prox)?'warn':'',prox?prox.emissor:'sem prazo')+kpi('Vencidos sem uso',String(atr.length),atr.length?'neg':'')+'</div>';
-h+=demBlock('c-via-creditos',null,{title:'Demandas de créditos e estornos',newLbl:'+ Nova demanda'});
     h+=viaCreditos(creds);
   }else if(S.viaTab==='vis'){
-    const vAb=vis.filter(x=>!['Concluída','Cancelada'].includes(x.status));
-    const agora=vAb.filter(x=>x.chegada&&x.chegada<=t0&&(x.partida||x.chegada)>=t0).length;
-    const prox30=vAb.filter(x=>x.chegada&&x.chegada>t0&&x.chegada<=addDays(t0,30)).length;
-    const pend=vis.filter(x=>!x.reembLancado&&+x.orcamento&&x.status!=='Cancelada');
-    h+=K4+kpi('Recebendo agora',String(agora),agora?'warn':'')+kpi('Próximos 30 dias',String(prox30))+kpi('A lançar no reembolso',fmtMoney(pend.reduce((a,x)=>a+(+x.orcamento||0),0)),pend.length?'warn':'',pend.length+' sem lançar')+kpi('Já no reembolso',String(vis.filter(x=>x.reembLancado).length))+'</div>';
-h+=demBlock('c-via-visitantes',null,{title:'Demandas de visitantes',newLbl:'+ Nova demanda'});
     h+=viaVisitantes(vis);
   }else{
-    h+=K4+kpi('Viajando agora',String(andamento),andamento?'warn':'')+kpi('Próximos 30 dias',String(prox))+kpi('Gastos a reembolsar',fmtMoney(reembPend.reduce((a,g)=>a+(+g.valor||0),0)),reembPend.length?'warn':'',reembPend.length+' sem lançar')+
-      kpi('Créditos vencendo',String(creds.filter(c=>credSoon(c)||credLate(c)).length),creds.some(credLate)?'neg':creds.some(credSoon)?'warn':'','em 60 dias')+'</div>';
-if(S.viaTab==='viagens')h+=demBlock('c-via-viagens',null,{title:'Demandas de viagens',newLbl:'+ Nova demanda'});
     if(S.viaTab==='viagens'){
       h+='<div class="filters">'+selHtml('via-tipo',S.viaTipo,[['','Corporativas e pessoais'],['Corporativa','Só corporativas'],['Pessoal','Só pessoais']],'Tipo de viagem')+'</div>'+viaLista(vs);}
     else if(S.viaTab==='paises')h+=viaPaises();
@@ -336,9 +322,9 @@ function viaFicha(v){
 function viaPontos(rs){
   if(!rs.length)return '<ul class="list"><li><div class="empty"><b>Nenhum programa cadastrado</b>Cadastre os programas de pontos e milhas com saldo, vencimento e parcerias, ou limpe o filtro de parceria.</div></li></ul>';
   const t0=todayISO(),lim=addDays(t0,30);const nf=n=>Number(n).toLocaleString('pt-BR');
-  const o=rs.slice().sort((a,b)=>String(a.prog||'').localeCompare(String(b.prog||''),'pt'));
-  return '<div class="tbl-wrap pts-w"><table class="num-t"><thead><tr><th>Programa</th><th>Titular</th><th>Login</th><th class="r">Pontuação</th><th>Vencimento</th><th>Atualizado</th><th>Parcerias</th><th></th></tr></thead><tbody>'+
-    o.map(r=>'<tr data-rec="via-pts:'+esc(r.id)+'" tabindex="0"><td><span style="display:block">'+esc(r.prog||'Sem nome')+'</span>'+(r.codigo?'<small class="dim">'+esc(r.codigo)+'</small>':'')+'</td><td>'+esc(r.titular||'')+'</td><td>'+esc(r.login||'')+'</td><td class="r">'+(+r.pts?nf(r.pts):'')+'</td><td>'+(r.venc?'<span class="tag '+(ptsCiente(r)?'':r.venc<t0?'bad':r.venc<=lim?'warn':'')+'">'+esc(fmtDateFull(r.venc))+'</span>'+(ptsCiente(r)?' <small class="dim">vencido, ciente</small>':''):'')+'</td><td class="dim">'+(r.atual?'<span class="tag '+(r.atual<t0.slice(0,7)+'-01'?'warn':'')+'">'+esc(fmtDateFull(r.atual))+'</span>':'<span class="tag warn">Sem data</span>')+'</td><td>'+esc(r.parc||'')+'</td><td class="r">'+((r.venc&&r.venc<t0&&!ptsCiente(r))?'<button class="btn sm" data-via-pts-ciente="'+esc(r.id)+'" data-venc="'+esc(r.venc)+'" title="Marca que você viu que venceu e está ciente">Ciente</button> ':'')+(r.atual===t0?'':'<button class="btn sm" data-via-pts-ok="'+esc(r.id)+'" title="Marca como conferido hoje, sem mudar a pontuação">Conferido</button>')+'</td></tr>').join('')+'</tbody></table></div>';
+  const o=rs.slice().sort((a,b)=>(!a.cia-!b.cia)||String(a.cia||'').localeCompare(String(b.cia||''),'pt')||String(a.prog||'').localeCompare(String(b.prog||''),'pt'));
+  return '<div class="tbl-wrap pts-w"><table class="num-t"><thead><tr><th class="a-t">Companhia aérea</th><th class="a-t">Programa</th><th>Titular</th><th>Login</th><th class="r">Pontuação</th><th>Vencimento</th><th>Atualizado</th><th>Parcerias</th><th></th></tr></thead><tbody>'+
+    o.map(r=>'<tr data-rec="via-pts:'+esc(r.id)+'" tabindex="0"><td class="a-t">'+(r.cia?esc(r.cia):'<span class="dim">–</span>')+'</td><td class="a-t"><span style="display:block">'+esc(r.prog||'Sem nome')+'</span>'+(r.codigo?'<small class="dim">'+esc(r.codigo)+'</small>':'')+'</td><td>'+esc(r.titular||'')+'</td><td>'+esc(r.login||'')+'</td><td class="r">'+(+r.pts?nf(r.pts):'')+'</td><td>'+(r.venc?'<span class="tag '+(ptsCiente(r)?'':r.venc<t0?'bad':r.venc<=lim?'warn':'')+'">'+esc(fmtDateFull(r.venc))+'</span>'+(ptsCiente(r)?' <small class="dim">vencido, ciente</small>':''):'')+'</td><td class="dim">'+(r.atual?'<span class="tag '+(r.atual<t0.slice(0,7)+'-01'?'warn':'')+'">'+esc(fmtDateFull(r.atual))+'</span>':'<span class="tag warn">Sem data</span>')+'</td><td>'+esc(r.parc||'')+'</td><td class="r">'+((r.venc&&r.venc<t0&&!ptsCiente(r))?'<button class="btn sm" data-via-pts-ciente="'+esc(r.id)+'" data-venc="'+esc(r.venc)+'" title="Marca que você viu que venceu e está ciente">Ciente</button> ':'')+(r.atual===t0?'':'<button class="btn sm" data-via-pts-ok="'+esc(r.id)+'" title="Marca como conferido hoje, sem mudar a pontuação">Conferido</button>')+'</td></tr>').join('')+'</tbody></table></div>';
 }
 function viaVisitantes(vis){
   const t0=todayISO();const rows=vis.slice().sort((a,b)=>String(a.chegada||'9').localeCompare(String(b.chegada||'9')));
@@ -556,7 +542,7 @@ function search(q){
   recs('fam-ev').forEach(r=>{if(m(r.titulo)||m(r.local))out.push({k:'Evento',t:r.titulo,rec:'fam-ev:'+r.id});});
   recs('via').forEach(r=>{if(m(r.titulo)||m(r.motivo)||m(r.obs)||m(r.outros))out.push({k:'Viagem',t:r.titulo,via:r.id});});
   recs('via-item').forEach(r=>{if(m(r.descricao)||m(r.localizador)||m(r.fornecedor))out.push({k:'Reserva',t:r.descricao,rec:'via-item:'+r.id});});
-  recs('via-pts').forEach(r=>{if(m(r.prog)||m(r.codigo))out.push({k:'Pontos',t:r.prog,rec:'via-pts:'+r.id});});
+  recs('via-pts').forEach(r=>{if(m(r.prog)||m(r.codigo)||m(r.cia))out.push({k:'Pontos',t:(r.cia?r.cia+' · ':'')+r.prog,rec:'via-pts:'+r.id});});
   recs('via-vis').forEach(r=>{if(m(r.nome)||m(r.organizacao))out.push({k:'Visitante',t:r.nome,rec:'via-vis:'+r.id});});
   recs('via-pais').forEach(r=>{if(m(r.nome))out.push({k:'País',t:r.nome,rec:'via-pais:'+r.id});});
   recs('via-cred').forEach(r=>{if(m(r.emissor)||m(r.codigo))out.push({k:'Crédito',t:r.emissor,rec:'via-cred:'+r.id});});
@@ -878,6 +864,7 @@ $('#q').addEventListener('input',()=>{hi=0;renderResults();});
 document.addEventListener('input',e=>{
   if(e.target.id==='dpf-q'){S.dpF.q=e.target.value;renderCurrent();}
   if(e.target.id==='facf-q'){S.facF.q=e.target.value;renderCurrent();}
+  if(e.target.id==='via-pts-q'){S.viaPtsQ=e.target.value;renderCurrent();}
 });
 $('#q').addEventListener('focus',renderResults);
 $('#q').addEventListener('keydown',e=>{

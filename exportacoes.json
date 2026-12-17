@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "geradoEm": "2026-12-15T19:18:58.796Z",
+ "geradoEm": "2026-12-17T19:34:05.206Z",
  "executivos": {
   "fernando": "Fernando",
   "leticia": "Leticia",
@@ -1258,10 +1258,16 @@
     {
      "nome": "Programas de pontos",
      "ordem": [
+      "cia",
       "prog"
      ],
      "fonte": "abas/pontos/linhas",
      "colunas": [
+      {
+       "k": "cia",
+       "l": "Companhia aérea",
+       "t": "text"
+      },
       {
        "k": "prog",
        "l": "Programa",
