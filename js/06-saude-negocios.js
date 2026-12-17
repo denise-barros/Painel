@@ -255,7 +255,7 @@ function negMenu(emps){
     return (e.situacao&&e.situacao!=='Ativa'?'<span class="soon">'+esc(e.situacao==='Em encerramento'?'encerrando':e.situacao)+'</span>':'')+(n?'<span class="cnt'+(late?' alert':'')+'">'+n+'</span>':'');};
   const root=e=>'<button class="nm-item nm-g'+(S.negE===e.id?' on':'')+'" data-neg-e="'+esc(e.id)+'"><span class="nm-chip">'+IC.neg+'</span><b class="lbl">'+esc(e.nome)+'</b>'+info(e)+'</button>';
   const child=e=>'<button class="nm-item nm-c'+(S.negE===e.id?' on':'')+'" data-neg-e="'+esc(e.id)+'"><span class="lbl">'+esc(e.nome)+'</span>'+info(e)+'</button>';
-  return '<nav class="neg-menu" aria-label="Empresas"><div class="nm-head"><div class="nm-mark">NE</div><div><b>Negócios</b><small>Empresas e unidades</small></div></div><div class="nm-list">'+
+  return '<nav class="neg-menu" aria-label="Empresas"><div class="nm-head"><div><b>Negócios</b><small>Empresas e unidades</small></div></div><div class="nm-list">'+
     '<button class="nm-item nm-g'+(!S.negE&&S.negPg!=='cert'?' on':'')+'" data-neg-e=""><span class="nm-chip">'+GRID+'</span><b class="lbl">Visão geral</b></button>'+
     '<button class="nm-item nm-g'+(!S.negE&&S.negPg==='cert'?' on':'')+'" data-neg-pg="cert"><span class="nm-chip">'+CERT+'</span><b class="lbl">Certificados digitais</b>'+certInfo()+'</button>'+
     emps.filter(e=>!e.pai||!emps.some(x=>x.id===e.pai)).map(r=>'<div class="nm-grp">'+root(r)+emps.filter(c=>c.pai===r.id).map(child).join('')+'</div>').join('')+
