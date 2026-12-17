@@ -70,8 +70,8 @@ const ARQUIVOS = [
     { nome: 'Contratos', fin: 'emp-contratos', ordem: ['numero'] },
     { nome: 'Empréstimos à equipe', rec: 'dp-emp', ordem: ['-data'] }] },
   { id: 'pontos', nome: 'Programas de pontos', pasta: P.pontos, planilha: '1rI28kP7xzo3xfPebHc6lVb_ss6cdFAN_2oCQfIg8tko', abas: [
-    { nome: 'Programas de pontos', fonte: 'abas/pontos/linhas', ordem: ['prog'], colunas: [
-      ['prog', 'Programa'], ['titular', 'Titular'], ['pts', 'Pontuação', 'num'], ['venc', 'Próximo vencimento', 'date'],
+    { nome: 'Programas de pontos', fonte: 'abas/pontos/linhas', ordem: ['cia', 'prog'], colunas: [
+      ['cia', 'Companhia aérea'], ['prog', 'Programa'], ['titular', 'Titular'], ['pts', 'Pontuação', 'num'], ['venc', 'Próximo vencimento', 'date'],
       ['atual', 'Última atualização', 'date'], ['parc', 'Parcerias'], ['obs', 'Observações']] }] },
   /* ---------- Operação ---------- */
   { id: 'demandas', nome: 'Demandas da Operação', pasta: P.sec, abas: [
