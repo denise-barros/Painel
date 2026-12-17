@@ -462,8 +462,8 @@ li>div.item{cursor:default}
 #v-neg .nm-head{padding:16px 16px 12px}
 #v-neg .side-main{overflow:auto;padding:20px max(16px,calc((100% - 1000px)/2)) 56px}
 .nm-head{display:flex;align-items:center;gap:9px;padding:16px 6px 12px}
-.nm-head b{display:block;font-family:var(--f-display);font-weight:600;font-size:11.5px;letter-spacing:-.03em}
-.nm-head small{display:block;font-size:9.5px;color:var(--muted);margin-top:2px}
+.nm-head b{display:block;font-family:var(--f-display);font-weight:600;font-size:13.5px;letter-spacing:-.03em}
+.nm-head small{display:block;font-size:10px;color:var(--muted);margin-top:2px}
 @media (max-width:880px){#v-neg{overflow:auto}#v-neg .side-layout{grid-template-columns:minmax(0,1fr);height:auto}#v-neg .neg-menu{height:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px 10px}.nm-head{display:none}#v-neg .side-main{overflow:visible;padding:16px}}
 
 /* itens do menu de Negócios no padrão do Financeiro */
