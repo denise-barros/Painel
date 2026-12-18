@@ -726,8 +726,17 @@ async function saveNewTask(){
   const b=$('#nt-save');b.disabled=true;b.textContent='Salvando…';
   const files=((dr&&dr.ntFiles)||[]).slice();
   const wantSol=!!($('#nt-sol')&&$('#nt-sol').checked&&ntSolOn(root,cat));
-  try{await S.db.doc('tasks/'+id).set(t);closeDrawer();toast('Demanda #'+num+' registrada'+(wantSol?'. Abrindo a solicitação de pagamento…':'')+(files.length?'. O anexo continua subindo e entra na demanda sozinho.':''));if(files.length)ntUploadAfter(t,files);
-    if(wantSol)window.CE.newSol({taskId:id,title,due:t.due||'',executive:exec||''});}
+  /* solicitação de pagamento: gravada junto com a demanda (antes dependia de salvar a ficha aberta no Financeiro e se perdia) */
+  let solId=null;
+  if(wantSol){solId=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+    t.fin={tid:'solicitacoes',id:solId,tab:'solicitacoes',label:'Solicitações de pagamento',m:null};t.history=t.history.concat([{at:now,text:'Lançada como solicitação de pagamento no financeiro'}]);}
+  try{await S.db.doc('tasks/'+id).set(t);
+    if(solId){const sol={data:now.slice(0,10),descr:title,aprovacao:'Aguardando',status:'Pendente',hist:[{s:'Pendente',at:now}],kanbanId:id,obs:'Veio da demanda D-'+String(num).padStart(4,'0')+' da Operação.',criado:Date.now()};
+      if(t.due)sol.venc=t.due;if(exec==='fernando')sol.pagador='Shayer';else if(exec==='leticia')sol.pagador='Leticia';
+      try{await S.db.doc('abas/solicitacoes/linhas/'+solId).set(sol);}
+      catch(e){solId=null;try{await S.db.doc('tasks/'+id).update({fin:null});}catch(x){}toast('A demanda foi registrada, mas a solicitação de pagamento não. Abra a demanda e use “Lançar solicitação”.');}}
+    closeDrawer();if(!wantSol||solId)toast('Demanda #'+num+' registrada'+(solId?' e lançada em Solicitações de pagamento. Complete valor e favorecido na ficha.':'')+(files.length?' O anexo continua subindo e entra na demanda sozinho.':''));if(files.length)ntUploadAfter(t,files);
+    if(solId)window.CE.openSol(solId);}
   catch(e){b.disabled=false;b.textContent='Registrar demanda';toast(e&&e.code==='quota_exceeded'?'Limite de armazenamento atingido.':'Não foi possível salvar agora. Tente de novo em instantes.');}
 }
 
