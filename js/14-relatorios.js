@@ -511,6 +511,7 @@ window.CE={empresas:()=>empresasPessoais().map(e=>({id:e.id,nome:e.nome,pai:e.pa
   driveUpload:(f,ctx)=>driveUpload(f,ctx),driveOk:async()=>!!(await getMcp()),driveErr:(e,n)=>driveUpErr(e,n),
   openTask:id=>whenFrame('sec',w=>w.CS&&w.CS.ready(id),w=>w.CS.openTask(id)),
   openFin:f=>whenFrame('fin',w=>w.FIN&&w.FIN.hasRow(f.tid,f.id),w=>{if(f.m)w.FIN.setMonth(f.m);w.FIN.go(f.tab);w.FIN.openItem(f.tid,f.id);}),
+  openSol:id=>whenFrame('fin',w=>w.FIN&&w.FIN.ready&&w.FIN.ready(),w=>{w.FIN.go('solicitacoes');let n=0;const tk=()=>{if(w.FIN.hasRow('solicitacoes',id))return w.FIN.openItem('solicitacoes',id);if(++n<150)setTimeout(tk,100);};tk();}),
   newSol:o=>whenFrame('fin',w=>w.FIN&&w.FIN.ready&&w.FIN.ready()&&(!o.taskId||(w.CS&&w.CS.getTask(o.taskId))),w=>w.FIN.newSol(o))
 };
 
