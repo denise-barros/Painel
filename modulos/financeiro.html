@@ -391,6 +391,7 @@ table.grid{border-collapse:collapse;width:100%;font-size:10.5px}
 #fin .att{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:6px 8px;background:var(--sunk);min-width:0}
 #fin .att .thumb{width:34px;height:34px;border-radius:9px;object-fit:cover;flex:none;background:var(--line);display:grid;place-items:center;font-size:9px;color:var(--muted);text-transform:uppercase;font-weight:700}
 #fin .att a{flex:1;min-width:0;color:var(--accent);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#fin .att-tp{flex:none;max-width:170px;border:1px solid var(--line-strong);border-radius:9px;padding:4px 6px;background:var(--surface);font-size:11px}
 #fin .att a:hover{text-decoration:underline}
 #fin .att small{color:var(--faint);font-size:9.5px;white-space:nowrap}
 #fin .att-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -1695,12 +1696,27 @@ const AOK=new Set(Object.values(AEXT));
 const fmtSize=b=>!b&&b!==0?"":b<1024?b+" B":b<1048576?Math.round(b/1024)+" KB":(b/1048576).toFixed(1).replace(".",",")+" MB";
 function attGet(tid,r,ctx){return r?((tid==="cronograma"?mon(r,ctx).anexos:r.anexos)||[]):[]}
 function attPatch(tid,ctx,list){return tid==="cronograma"?{meses:{[ctx.month]:{anexos:list}}}:{anexos:list}}
+/* tipo de cada anexo (Denise, 22/12/2026): o ✓ de Nota fiscal e Comprovante acompanha os arquivos anexados.
+   O tipo sai do nome do arquivo e pode ser escolhido na própria lista de anexos (nomes como "WhatsApp Image…" não dizem o que são). */
+const ATT_TP={"reemb-med":[["nf","Nota fiscal"],["comp","Comprovante"]],"reemb-corp":[["comp","Comprovante"]],solicitacoes:[["nf","Documento de cobrança"],["comp","Comprovante"]]};
+function attTipo(tid,a){const K=ATT_TP[tid];if(!K)return"";if(a.tipo)return a.tipo;
+  const n=String(a.name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  if(/reembolso|relatorio|pedido medico/.test(n))return"outro";
+  if(/comprovante|(^|[^a-z])pix([^a-z]|$)|transferencia/.test(n))return"comp";
+  if(/(^|[^a-z])nf|nota fiscal|recibo|danfe|boleto|invoice/.test(n))return K.some(([k])=>k==="nf")?"nf":"comp";
+  return""}
+/* arquivo novo de um tipo marca o ✓; removido o último daquele tipo, o ✓ sai */
+function attChecks(tid,r,old,list){const p={};(ATT_TP[tid]||[]).forEach(([k])=>{
+    const A=old.filter(a=>attTipo(tid,a)===k),B=list.filter(a=>attTipo(tid,a)===k),novo=B.find(b=>!A.some(a=>a.id===b.id));
+    if(novo){p[k+"Ok"]=true;if(!r[k]||A.some(a=>a.name===r[k])&&!B.some(b=>b.name===r[k]))p[k]=novo.name}
+    else if(A.length&&!B.length){p[k+"Ok"]=null;if(A.some(a=>a.name===r[k]))p[k]=""}});
+  return p}
 function attHTML(){
   const L=fAtt.list;
   if(!fAtt.id)return `<p class="sec-h">Anexos</p><p class="hint-k">Salve o lançamento para anexar arquivos e links.</p>`;
   let h=`<p class="sec-h">Anexos${L.length?" · "+L.length:""}${fAtt.tid==="cronograma"?" · "+fmtMonth(state.month):""}</p><div class="att-list">`;
   h+=L.map(a=>{const href=a.kind==="file"?"/_blob/"+a.id:a.url;const img=a.kind==="file"&&/^image\//.test(a.type||"");
-    return `<div class="att">${img?`<img class="thumb" src="${esc(href)}" alt="" loading="lazy">`:`<span class="thumb">${a.kind==="link"?"link":esc((a.name.split(".").pop()||"arq").slice(0,4))}</span>`}<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(a.name)}">${esc(a.name)}</a><small>${a.kind==="file"?fmtSize(a.size):a.kind==="drive"?fmtSize(a.size)+" · Drive":"link"}</small>${fAtt.del===a.id?`<button type="button" class="btn sm danger armed" data-attdelyes="${esc(a.id)}">Remover</button><button type="button" class="btn sm" data-attdelno>Manter</button>`:`<button type="button" class="x" aria-label="Remover ${esc(a.name)}" data-attdel="${esc(a.id)}">✕</button>`}</div>`}).join("");
+    return `<div class="att">${img?`<img class="thumb" src="${esc(href)}" alt="" loading="lazy">`:`<span class="thumb">${a.kind==="link"?"link":esc((a.name.split(".").pop()||"arq").slice(0,4))}</span>`}<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(a.name)}">${esc(a.name)}</a><small>${a.kind==="file"?fmtSize(a.size):a.kind==="drive"?fmtSize(a.size)+" · Drive":"link"}</small>${ATT_TP[fAtt.tid]?(()=>{const t=attTipo(fAtt.tid,a);return `<select class="att-tp" data-atttp="${esc(a.id)}" aria-label="Tipo do anexo ${esc(a.name)}">${(t?[]:[["","Escolha o tipo"]]).concat(ATT_TP[fAtt.tid],[["outro","Outro documento"]]).map(([k,l])=>`<option value="${k}" ${k===t?"selected":""}>${l}</option>`).join("")}</select>`})():""}${fAtt.del===a.id?`<button type="button" class="btn sm danger armed" data-attdelyes="${esc(a.id)}">Remover</button><button type="button" class="btn sm" data-attdelno>Manter</button>`:`<button type="button" class="x" aria-label="Remover ${esc(a.name)}" data-attdel="${esc(a.id)}">✕</button>`}</div>`}).join("");
   if(fAtt.up)h+=`<p class="hint-k">Enviando ${fAtt.up} arquivo(s)…</p>`;
   if(!L.length&&!fAtt.up)h+=`<p class="hint-k">Nenhum anexo ainda.</p>`;
   h+=`</div>`;
@@ -1710,7 +1726,10 @@ function attHTML(){
   return h;
 }
 function renderAtt(){const el=document.getElementById("fi-att");if(el)el.innerHTML=attHTML()}
-async function saveAtt(list,toastMsg){fAtt.list=list;renderAtt();try{await updRow(fAtt.tid,fAtt.id,attPatch(fAtt.tid,ctxFor(),list));if(toastMsg)toast(toastMsg)}catch(e){toast("Não foi possível salvar o anexo.")}}
+async function saveAtt(list,toastMsg){const r=(data[fAtt.tid]||[]).find(x=>x.id===fAtt.id)||{},ck=attChecks(fAtt.tid,r,fAtt.list,list);fAtt.list=list;renderAtt();
+  /* a ficha aberta acompanha, para o Salvar não apagar o nome do arquivo */
+  Object.keys(ck).forEach(k=>{const i=document.getElementById("fi-"+k);if(i)i.value=ck[k]||""});
+  try{await updRow(fAtt.tid,fAtt.id,Object.assign(attPatch(fAtt.tid,ctxFor(),list),ck));if(toastMsg)toast(toastMsg)}catch(e){toast("Não foi possível salvar o anexo.")}}
 /* envia um arquivo: Drive (subpasta da aba em 02 Financeiro) se estiver ligado, senão o armazenamento da página; null se não deu */
 async function attUploadFile(f,tid){
   const ce=driveOn?CEd():null;
@@ -1735,6 +1754,9 @@ async function uploadAtt(files){
     catch(e){toast("“"+f.name+"”: não foi possível enviar agora.")}
     finally{fAtt.up--;renderAtt()}}
 }
+
+document.addEventListener("change",e=>{const t=e.target;if(!t.matches||!t.matches("[data-atttp]"))return;
+  saveAtt(fAtt.list.map(a=>a.id===t.dataset.atttp?Object.assign({},a,{tipo:t.value}):a),"Tipo do anexo salvo")});
 
 /* ---------- gaveta de edição ---------- */
 let fichaArm=false;
