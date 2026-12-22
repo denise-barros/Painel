@@ -1690,14 +1690,15 @@ function kDone(tid,r,patch){
 /* ---------- anexos ---------- */
 const CEd=()=>{try{const c=window.parent&&window.parent.CE;return c&&typeof c.driveUpload==="function"?c:null}catch(e){return null}};
 let driveOn=false;try{const c=CEd();if(c)c.driveOk().then(v=>{driveOn=!!v;if(typeof renderAtt==="function")renderAtt()}).catch(()=>{})}catch(e){}
-let assetsNs=null;const fAtt={tid:null,id:null,list:[],up:0,del:null,link:false};
+let assetsNs=null;const fAtt={lendo:{},tid:null,id:null,list:[],up:0,del:null,link:false};
 const AEXT={pdf:"application/pdf",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",svg:"image/svg+xml",mp4:"video/mp4",webm:"video/webm",csv:"text/csv",md:"text/markdown",json:"application/json",txt:"text/plain"};
 const AOK=new Set(Object.values(AEXT));
 const fmtSize=b=>!b&&b!==0?"":b<1024?b+" B":b<1048576?Math.round(b/1024)+" KB":(b/1048576).toFixed(1).replace(".",",")+" MB";
 function attGet(tid,r,ctx){return r?((tid==="cronograma"?mon(r,ctx).anexos:r.anexos)||[]):[]}
 function attPatch(tid,ctx,list){return tid==="cronograma"?{meses:{[ctx.month]:{anexos:list}}}:{anexos:list}}
 /* tipo de cada anexo (Denise, 22/12/2026): o ✓ de Nota fiscal e Comprovante acompanha os arquivos anexados.
-   O tipo sai do nome do arquivo e pode ser escolhido na própria lista de anexos (nomes como "WhatsApp Image…" não dizem o que são). */
+   Ao anexar, o Painel lê o conteúdo do arquivo (js/leitor.js), marca o tipo e renomeia no padrão, também no Drive.
+   Se a leitura não for conclusiva, vale o nome do arquivo e, por fim, a escolha na própria lista de anexos. */
 const ATT_TP={"reemb-med":[["nf","Nota fiscal"],["comp","Comprovante"]],"reemb-corp":[["comp","Comprovante"]],solicitacoes:[["nf","Documento de cobrança"],["comp","Comprovante"]]};
 function attTipo(tid,a){const K=ATT_TP[tid];if(!K)return"";if(a.tipo)return a.tipo;
   const n=String(a.name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -1709,6 +1710,7 @@ function attTipo(tid,a){const K=ATT_TP[tid];if(!K)return"";if(a.tipo)return a.ti
 function attChecks(tid,r,old,list){const p={};(ATT_TP[tid]||[]).forEach(([k])=>{
     const A=old.filter(a=>attTipo(tid,a)===k),B=list.filter(a=>attTipo(tid,a)===k),novo=B.find(b=>!A.some(a=>a.id===b.id));
     if(novo){p[k+"Ok"]=true;if(!r[k]||A.some(a=>a.name===r[k])&&!B.some(b=>b.name===r[k]))p[k]=novo.name}
+    else if(B.length){const x=A.find(a=>a.name===r[k]),y=x&&B.find(b=>b.id===x.id);if(y&&y.name!==x.name)p[k]=y.name}
     else if(A.length&&!B.length){p[k+"Ok"]=null;if(A.some(a=>a.name===r[k]))p[k]=""}});
   return p}
 function attHTML(){
@@ -1716,20 +1718,59 @@ function attHTML(){
   if(!fAtt.id)return `<p class="sec-h">Anexos</p><p class="hint-k">Salve o lançamento para anexar arquivos e links.</p>`;
   let h=`<p class="sec-h">Anexos${L.length?" · "+L.length:""}${fAtt.tid==="cronograma"?" · "+fmtMonth(state.month):""}</p><div class="att-list">`;
   h+=L.map(a=>{const href=a.kind==="file"?"/_blob/"+a.id:a.url;const img=a.kind==="file"&&/^image\//.test(a.type||"");
-    return `<div class="att">${img?`<img class="thumb" src="${esc(href)}" alt="" loading="lazy">`:`<span class="thumb">${a.kind==="link"?"link":esc((a.name.split(".").pop()||"arq").slice(0,4))}</span>`}<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(a.name)}">${esc(a.name)}</a>${ATT_TP[fAtt.tid]?"":`<small>${a.kind==="file"?fmtSize(a.size):a.kind==="drive"?fmtSize(a.size)+" · Drive":"link"}</small>`}${ATT_TP[fAtt.tid]?(()=>{const t=attTipo(fAtt.tid,a);return `<select class="att-tp" data-atttp="${esc(a.id)}" aria-label="Tipo do anexo ${esc(a.name)}">${(t?[]:[["","Escolha o tipo"]]).concat(ATT_TP[fAtt.tid],[["outro","Outro documento"]]).map(([k,l])=>`<option value="${k}" ${k===t?"selected":""}>${l}</option>`).join("")}</select>`})():""}${fAtt.del===a.id?`<button type="button" class="btn sm danger armed" data-attdelyes="${esc(a.id)}">Remover</button><button type="button" class="btn sm" data-attdelno>Manter</button>`:`<button type="button" class="x" aria-label="Remover ${esc(a.name)}" data-attdel="${esc(a.id)}">✕</button>`}</div>`}).join("");
+    return `<div class="att">${img?`<img class="thumb" src="${esc(href)}" alt="" loading="lazy">`:`<span class="thumb">${a.kind==="link"?"link":esc((a.name.split(".").pop()||"arq").slice(0,4))}</span>`}<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(a.name)}">${esc(a.name)}</a>${ATT_TP[fAtt.tid]?"":`<small>${a.kind==="file"?fmtSize(a.size):a.kind==="drive"?fmtSize(a.size)+" · Drive":"link"}</small>`}${ATT_TP[fAtt.tid]?(()=>{const t=attTipo(fAtt.tid,a);return `<select class="att-tp" data-atttp="${esc(a.id)}" aria-label="Tipo do anexo ${esc(a.name)}">${(t?[]:[["",fAtt.lendo[a.id]?"Lendo o arquivo…":"Escolha o tipo"]]).concat(ATT_TP[fAtt.tid],[["outro","Outro documento"]]).map(([k,l])=>`<option value="${k}" ${k===t?"selected":""}>${l}</option>`).join("")}</select>`})():""}${fAtt.del===a.id?`<button type="button" class="btn sm danger armed" data-attdelyes="${esc(a.id)}">Remover</button><button type="button" class="btn sm" data-attdelno>Manter</button>`:`<button type="button" class="x" aria-label="Remover ${esc(a.name)}" data-attdel="${esc(a.id)}">✕</button>`}</div>`}).join("");
   if(fAtt.up)h+=`<p class="hint-k">Enviando ${fAtt.up} arquivo(s)…</p>`;
   if(!L.length&&!fAtt.up)h+=`<p class="hint-k">Nenhum anexo ainda.</p>`;
   h+=`</div>`;
   if(fAtt.link)h+=`<div class="att-link"><label class="sr" for="fi-linkurl">Endereço do link</label><input id="fi-linkurl" type="url" placeholder="https://drive.google.com/…"><button type="button" class="btn sm primary" data-attlinkgo>Adicionar</button><button type="button" class="btn sm" data-attlinkno>Cancelar</button></div>`;
   h+=`<div class="att-acts">${(assetsNs||driveOn)?`<button type="button" class="btn sm" data-attfile>Anexar arquivo</button>`:""}<button type="button" class="btn sm" data-attlink>Adicionar link</button><input type="file" id="fi-file" multiple hidden></div>
-    <p class="hint-k">${driveOn?"Qualquer formato, até 16 MB. O arquivo vai para a pasta desta aba dentro de 02 Financeiro no Drive.":assetsNs?"PDF, imagens, vídeos, CSV e texto, até 20 MB. Word e Excel: anexe como link do Drive.":"Envio de arquivos indisponível nesta visualização. Use links."}</p>`;
+    <p class="hint-k">${driveOn?"Qualquer formato, até 16 MB. O arquivo vai para a pasta desta aba dentro de 02 Financeiro no Drive."+(ATT_TP[fAtt.tid]?" O Painel lê o arquivo, marca se é nota fiscal ou comprovante e renomeia no padrão.":""):assetsNs?"PDF, imagens, vídeos, CSV e texto, até 20 MB. Word e Excel: anexe como link do Drive.":"Envio de arquivos indisponível nesta visualização. Use links."}</p>`;
   return h;
 }
 function renderAtt(){const el=document.getElementById("fi-att");if(el)el.innerHTML=attHTML()}
-async function saveAtt(list,toastMsg){const r=(data[fAtt.tid]||[]).find(x=>x.id===fAtt.id)||{},ck=attChecks(fAtt.tid,r,fAtt.list,list);fAtt.list=list;renderAtt();
-  /* a ficha aberta acompanha, para o Salvar não apagar o nome do arquivo */
-  Object.keys(ck).forEach(k=>{const i=document.getElementById("fi-"+k);if(i)i.value=ck[k]||""});
-  try{await updRow(fAtt.tid,fAtt.id,Object.assign(attPatch(fAtt.tid,ctxFor(),list),ck));if(toastMsg)toast(toastMsg)}catch(e){toast("Não foi possível salvar o anexo.")}}
+const attFicha=(tid,id)=>fAtt.tid===tid&&fAtt.id===id&&!!document.getElementById("fi-att");
+/* grava os anexos do lançamento tid/id; a leitura do arquivo demora, então a ficha pode já ter sido fechada ou trocada */
+async function saveAttOn(tid,id,list,toastMsg){const r=(data[tid]||[]).find(x=>x.id===id),ab=attFicha(tid,id);if(!r)return;
+  const ck=attChecks(tid,r,ab?fAtt.list:attGet(tid,r,ctxFor()),list);
+  if(ab){fAtt.list=list;renderAtt();
+    /* a ficha aberta acompanha, para o Salvar não apagar o nome do arquivo */
+    Object.keys(ck).forEach(k=>{const i=document.getElementById("fi-"+k);if(i)i.value=ck[k]||""})}
+  try{await updRow(tid,id,Object.assign(attPatch(tid,ctxFor(),list),ck));if(toastMsg)toast(toastMsg)}catch(e){toast("Não foi possível salvar o anexo.")}}
+const saveAtt=(list,toastMsg)=>saveAttOn(fAtt.tid,fAtt.id,list,toastMsg);
+/* nome padrão: "<Paciente> - <Especialidade> - NF (<mês>).pdf"; nos corporativos, pessoa e descrição; nas solicitações, descrição e favorecido */
+const ATT_NOME={"reemb-med":["paciente","descr"],"reemb-corp":["pessoa","descr"],solicitacoes:["descr","fav"]};
+const DOC_TIPO={NF:"nf",Recibo:"nf",Boleto:"nf",Comprovante:"comp"};
+function docTipo(tid,doc){const t=DOC_TIPO[doc]||(doc?"outro":"");return t==="nf"&&!ATT_TP[tid].some(([k])=>k==="nf")?"comp":t}
+function attNome(tid,r,ab,a,doc,list){
+  const v=k=>{const e=ab&&document.getElementById("fi-"+k);return String((e?e.value:r[k])||"").trim()};
+  let P=ATT_NOME[tid].map(v).filter(Boolean),fim="";if(P.length<2&&tid!=="solicitacoes"||!P.length)return a.name;
+  if(tid==="reemb-med"){const m=P[1].match(/^(.*\S)\s*(\([^()]*\))$/);if(m){P[1]=m[1];fim=" "+m[2]}}
+  const ext=(String(a.name).match(/\.[a-z0-9]{2,5}$/i)||[""])[0].toLowerCase();
+  const base=(P.join(" - ")+" - "+doc+fim).replace(/[\\/:*?"<>|]+/g,"-").replace(/\s+/g," ").slice(0,150);
+  let n=base+ext,i=2;while(list.some(x=>x.id!==a.id&&x.name===n))n=base+" "+(i++)+ext;return n}
+/* define o tipo de um anexo e, se o arquivo entrou por esta tela, renomeia no Painel e no Drive */
+async function attDefine(tid,id,aid,tipo,doc,msg){
+  const cur=()=>{const r=(data[tid]||[]).find(x=>x.id===id),ab=attFicha(tid,id);return{r,ab,list:ab?fAtt.list:attGet(tid,r,ctxFor())}};
+  let{r,ab,list}=cur(),a=list.find(x=>x.id===aid);if(!r||!a)return;
+  let nome=a.name;
+  if(a.ren&&doc){nome=attNome(tid,r,ab,a,doc,list);
+    if(nome!==a.name&&a.kind==="drive"){const ce=CEd();
+      try{if(!ce||!ce.driveRename)throw 0;await ce.driveRename(a.id.replace(/^d/,""),nome)}
+      catch(e){nome=a.name;msg="Tipo do anexo salvo, mas não foi possível renomear no Drive"}}}
+  ({r,list}=cur());if(!r||!list.some(x=>x.id===aid))return;
+  await saveAttOn(tid,id,list.map(x=>x.id===aid?Object.assign({},x,{tipo,name:nome},doc?{doc}:{}):x),msg)}
+let leitorP=null;
+const leitor=()=>leitorP||(leitorP=new Promise((ok,no)=>{const s=document.createElement("script");s.src="../js/leitor.js";s.onload=()=>ok(window.Leitor);s.onerror=()=>{leitorP=null;no(new Error("leitor"))};document.head.appendChild(s)}));
+async function attLer(f,tid,id,att){
+  fAtt.lendo[att.id]=1;renderAtt();let doc="";
+  try{doc=(await(await leitor()).ler(f)).doc}catch(e){console.warn("leitura do anexo",e)}
+  delete fAtt.lendo[att.id];
+  if(!doc){const t=attTipo(tid,att);doc=t==="nf"?(/recibo/i.test(att.name)?"Recibo":"NF"):t==="comp"?"Comprovante":""}
+  const row=(data[tid]||[]).find(x=>x.id===id),L=attFicha(tid,id)?fAtt.list:attGet(tid,row,ctxFor()),a=L.find(x=>x.id===att.id);
+  if(!a||a.tipo){renderAtt();return} /* removido, ou o tipo já foi escolhido à mão enquanto lia */
+  if(!doc){renderAtt();toast("Não deu para identificar “"+att.name+"”. Escolha o tipo na lista de anexos.");return}
+  const tipo=docTipo(tid,doc),l=(ATT_TP[tid].find(([k])=>k===tipo)||[])[1];
+  await attDefine(tid,id,att.id,tipo,doc,l?l+" identificad"+(l==="Nota fiscal"?"a":"o")+" no arquivo":"Arquivo identificado: "+doc);renderAtt()}
 /* envia um arquivo: Drive (subpasta da aba em 02 Financeiro) se estiver ligado, senão o armazenamento da página; null se não deu */
 async function attUploadFile(f,tid){
   const ce=driveOn?CEd():null;
@@ -1748,15 +1789,21 @@ function linkAtt(url){let name=url;try{const u=new URL(url);const tail=u.pathnam
   return{id:"l"+Date.now().toString(36),kind:"link",name,url,at:new Date().toISOString()}}
 async function uploadAtt(files){
   if(!attCan()){toast("Envio de arquivos indisponível aqui. Use “Adicionar link”.");return}
+  const tid=fAtt.tid,id=fAtt.id;
   for(const f of Array.from(files||[])){
     fAtt.up++;renderAtt();
-    try{const att=await attUploadFile(f,fAtt.tid);if(att)await saveAtt(fAtt.list.concat([att]),"Arquivo anexado"+(att.kind==="drive"?" no Drive":""))}
+    try{const att=await attUploadFile(f,tid);if(att&&ATT_TP[tid])att.ren=true;
+      if(att)await saveAttOn(tid,id,(attFicha(tid,id)?fAtt.list:attGet(tid,(data[tid]||[]).find(x=>x.id===id),ctxFor())).concat([att]),"Arquivo anexado"+(att.kind==="drive"?" no Drive":""));
+      if(att&&ATT_TP[tid])attLer(f,tid,id,att)}
     catch(e){toast("“"+f.name+"”: não foi possível enviar agora.")}
     finally{fAtt.up--;renderAtt()}}
 }
 
 document.addEventListener("change",e=>{const t=e.target;if(!t.matches||!t.matches("[data-atttp]"))return;
-  saveAtt(fAtt.list.map(a=>a.id===t.dataset.atttp?Object.assign({},a,{tipo:t.value}):a),"Tipo do anexo salvo")});
+  const a=fAtt.list.find(x=>x.id===t.dataset.atttp);if(!a)return;
+  /* o nome acompanha a escolha; Recibo e Boleto continuam sendo do tipo Nota fiscal */
+  const doc=a.doc&&docTipo(fAtt.tid,a.doc)===t.value?a.doc:t.value==="nf"?"NF":t.value==="comp"?"Comprovante":"";
+  attDefine(fAtt.tid,fAtt.id,a.id,t.value,doc,"Tipo do anexo salvo")});
 
 /* ---------- gaveta de edição ---------- */
 let fichaArm=false;

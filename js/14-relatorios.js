@@ -508,7 +508,7 @@ document.addEventListener('change',e=>{if(e.target.id==='rel-a'){S.rel.a=e.targe
 window.CE={empresas:()=>empresasPessoais().map(e=>({id:e.id,nome:e.nome,pai:e.pai||''})),goRel:()=>go('rel'),subList:r=>subList(r),desc:id=>[...descendants(id)],catName:id=>{const c=catById(id);return c?c.name:'';},
   newDemand:(root,o)=>openNewTask(root,o),
   pessoas:root=>pesRoot(root)?pesList(root).map(p=>({id:p.id,nome:p.nome,curto:pesCurto(p)})):[],pesNome:id=>{const p=personById(id);return p?p.nome:'';},goPessoa:(v,id)=>pesGo(v,id),setStatus:(id,st)=>setTaskStatus(id,st),
-  driveUpload:(f,ctx)=>driveUpload(f,ctx),driveOk:async()=>!!(await getMcp()),driveErr:(e,n)=>driveUpErr(e,n),
+  driveUpload:(f,ctx)=>driveUpload(f,ctx),driveOk:async()=>!!(await getMcp()),driveErr:(e,n)=>driveUpErr(e,n),driveRename:(id,title)=>gd('update_file',{fileId:id,title}),
   openTask:id=>whenFrame('sec',w=>w.CS&&w.CS.ready(id),w=>w.CS.openTask(id)),
   openFin:f=>whenFrame('fin',w=>w.FIN&&w.FIN.hasRow(f.tid,f.id),w=>{if(f.m)w.FIN.setMonth(f.m);w.FIN.go(f.tab);w.FIN.openItem(f.tid,f.id);}),
   openSol:id=>whenFrame('fin',w=>w.FIN&&w.FIN.ready&&w.FIN.ready(),w=>{w.FIN.go('solicitacoes');let n=0;const tk=()=>{if(w.FIN.hasRow('solicitacoes',id))return w.FIN.openItem('solicitacoes',id);if(++n<150)setTimeout(tk,100);};tk();}),
