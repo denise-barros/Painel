@@ -70,12 +70,13 @@ Quando o Painel precisar de mais uma cor de apoio (além do verde, do cinza e do
 
 ## Cores da tabela de Contas a pagar (22/12/2026)
 
-- Linha branca com texto escuro em todas as contas, pagas ou não (antes a linha paga ficava cinza e a fatura de cartão, azul).
-- **Rosa**: linha e vencimento da conta atrasada. **Verde**: data e ✓ do pagamento. **Azul**: só a etiqueta "Cartão" nas faturas. **Cinza**: conta que não houve no mês.
+- **Um só tom de texto** em todas as contas, pagas ou não, sem negrito nem cinza (a Denise achou confusos os vários tons de preto e cinza). Cinza só no "–" de campo vazio.
+- **Rosa**: conta atrasada. **Verde**: data e ✓ do pagamento. **Azul**: etiquetas (Cartão, Parcelada, Sob demanda, Solicitação e "previsto", quando o valor é a média do cadastro).
+- Conta que não houve no mês: escrito "Não houve neste mês", no mesmo tom.
 - Nos Reembolsos médicos, a etapa "Devolvido" é rosa. Nas Solicitações, "Fora da Operação" é rosa.
 - O menu das demandas e o filtro de subcategorias da Visão geral e as abas de cartão das Parcelas passaram para o verdinho `#F4F7F2`.
 
-Onde está no código: `modulos/financeiro.html`, classes `cp-late`, `cp-ok`, `cp-nh`, `cp-fattag`, `sol-dot.dev`, `sol-op`.
+Onde está no código: `modulos/financeiro.html`, classes `cp-late`, `cp-ok`, `cp-fattag`, `cp-prev`, `sol-dot.dev`, `sol-op`.
 
 ## Fonte dos títulos (12/12/2026)
 

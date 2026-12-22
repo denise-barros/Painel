@@ -7,7 +7,7 @@ description: Cartões de crédito, faturas, parcelas, assinaturas e programas de
 
 Leia antes a skill `painel-dados`. Abas no site: Financeiro › Cartões e assinaturas › **Cartões de crédito** e **Assinaturas**; Financeiro › Solicitações › **Programas de pontos**.
 
-Cartões: Itaú The One, Itaú LATAM, Itaú Personnalité e Santander Black (Leticia); C6 Bank (Fernando; há também um C6 da Mistaria). Confira o titular na fatura: os subcartões aparecem como "Final NNNN".
+Cartões: Itaú The One, Itaú LATAM, Itaú Personnalité e Santander Black (Leticia); **Itaú Infinite** (Visa Infinite final 1997 e subcartão 1971, vence dia 17) e C6 Bank (Fernando; há também um C6 da Mistaria). Confira o titular na fatura: os subcartões aparecem como "Final NNNN".
 
 **C6 do Fernando (definido pela Denise):** a fatura e os cartões (ex.: C6 Carbon Final 2361) saem no nome de **LETICIA LYLE/ALBERNAZ**, mas o cartão é do **Fernando: quem paga é ele**. Os gastos contam como do Fernando (fechamento, reembolso corporativo na planilha Reembolsos | Shayer etc.). Não trate isso como dúvida nem pergunte de novo.
 
@@ -25,6 +25,8 @@ Cartões: Itaú The One, Itaú LATAM, Itaú Personnalité e Santander Black (Let
 - **Parcelas**: as compras em andamento (`abas/parcelas`), com reembolso clicável e o botão **Avançar**;
 - **Previsão**: quanto das parcelas cai em cada mês e o total restante.
 
+Parcelas e Previsão têm as abas Leticia e Fernando e **nunca somam os dois** (Denise, 22/12/2026); em Faturas cada um tem o seu total. O dono do cartão está em `CC_FER`/`ccDono` (`modulos/financeiro.html`).
+
 Todas respeitam o filtro Fernando / Leticia do topo.
 
 **PDFs**: ficam em 02 Financeiro › Cartões e assinaturas › Cartões de crédito (`17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323`), numa subpasta por mês (`Novembro 2026`, `Dezembro 2026`…), com o nome `Fatura_<Cartão>_<Mês>_<Ano>.pdf`. Se a pasta do mês não existir, crie. Grave o PDF **sem senha** e ligue-o:
@@ -35,6 +37,7 @@ Todas respeitam o filtro Fernando / Leticia do topo.
 
 **De onde chega cada fatura** (confirmado com a Denise em 09/12/2026):
 - **Itaú** (The One, LATAM, Personnalité): e-mail de `faturadigital@itaupersonnalite.com.br` para `leticia@leticialyle.com`, com o PDF anexo. O script **Painel - Faturas Itaú** (`apps-script/Painel-Faturas-Itau.gs`, roda na conta da Leticia a cada 30 min) salva o PDF na pasta do mês em Cartão de crédito como `Fatura_<Cartão>_<Mês>_<Ano> - com senha.pdf` (mês = vencimento; cartão lido do e-mail: "Personnalité The One" → The One, "LATAM Pass" → LATAM, "The Essentials" → Personnalité, ou "Itaú" se não reconhecer). Ao achar um desses: abra com a senha, confira o cartão e o mês, suba a cópia **sem senha** com o nome oficial `Fatura_<Cartão>_<Mês>_<Ano>.pdf` e ligue-a à fatura (passo 2). Não apague o arquivo com senha. Em 14/12/2026 o script ainda não estava instalado (demanda #145 da Denise). Se ainda não estiver instalado ou falhar, a Leticia encaminha para a Denise: procure no Gmail da Denise `from:leticia@leticialyle.com subject:fatura has:attachment`.
+- **Itaú Infinite** (Fernando): o Fernando encaminha por e-mail para a Denise (`from:fernando.shayer@caminoeducation.com subject:Fatura_Itau`), PDF sem senha. Nome no Drive: `Fatura_Infinite_<Mês>_<Ano>.pdf`. Não tem conta em Contas a pagar.
 - **Santander Black** e **C6 Bank**: não chegam por e-mail que o Claude alcance. A Denise baixa e sobe o PDF (upload manual). Se não estiver na pasta do mês, peça a ela.
 
 1. **Ler a fatura** (`get_file_metadata`/`download_file_content`). **PDF com senha**: as senhas estão na planilha **Calendário de pagamentos** (`1t8drdAiTy-QYSP2_F4CL85Vzki1NlswVDkcRkEiIEq4`), aba `Nova base`, coluna G, nas linhas "Fatura …" de cada cartão. Abra com `pikepdf` no scratchpad e, se for guardar no Drive, suba a cópia **sem senha**. **Nunca** copie senhas para o repositório, para o Painel ou para a conversa. Sem senha na planilha: peça à Denise.
