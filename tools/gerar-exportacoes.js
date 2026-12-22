@@ -49,6 +49,7 @@ const ARQUIVOS = [
     { nome: 'Parcelas', fin: 'parcelas', sem: ['atual'], filtro: 'parcelasAtivas', ordem: ['cartao', 'descr'] },
     { nome: 'Previsão', especial: 'previsao' }] },
   { id: 'assinaturas', nome: 'Assinaturas', pasta: P.assinaturas, abas: [
+    { nome: 'Assinaturas', fin: 'assin-cad', ordem: ['titular', 'tipo', 'descr'] },
     { nome: 'Cobranças', fin: 'assinaturas', ordem: ['-data', 'descr'] }] },
   { id: 'solicitacoes', nome: 'Solicitações de pagamento', pasta: P.solicitacoes, abas: [
     { nome: 'Solicitações', fin: 'solicitacoes', ordem: ['-data'] }] },

@@ -78,12 +78,14 @@ Quando as faturas do mês de **todos os cartões** estiverem lançadas, faça o 
 
 ## 3. Assinaturas
 
-`abas/assinaturas/linhas`: uma linha por cobrança. Campos: `data`, `descr` (nome do serviço), `moeda` (BRL | USD | EUR), `vme`, `brl`, `cc` (centro de custo), `gestor`, `rec` (Mensal | Anual | Pagamento único), `cartao` (titular: Fernando | Leticia), `final` (final do cartão), `sit` (Ativa | Reduzir | Cancelada), `reemb` (Sim | Não: reembolso da companhia), `bu` (CS, KIND, CLOE, Seeds, Associação, Chase Growth, Mindset, Mistaria), `obs`.
+Refeita em 22/12/2026. `abas/assin-cad/linhas`: **uma linha por assinatura** (não por cobrança). Na tela: abas Leticia e Fernando e, dentro de cada uma, Pessoais e Corporativas. Campos: `descr` (serviço), `titular` (Leticia | Fernando), `tipo` (Pessoal | Corporativa), `proj` (projeto, ex.: Lanttern), `bu`, `rec` (Mensal | Trimestral | Semestral | Anual), `moeda`, `vcob` (valor cobrado na moeda e na recorrência), `vmes` (valor por mês em R$), `final` (final do cartão), `cartao`, `renova` (próxima renovação), `sit` (Ativa | Cancelada), `obs`.
 
-- Antes de criar, procure a mesma assinatura no mesmo mês. Copie `cc`, `gestor`, `bu`, `reemb` da cobrança anterior do mesmo serviço.
-- **Efeito automático do site**: as assinaturas com `reemb` ≠ "Não" viram, por mês e BU, uma linha em Reembolsos corporativos com id `asnbu-<mês>-<pessoa>-<bu>` ("Assinaturas <BU> · <mês>"). Não crie essas linhas à mão: elas aparecem quando alguém abre a aba no site.
-- BU nova ou desconhecida: deixe em branco e pergunte (vira "Business Unit a definir").
-- Cancelamento: `sit: "Cancelada"` + data em `obs`; não exclua o histórico.
+- **Corporativas do Fernando (cartão final 1997)**: vieram da planilha "Custos | infra & assinaturas" (`1LirqPCXRNLPMpZz51rZI5MfNkRXsX9DkDAAmiwEQXq0`), só as ativas nesse cartão. A Denise inclui outras à mão na tela. Nunca copie a coluna de acesso (logins) dessa planilha.
+- **BU pelo projeto**: Cloe e Savia = CLOE; Lanttern, Horus e Gateway = KIND. O que não estiver na planilha: deixe em branco e pergunte.
+- **A cada fatura**: compare as cobranças com a lista. Mudou o valor: atualize `vcob` e `vmes`. Assinatura nova: inclua (antes, procure o mesmo serviço). Ativa que não foi cobrada: aponte para a Denise.
+- **Cancelamento**: `sit: "Cancelada"` e `cancEm`; não exclua.
+- **Sem automação com Reembolsos corporativos** (pedido da Denise, 22/12/2026, por enquanto): o site não cria mais as linhas `asnbu-…`. As que já existem continuam lá e não devem ser apagadas.
+- `abas/assinaturas/linhas` é o histórico das cobranças lançadas até dezembro de 2026 ("Cobranças anteriores" na tela). Não exclua.
 
 ## 4. Programas de pontos
 
