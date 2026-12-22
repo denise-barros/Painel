@@ -113,7 +113,7 @@ function driveSubfolder(ctx){
   switch(rt){
     case 'dp-oc':return tipo==='Atestado'?'Atestados':'Ocorrências';
     case 'dp-emp':return 'Empréstimos';
-    case 'dp-pag':return 'Folhas de Pagamento';
+    case 'dp-pag':case 'dp-env':return 'Folhas de Pagamento';
     case 'dp-mov':return tipo==='Férias'?'Folhas de Pagamento':/empr[ée]stimo/i.test(txt)?'Empréstimos':'Documentos';
     case 'dp-esc':return 'Documentos';
     case 'sau-ev':return 'Consultas e exames';

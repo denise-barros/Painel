@@ -39,3 +39,15 @@ Num ambiente de nuvem onde `itkcvvovzjjepkeblffe.supabase.co` é permitido e a s
 salva como *network secret* (cabeçalho `apikey`), dá para usar a API REST
 `https://itkcvvovzjjepkeblffe.supabase.co/rest/v1/painel_docs` com o cabeçalho
 `apikey: proxy-injected`. O ambiente padrão do Claude Code desta conta já tem essa chave salva.
+
+## Envio dos holerites por e-mail
+
+1. A rotina "DP: folha mensal, 13º e avisos da BHub" salva os PDFs no Drive e cria um documento `dp-env` por funcionária
+   (`pessoa`, `tipo`, `competencia`, `anexos` com a via do empregado, `status` "Aguardando liberação", `tarefa` = id da demanda
+   e `ck` = id do nome no checklist dela).
+2. A Denise confere e libera em DP › Pagamentos › Holerites por e-mail (`js/02b-holerites.js`). Os modelos de e-mail, um por
+   tipo, e o modo de teste ficam em `config/holerites`, editáveis na tela.
+3. O script `apps-script/Painel-Holerites.gs`, na conta administrativo@leticialyle.com, manda os liberados a cada 15 minutos,
+   grava a data do envio e conclui a demanda quando todos saírem.
+
+Nenhuma tarefa agendada pode gravar `status` "Liberado": a liberação é sempre feita por uma pessoa, na tela.

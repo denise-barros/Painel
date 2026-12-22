@@ -81,6 +81,7 @@ const ARQUIVOS = [
   { id: 'dp', nome: 'DP', pasta: P.dp, abas: [
     { nome: 'Funcionários', cad: 'funcionarios', filtro: 'funcionarios', ordem: ['nome'] },
     { nome: 'Pagamentos', rec: 'dp-pag', ordem: ['-competencia', 'pessoa'] },
+    { nome: 'Envio dos holerites', rec: 'dp-env', ordem: ['-competencia', 'pessoa'] },
     { nome: 'Movimentações', rec: 'dp-mov', ordem: ['-data'] },
     { nome: 'Ocorrências', rec: 'dp-oc', ordem: ['-data'] },
     { nome: 'Escalas', rec: 'dp-esc', ordem: ['pessoa'] },
