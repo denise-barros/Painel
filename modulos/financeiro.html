@@ -517,6 +517,21 @@ table tr>:is(th,td):first-child:not([colspan]){padding-left:14px!important}
 table tr>:is(th,td):last-child:not([colspan]){padding-right:14px!important}
 table tr>td:first-child:not([colspan]):has(>.cell){padding-left:4px!important}
 table tr>td:last-child:not([colspan]):has(>.cell){padding-right:4px!important}
+/* menus suspensos padronizados (Denise, 22/12/2026): texto no centro, a mesma seta e tamanho fixo, sem depender do texto.
+   Filtros: 180 x 30px. Etapa, status e escolhas dentro das tabelas: 120 x 24px. Nas fichas, ocupam a largura do campo.
+   O mesmo bloco está em app.css, modulos/financeiro.html e modulos/secretariado.html: mudou um, mude os três. */
+:root{--dd-w:180px;--dd-h:30px;--dd-tw:120px;--dd-th:24px;--dd-seta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7A72' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+select:not(:where(.qbox select,.drawer.ro .dr-body select)){-webkit-appearance:none!important;appearance:none!important;text-align:center!important;text-align-last:center!important;padding-left:22px!important;padding-right:22px!important;text-overflow:ellipsis;cursor:pointer;background-image:var(--dd-seta)!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:9px 9px!important}
+select.sel,.dd-dia>summary.sel{box-sizing:border-box!important;flex:0 0 auto!important;width:var(--dd-w)!important;min-width:0!important;max-width:100%!important;height:var(--dd-h)!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;font-size:10.5px!important;border-radius:999px!important}
+.qsel.qbox{width:var(--dd-tw)!important;min-width:0!important;max-width:100%;height:var(--dd-th)!important;margin-left:auto;margin-right:auto}
+.dd-dia>summary.sel{display:block!important;line-height:calc(var(--dd-h) - 2px);padding-left:22px!important;padding-right:22px!important;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.dd-dia>summary.sel::after{content:""!important;position:absolute;right:9px!important;top:50%;width:9px!important;height:9px!important;border:0!important;transform:translateY(-50%)!important;opacity:1!important;background:var(--dd-seta) center/9px 9px no-repeat}
+select.fdem-sub{box-sizing:border-box;width:var(--dd-w)!important;max-width:100%!important;height:var(--dd-h)!important}
+select.bu-sel,.grid.atb.sol select.ct-sel{box-sizing:border-box;width:var(--dd-tw)!important;max-width:100%!important;min-width:0!important;height:var(--dd-th)!important;padding-top:0!important;padding-bottom:0!important;border-radius:999px;font-size:9.5px!important}
+/* na tabela de reembolsos os dois (Business Unit e Contrato) dividem o espaço, para a tabela caber na tela */
+.grid.atb.sol select.bu-sel,.grid.atb.sol select.ct-sel{width:88px!important;padding-left:16px!important;padding-right:16px!important;background-position:right 6px center!important;border-color:var(--line)}
+#fin select.att-tp{box-sizing:border-box;width:150px;height:var(--dd-h);border-radius:999px}
+.exp-box select.sel,.cp-sobf select.sel{width:100%!important}
 </style>
 
 <div id="fin" style="display:contents">

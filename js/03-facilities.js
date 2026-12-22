@@ -43,7 +43,7 @@ function facFiltersHtml(withStatus){
     '<select class="sel" id="facf-ativo" aria-label="Item de Facilities"><option value="">'+(f.tipoAtivo==='Casa'?'Todas as casas':f.tipoAtivo==='Carro'?'Todos os carros':f.tipoAtivo==='Escritório'?'Todos os escritórios':f.tipoAtivo==='Serviço'?'Todos os serviços':'Todos os itens')+'</option>'+ativoGroups(f.ativo,f.tipoAtivo,f.exec)+'</select>'+FAC_EXEC_SEL(f)+
     (withStatus?selHtml('facf-tipo',f.tipo,[['','Todos os tipos']].concat(REC['fac-ch'].fields[2].opts.map(o=>[o,o])),'Tipo de chamado')+
     selHtml('facf-status',f.status,[['abertos','Em aberto'],['concluidos','Concluídos e cancelados'],['','Todos os status']],'Status'):'')+
-    selHtml('facf-forn',f.forn,[['','Todos os prestadores e fornecedores']].concat(S.cad.prestadores.concat(S.cad.fornecedores).map(x=>[x.id,x.nome])),'Prestador ou fornecedor')+
+    selHtml('facf-forn',f.forn,[['','Prestador ou fornecedor']].concat(S.cad.prestadores.concat(S.cad.fornecedores).map(x=>[x.id,x.nome])),'Prestador ou fornecedor')+
     '<input class="sel qsearch" id="facf-q" type="search" placeholder="Buscar" value="'+esc(f.q||'')+'" aria-label="Buscar chamado"></div>';
 }
 function chItem(c){

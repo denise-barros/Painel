@@ -1084,3 +1084,15 @@ table.rt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric
 
 /* menus laterais sem a legenda embaixo do nome, menos DP e Facilities (definido em 12/12/2026) */
 .neg-menu:not([aria-label="Departamento pessoal"]):not([aria-label="Facilities"]) .nm-head small{display:none}
+
+/* menus suspensos padronizados (Denise, 22/12/2026): texto no centro, a mesma seta e tamanho fixo, sem depender do texto.
+   Filtros: 180 x 30px. Etapa, status e escolhas dentro das tabelas: 120 x 24px. Nas fichas, ocupam a largura do campo.
+   O mesmo bloco está em app.css, modulos/financeiro.html e modulos/secretariado.html: mudou um, mude os três. */
+:root{--dd-w:180px;--dd-h:30px;--dd-tw:120px;--dd-th:24px;--dd-seta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7A72' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+select:not(:where(.qbox select,.drawer.ro .dr-body select)){-webkit-appearance:none!important;appearance:none!important;text-align:center!important;text-align-last:center!important;padding-left:22px!important;padding-right:22px!important;text-overflow:ellipsis;cursor:pointer;background-image:var(--dd-seta)!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:9px 9px!important}
+select.sel,.dd-dia>summary.sel{box-sizing:border-box!important;flex:0 0 auto!important;width:var(--dd-w)!important;min-width:0!important;max-width:100%!important;height:var(--dd-h)!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;font-size:10.5px!important;border-radius:999px!important}
+.qsel.qbox{width:var(--dd-tw)!important;min-width:0!important;max-width:100%;height:var(--dd-th)!important;margin-left:auto;margin-right:auto}
+.dem-blk .dem-sub{margin-left:4px}
+.fcov-f select.sel{width:100%!important}
+.cert-in{width:100%;min-width:0;height:var(--dd-h);border-radius:999px}
+@media (max-width:760px){.filters select.sel{flex:1 1 140px!important}}
