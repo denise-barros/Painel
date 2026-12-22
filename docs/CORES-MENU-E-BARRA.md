@@ -68,6 +68,15 @@ Onde está no código: bloco "botões, filtros e abas sobre o fundo da página" 
 
 Quando o Painel precisar de mais uma cor de apoio (além do verde, do cinza e do rosa), usar o azul que já existe: texto `#2E6A9A` sobre fundo `#DCE9F5` (no tema escuro, `#8DB9E0` sobre `#1C2E40`). É o azul das etiquetas "Receita" nos fluxos de caixa (variáveis `--info` e `--info-soft` em `modulos/financeiro.html`). O rosa continua reservado para atenção (atrasado, vencido, com problema) e o verde para ação e "ok".
 
+## Cores da tabela de Contas a pagar (22/12/2026)
+
+- Linha branca com texto escuro em todas as contas, pagas ou não (antes a linha paga ficava cinza e a fatura de cartão, azul).
+- **Rosa**: linha e vencimento da conta atrasada. **Verde**: data e ✓ do pagamento. **Azul**: só a etiqueta "Cartão" nas faturas. **Cinza**: conta que não houve no mês.
+- Nos Reembolsos médicos, a etapa "Devolvido" é rosa. Nas Solicitações, "Fora da Operação" é rosa.
+- O menu das demandas e o filtro de subcategorias da Visão geral e as abas de cartão das Parcelas passaram para o verdinho `#F4F7F2`.
+
+Onde está no código: `modulos/financeiro.html`, classes `cp-late`, `cp-ok`, `cp-nh`, `cp-fattag`, `sol-dot.dev`, `sol-op`.
+
 ## Fonte dos títulos (12/12/2026)
 
 - **Em uso:** Sora (peso 600), carregada do Google Fonts. Fica em `--f-display` (`app.css`, `modulos/secretariado.html`), `--font-display` (`modulos/financeiro.html`), nos links do Google Fonts desses três arquivos e no cartão de entrada (`js/claude-shim.js`). Os PDFs dos Relatórios usam o arquivo `fonts/Sora_600SemiBold.ttf`.

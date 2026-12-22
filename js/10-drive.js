@@ -7,7 +7,7 @@ const ativoPasta=a=>a.tipo==='Casa'?DRIVE_SUB.casas:a.tipo==='Carro'?DRIVE_SUB.c
 const DRIVE_FIN={contas:'1CtbDX37o3QFYYv7obfev-dn2BcMfVwWk',cronograma:'1CtbDX37o3QFYYv7obfev-dn2BcMfVwWk',solicitacoes:'1Wh1L4aDLKxGeExjTXu0Dn323hB4wyuPx',
   'fdc-leticia':'1lNXSt46gjlBjZJKasHK0zS6gUQc0duMa','fdc-camburi':'1K5NFkVbZa5dWcAB-5V5rIrY-HC8CYp--',
   'fdc-fernando':'1ujMFLm9wzwQOy65uHIfcmXhb1lEA3DWk','fdc-luciano':'1woFeH20h3LYlHhmYt9Mk_Lj_Qjh7id50','fdc-criancas':'1yYIwB56hM0RxbxHtWDDp6dSZVrh2fWeh',
-  assinaturas:'1qxpkSGGgohQDQSyqPlzJY-Z2EoBbWcuy','reemb-corp':'11qQwQzb5RAfJ5WelZeC856h7ISjW5rEc','reemb-med':'14Im_DxVWwbyafptASawDXxSsifDx3ArF',
+  assinaturas:'1qxpkSGGgohQDQSyqPlzJY-Z2EoBbWcuy','assin-cad':'1qxpkSGGgohQDQSyqPlzJY-Z2EoBbWcuy','reemb-corp':'11qQwQzb5RAfJ5WelZeC856h7ISjW5rEc','reemb-med':'14Im_DxVWwbyafptASawDXxSsifDx3ArF',
   'reemb-pagar':'1b__DiuuTbggzohC3BMTxaM1wwPQIR4eb','reemb-contratos':'11qQwQzb5RAfJ5WelZeC856h7ISjW5rEc','emp-contratos':'1Ssfy4z49tWtKFDBBHlYhstRtbo6luWGp',pontos:'18iOqTQoTbgIyw8GdJPFRojN1QMypmZ7s',
   'rep-luc':'1iZ_tZu54PqFaERGX9Bt7p1sHkO8slg8j','rep-luc-env':'1iZ_tZu54PqFaERGX9Bt7p1sHkO8slg8j',emprestimos:'1Ssfy4z49tWtKFDBBHlYhstRtbo6luWGp','rep-evandro':'1hXacXrv1C5RX--cMxLC7BO7OwRT3_4E4',repasses:'12oYGfdMGbnOFf7FSKNNPVDSvhmoCVDNa',parcelas:'17Vjh2tzFVVdZq6HAUkWZHdSiTTtJO323'};
 /* boletos do Contas a pagar: Pagamentos › Contas a pagar › Boletos/<centro de custo>/<AAAA-MM Mês> */

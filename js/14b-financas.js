@@ -141,7 +141,7 @@ function finReemb(ym,ex,t0){
   const sm=(l,k)=>l.reduce((a,r)=>a+(fnum(r[k])||0),0);
   const o={has:rc.length+rm.length>0,
     corp:{aSolicitar:sm(opC.filter(r=>!r.status||r.status==='A solicitar'),'brl'),solicitado:sm(opC.filter(r=>r.status==='Solicitado'),'brl'),n:opC.length},
-    med:{aEnviar:sm(opM.filter(r=>!r.status||r.status==='Pendente'),'valor'),emAnalise:sm(opM.filter(r=>r.status==='Em análise'),'valor'),n:opM.length},
+    med:{aEnviar:sm(opM.filter(r=>!r.status||r.status==='Pendente'||r.status==='Devolvido'),'valor'),emAnalise:sm(opM.filter(r=>r.status==='Em análise'),'valor'),n:opM.length},
     recebidoMes:sm(rc.filter(r=>r.status==='Pago'&&String(r.datareemb||r.pagoEm||'').slice(0,7)===ym),'brl')+sm(rm.filter(r=>String(r.datareemb||'').slice(0,7)===ym),'vreemb'),
     semComp:opC.filter(r=>!r.comp).length+opM.filter(r=>!r.comp&&!r.nf).length,
     mais30:{n:0,v:0},maisAntigo:null,items:[],aPagar:null};
@@ -160,7 +160,10 @@ function finAssin(ym,ex){
   const cur=m(ym),ant=m(fPrevYm(ym));
   /* anuais: continuam no controle mesmo fora do mês da cobrança; última cobrança de cada uma e renovação prevista (+12 meses) */
   const last={};rows.filter(r=>r.rec==='Anual'&&r.descr).forEach(r=>{const k=String(r.descr).trim().toLowerCase()+'|'+(r.final||'');if(!last[k]||String(r.data||'')>String(last[k].data||''))last[k]=r;});
-  const anuais=Object.values(last).map(r=>({r,descr:r.descr,v:fnum(r.brl),data:r.data||'',renova:r.data?addDays(r.data,0).replace(/^(\d{4})/,y=>String(+y+1)):''})).sort((a,b)=>String(a.renova||'9').localeCompare(String(b.renova||'9')));
+  /* cadastro (assin-cad): uma linha por assinatura; a mesma que também tem cobrança antiga conta uma vez só */
+  const cad=(S.fin['assin-cad']||[]).filter(r=>finOk(ex,r.titular)&&r.descr),nm=r=>String(r.descr).trim().toLowerCase(),tem=new Set(cad.map(nm));
+  const anuais=Object.values(last).filter(r=>!tem.has(nm(r))).map(r=>({r,descr:r.descr,v:fnum(r.brl),data:r.data||'',renova:r.data?addDays(r.data,0).replace(/^(\d{4})/,y=>String(+y+1)):''}))
+    .concat(cad.filter(r=>r.rec==='Anual'&&r.sit!=='Cancelada').map(r=>({r,descr:r.descr,v:(r.moeda||'BRL')==='BRL'&&fnum(r.vcob)!=null?fnum(r.vcob):fnum(r.vmes)!=null?fnum(r.vmes)*12:null,data:'',renova:r.renova||''}))).sort((a,b)=>String(a.renova||'9').localeCompare(String(b.renova||'9')));
   return {cur,ant,mensal:cur?cur.mensal:null,mensalAnt:ant?ant.mensal:null,varPct:cur&&ant?fPct(cur.mensal,ant.mensal):null,
     anuais,anualTotal:anuais.length?anuais.reduce((a,x)=>a+(x.v||0),0):null};}
 

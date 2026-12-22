@@ -530,6 +530,7 @@ function search(q){
   S.fin.cronograma.forEach(r=>{if(r.despesa&&fq(r,'despesa','obs','quem','chave','forma'))out.push({k:'Conta',t:fj(r.despesa,r.quem),fin:'cronograma:'+r.id,go:'fin'});});
   S.fin.solicitacoes.forEach(r=>{if(fq(r,'descr','solic','fav','obs'))out.push({k:'Solicitação',t:r.descr||r.solic,fin:'solicitacoes:'+r.id,go:'fin'});});
   (S.fin.emprestimos||[]).forEach(r=>{if(fq(r,'razao','destino','titular','obs'))out.push({k:'Empréstimo',t:fj(r.razao||r.destino,r.titular),fin:'emprestimos:'+r.id,go:'fin'});});
+  (S.fin['assin-cad']||[]).forEach(r=>{if(fq(r,'descr','obs','proj','bu'))out.push({k:'Assinatura',t:fj(r.descr,r.titular),fin:'assin-cad:'+r.id,go:'fin'});});
   (S.fin.assinaturas||[]).forEach(r=>{if(fq(r,'descr','obs','gestor'))out.push({k:'Assinatura',t:fj(r.descr,r.cartao),fin:'assinaturas:'+r.id,go:'fin'});});
   (S.fin['reemb-corp']||[]).forEach(r=>{if(fq(r,'descr','ref','obs'))out.push({k:'Reembolso',t:fj(r.descr,r.pessoa),fin:'reemb-corp:'+r.id,go:'fin'});});
   (S.fin['reemb-med']||[]).forEach(r=>{if(fq(r,'descr','paciente','obs'))out.push({k:'Reembolso médico',t:fj(r.descr,r.paciente),fin:'reemb-med:'+r.id,go:'fin'});});

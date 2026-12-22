@@ -42,7 +42,7 @@ Um anexo pode tocar mais de um processo (ex.: fatura → parcelas + reembolso co
 - **Nunca invente** valor, BU/empresa, classificação, centro de custo, lado (quem deve a quem) ou aprovação. Se o documento não diz e não há histórico claro, deixe em branco, anote e pergunte no fim.
 - **Nada sai sem a Denise**: e-mails ficam como rascunho; pagamentos, assinaturas de contrato (Lexio Sign) e envios são feitos por ela. Você prepara e avisa.
 - **Não apague** linhas nem arquivos. Encerrar, cancelar ou negar é por status. Exclusão só se a Denise pedir, uma a uma.
-- **Duplicatas**: antes de lançar, procure a mesma pessoa/data/valor. Se o site gera a linha sozinho (assinaturas → reembolso corporativo `asnbu-…`), não crie à mão.
+- **Duplicatas**: antes de lançar, procure a mesma pessoa/data/valor. As linhas `asnbu-…` de Reembolsos corporativos vieram das assinaturas; desde 22/12/2026 o site não cria novas.
 - **Efeitos do site**: quando você grava por SQL, o que o site faria ao clicar não acontece. As skills dizem quais efeitos repetir (ex.: conta com reembolso médico paga → linha `cp-…` em Reembolsos médicos).
 - **Anexos** sempre no Drive, na pasta da aba (`DRIVE_FIN` em `js/10-drive.js`), com o padrão de nome da pasta, e registrados no Painel.
 - **Tela primeiro**: se um pedido exigir um campo ou aba que o site não mostra, não guarde dado escondido; diga que é preciso mudar o site.

@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "geradoEm": "2026-12-22T20:17:00.884Z",
+ "geradoEm": "2026-12-22T22:08:54.830Z",
  "executivos": {
   "fernando": "Fernando",
   "leticia": "Leticia",
@@ -262,6 +262,87 @@
    "nome": "Assinaturas",
    "pasta": "1qxpkSGGgohQDQSyqPlzJY-Z2EoBbWcuy",
    "abas": [
+    {
+     "nome": "Assinaturas",
+     "ordem": [
+      "titular",
+      "tipo",
+      "descr"
+     ],
+     "fonte": "abas/assin-cad/linhas",
+     "colunas": [
+      {
+       "k": "descr",
+       "l": "Serviço",
+       "t": "text"
+      },
+      {
+       "k": "titular",
+       "l": "Titular",
+       "t": "text"
+      },
+      {
+       "k": "tipo",
+       "l": "Tipo",
+       "t": "text"
+      },
+      {
+       "k": "proj",
+       "l": "Projeto",
+       "t": "text"
+      },
+      {
+       "k": "bu",
+       "l": "Business Unit",
+       "t": "text"
+      },
+      {
+       "k": "rec",
+       "l": "Recorrência",
+       "t": "text"
+      },
+      {
+       "k": "moeda",
+       "l": "Moeda",
+       "t": "text"
+      },
+      {
+       "k": "vcob",
+       "l": "Valor cobrado",
+       "t": "money"
+      },
+      {
+       "k": "vmes",
+       "l": "Valor por mês em R$",
+       "t": "money"
+      },
+      {
+       "k": "final",
+       "l": "Final do cartão",
+       "t": "text"
+      },
+      {
+       "k": "cartao",
+       "l": "Cartão",
+       "t": "text"
+      },
+      {
+       "k": "renova",
+       "l": "Próxima renovação",
+       "t": "date"
+      },
+      {
+       "k": "sit",
+       "l": "Situação",
+       "t": "text"
+      },
+      {
+       "k": "obs",
+       "l": "Observações",
+       "t": "text"
+      }
+     ]
+    },
     {
      "nome": "Cobranças",
      "ordem": [
