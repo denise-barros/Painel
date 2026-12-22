@@ -57,9 +57,18 @@
     l.onload=l.onerror=function(){var h=document.getElementById("pv-hide");if(h)h.remove()};document.head.appendChild(l);
     JS.forEach(function(u){var s=document.createElement("script");s.src=url(u,ver[u]);s.async=false;document.body.appendChild(s)});
   });
+  /* A etag do GitHub Pages leva a hora da publicação: muda em todos os arquivos a cada publicação, mesmo nos que ficaram iguais.
+     Por isso ela é só a suspeita; quem confirma que houve mudança é o conteúdo (Denise, 22/12/2026). */
+  var txt={},corpo=function(u,o){return fetch(u,o).then(function(r){return r.ok?r.text():""}).then(function(t){return t?t.length+"."+stamp(t):""}).catch(function(){return ""})};
+  window.addEventListener("load",function(){setTimeout(function(){all.forEach(function(u){
+    corpo(u==="index.html"?u:url(u,ver[u]),u==="index.html"?{cache:"no-cache"}:{}).then(function(h){txt[u]=h})})},3000)});
+  /* true só se o conteúdo mudou; se for igual, guarda a etag nova para não conferir de novo */
+  var mudou=function(u,t,vs,hs){if(!t||!vs[u]||t===vs[u])return Promise.resolve(false);
+    return corpo(u.split("?")[0],{cache:"no-cache"}).then(function(h){if(!h||!hs[u])return false;if(h===hs[u]){vs[u]=t;return false}return true})};
   /* módulos (iframe): a moldura grava aqui a versão que abriu */
-  window.__pvMod={};
-  window.__pvFetch=function(u){return fetch(u.split("?")[0],{cache:"no-cache"}).then(function(r){window.__pvMod[u.split("?")[0]]=tag(r);return r})};
+  window.__pvMod={};var modTxt={};
+  window.__pvFetch=function(u){return fetch(u.split("?")[0],{cache:"no-cache"}).then(function(r){var k=u.split("?")[0];window.__pvMod[k]=tag(r);modTxt[k]="";
+    if(r.ok)r.clone().text().then(function(t){modTxt[k]=t.length+"."+stamp(t)}).catch(function(){});return r})};
   var busy=function(){if(document.querySelector("#drawer .drawer"))return true;var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;
     var fs=document.querySelectorAll("#v-mod iframe");for(var i=0;i<fs.length;i++){try{var d=fs[i].contentDocument;if(!d)continue;if(d.querySelector("#fin-drawer:not([hidden]),.drawer,[role=dialog]"))return true;var b=d.activeElement;if(b&&/^(INPUT|TEXTAREA|SELECT)$/.test(b.tagName))return true}catch(e){}}return false};
   var bar=function(){if(document.getElementById("pv-bar"))return;var d=document.createElement("div");d.id="pv-bar";d.setAttribute("role","status");
@@ -68,8 +77,10 @@
   var last=0,check=function(){var now=Date.now();if(now-last<60000)return;last=now;
     var mods=Object.keys(window.__pvMod);
     Promise.all(all.map(head).concat(mods.map(head))).then(function(T){
-      var main=all.some(function(u,i){return T[i]&&ver[u]&&T[i]!==ver[u]});
-      mods.forEach(function(u,j){var t=T[all.length+j];if(!t||!window.__pvMod[u]||t===window.__pvMod[u])return;
+      return Promise.all(all.map(function(u,i){return mudou(u,T[i],ver,txt)}).concat(mods.map(function(u,j){return mudou(u,T[all.length+j],window.__pvMod,modTxt)})));
+    }).then(function(M){
+      var main=all.some(function(u,i){return M[i]});
+      mods.forEach(function(u,j){if(!M[all.length+j])return;
         var f=window.__pvFrame&&window.__pvFrame(u);if(!f)return;if(f.hidden||f.closest("[hidden]"))window.__pvDrop(u);else if(!busy())window.__pvDrop(u,true);else main=true});
       if(!main)return;
       if(document.hidden&&!busy())location.reload();else bar();
