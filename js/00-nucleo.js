@@ -204,6 +204,7 @@ async function boot(){
   if(!db){S.loaded=true;schedule();return;}
   db.collection('tasks').onSnapshot(s=>{const m=new Map();s.docs.forEach(d=>{const v=d.data();if(v)m.set(d.id,{...v,id:d.id});});S.tasks=m;S.loaded=true;schedule();},()=>toast('A conexão com os dados caiu. Recarregue a página.'));
   db.doc('meta/categories').onSnapshot(s=>{S.cats=s.exists?((s.data()||{}).nodes||[]):[];schedule();},()=>{});
+  db.doc('config/holerites').onSnapshot(s=>{S.holCfg=s.exists?(s.data()||{}):null;schedule();},()=>{});
   db.doc('meta/atencao').onSnapshot(s=>{const v=s.exists?(s.data()||{}):{};S.attSeen=Object.assign({},v.vistos||{});S.attSnz=Object.assign({},v.adiados||{});schedule();},()=>{});
   db.doc('meta/settings').onSnapshot(s=>{if(s.exists){const v=s.data()||{};S.staleDays=+((v.auto||{}).staleDays)||3;S.people=Array.isArray(v.people)?JSON.parse(JSON.stringify(v.people)):[];S.dfields=Array.isArray(v.fields)?JSON.parse(JSON.stringify(v.fields)):[];}schedule();},()=>{});
   Object.keys(S.fin).forEach(t=>db.collection('abas/'+t+'/linhas').onSnapshot(s=>{S.fin[t]=s.docs.map(d=>({id:d.id,...d.data()}));S.finOk[t]=true;schedule();try{finNotify(t);}catch(e){}},()=>{S.finErr[t]=true;try{finNotify(t);}catch(e){}}));

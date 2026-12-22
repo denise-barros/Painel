@@ -14,6 +14,7 @@ function phase2Capa(attention,upcoming,t0,horizon){
   dpAvisos().forEach(a=>{if(a.ym&&a.st!=='nodate')return;if(a.d&&dDiff(t0,a.d)>10)return;
     if(a.p&&!ownerOk(a.p.executivo))return;if(a.ps&&!a.ps.some(id=>{const pe=personById(id);return !pe||ownerOk(pe.executivo);}))return;
     attention.push({sev:a.bad?'bad':'warn',kind:'DP',title:a.t,meta:[[a.bad?'bad':'warn',a.bad?'Atenção':'Aviso']],right:'',go:'dp',sort:a.d||t0});});
+  holCapa(attention,t0);
   // Facilities: vencimentos
   recs('fac-rec').forEach(r=>{if(r.encerrada||!r.proxima)return;const a=ativoById(r.ativo);if(a&&!ownerOk(a.executivo))return;
     const nm=r.titulo+(a?' · '+a.nome:'');

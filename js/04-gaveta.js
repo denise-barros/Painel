@@ -102,7 +102,7 @@ async function saveRec(){
   if(dr.rt==='via-pts'&&(!old||String(old.pts||'')!==String(obj.pts||'')||(old.venc||'')!==(obj.venc||''))&&(obj.atual||'')===((old&&old.atual)||''))obj.atual=todayISO();
   if(dr.rt==='sau-ev'&&obj.medico&&!obj.local){const md=S.cad.medicos.find(x=>x.id===obj.medico);if(md&&md.endereco)obj.local=md.endereco;}
   const now=new Date().toISOString();obj.criadoEm=old&&old.criadoEm?old.criadoEm:now;obj.atualizadoEm=now;
-  if(old){['taskId','encerrada','origem','retornoAgendado','finReembId','compras','historico','drive','checklist','reembLancado','reembId'].forEach(k=>{if(old[k]!=null)obj[k]=old[k];});}
+  if(old){['taskId','encerrada','origem','retornoAgendado','finReembId','compras','historico','drive','checklist','reembLancado','reembId','liberadoEm','msgId','threadId','tarefa','ck','enviandoEm','enviadoHora'].forEach(k=>{if(old[k]!=null)obj[k]=old[k];});}
   const extra=(!old&&dr.extra)?dr.extra:null;if(extra)Object.assign(obj,extra);
   if(dr.rt==='neg-obr'&&old&&old.encerrada&&obj.proxima&&obj.proxima!==old.proxima)obj.encerrada=false;
   if(dr.rt==='fac-rec'&&old&&old.encerrada&&obj.proxima&&obj.proxima!==old.proxima)obj.encerrada=false;
