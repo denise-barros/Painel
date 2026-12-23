@@ -25,7 +25,7 @@ Cartões: Itaú The One, Itaú LATAM, Itaú Personnalité e Santander Black (Let
 - **Parcelas**: as compras em andamento (`abas/parcelas`), com reembolso clicável e o botão **Avançar**;
 - **Previsão**: quanto das parcelas cai em cada mês e o total restante.
 
-Parcelas e Previsão têm as abas Leticia e Fernando e **nunca somam os dois** (Denise, 22/12/2026); em Faturas cada um tem o seu total. O dono do cartão está em `CC_FER`/`ccDono` (`modulos/financeiro.html`).
+Parcelas e Previsão têm as abas Leticia e Fernando e **nunca somam os dois** (Denise, 22/12/2026); em Faturas cada um tem a sua tabela. O dono do cartão está em `CC_FER`/`ccDono` (`modulos/financeiro.html`).
 
 Todas respeitam o filtro Fernando / Leticia do topo.
 
